@@ -27,10 +27,10 @@ export function App() {
   const choix = (l: Langue, nom: string) => <button type="button" lang={l} aria-pressed={langue === l} aria-label={nom} title={nom} onClick={() => choisirLangue(l)}>{l.toUpperCase()}</button>;
   return <>
     <a className="saut" href="#contenu" onClick={e => { e.preventDefault(); principal.current?.focus(); }}>{t('Aller au contenu', 'Skip to content')}</a>
-    <header className="barre"><a className="marque-site" href="#/">{t('Mémo crédit', 'Credit memo')}</a><nav aria-label={t('Navigation principale', 'Main navigation')}>{lien('', t('Nouvelle analyse', 'New analysis'))}{lien('portefeuille', t('Portefeuille', 'Portfolio'))}{lien('methode', t('Comment ça marche', 'How it works'))}</nav>
+    <header className="barre"><a className="marque-site" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path className="trait" d="M4 5h16M4 19h11" /><path className="jaune" d="M4 12h16" /></svg>{t('Mémo crédit', 'Credit memo')}</a><nav aria-label={t('Navigation principale', 'Main navigation')}>{lien('', t('Nouvelle analyse', 'New analysis'))}{lien('portefeuille', t('Portefeuille', 'Portfolio'))}{lien('methode', t('Comment ça marche', 'How it works'))}</nav>
       <div className="langues" role="group" aria-label={t('Langue', 'Language')}>{choix('fr', 'Français')}{choix('en', 'English')}</div></header>
     {!stockage && <p className="alerte-globale" role="alert">{t("Ce navigateur refuse l'enregistrement local : vos modifications seront perdues à la fermeture de la page.", 'This browser blocks local storage: your changes will be lost when you close the page.')}</p>}
-    <main id="contenu" ref={principal} tabIndex={-1} className={ecran === 'fiche' ? 'large' : ''}>
+    <main id="contenu" ref={principal} tabIndex={-1} className={ecran === 'fiche' || !ecran ? 'large' : ''}>
       {ecran === 'fiche' && slug ? <Fiche key={slug} slug={slug} source={route.requete.get('source')} /> : ecran === 'suivi' ? <Suivi /> : ecran === 'portefeuille' ? <Portefeuille /> : ecran === 'methode' ? <Methode /> : <Lancement />}
     </main>
   </>;

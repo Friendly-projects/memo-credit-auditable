@@ -4,7 +4,8 @@ import { Analyse, GRILLE, REGLES } from '../src/engine/analyse';
 import { analyser, ecrire, evaluer, NonSignificatif } from '../src/engine/formule';
 import { formater, lisible, nombre } from '../src/engine/format';
 import { fixerLangue } from '../src/engine/langue';
-import { rediger } from '../src/engine/redaction';
+import { PARTIES, rediger } from '../src/engine/redaction';
+import { SECTEURS, secteurDe } from '../src/engine/secteurs';
 import type { Dossier } from '../src/engine/types';
 import { verifier } from '../src/engine/verificateur';
 
@@ -101,11 +102,12 @@ describe.each(SLUGS)('dossier %s', slug => {
   test.each(['fr', 'en'] as const)('mémo complet en %s, aucun nombre sans provenance', l => {
     fixerLangue(l); const a = new Analyse(d);
     const sections = rediger(a);
-    expect(sections.map(s => s.numero)).toEqual(['1', '2', '4', '5', '6', '7', '8', '9', '10']);
+    // Les ratios et leurs commentaires sont un tableau : la partie n'a pas de texte.
+    expect(sections.map(s => s.id)).toEqual(PARTIES.filter(x => x !== 'ratios'));
     // Aucun reste de français dans le mémo anglais (les noms propres des secteurs sont traduits en configuration).
     if (l === 'en') expect(sections.map(s => s.titre + s.paragraphes.join(' ')).join(' ').replaceAll(d.nom, '')).not.toMatch(/ (le|les|du|est|avec|une?|sur) /);
     expect(sections.flatMap(s => verifier(s.paragraphes, a))).toEqual([]);
-    for (const s of sections.filter(x => '4567'.includes(x.numero))) {
+    for (const s of sections.filter(x => ['rentabilite', 'structure', 'flux', 'liquidite'].includes(x.id))) {
       const phrases = s.paragraphes.join(' ').split(/\.(?=\s|$)/).filter(x => x.trim()).length;
       expect(phrases).toBeGreaterThanOrEqual(3); expect(phrases).toBeLessThanOrEqual(14);
     }
@@ -122,13 +124,22 @@ describe('vérificateur', () => {
   });
 });
 
-describe('avis et corrections', () => {
-  test('les profils contrastés donnent des avis contrastés', () => {
-    const avis = Object.fromEntries(SLUGS.map(s => [s, new Analyse(lire(s)).avis()]));
-    expect(avis).toMatchObject({ loreal: 'favorable', thermador: 'favorable', elior: 'reserve', clariane: 'reserve', atos: 'defavorable', 'maisons-du-monde': 'defavorable' });
+describe('profil et corrections', () => {
+  const profil = (s: string) => Object.fromEntries(new Analyse(lire(s)).profil().map(x => [x.id, x.niveau]));
+  test('des situations contrastées donnent des profils contrastés', () => {
+    expect(new Set(Object.values(profil('loreal')))).toEqual(new Set(['solide']));
+    expect(profil('clariane')).toMatchObject({ rentabilite: 'solide', endettement: 'majeur' });
+    expect(profil('elior')).toMatchObject({ endettement: 'vigilance', couverture: 'vigilance' });
+    expect(profil('atos')).toMatchObject({ bilan: 'redhibitoire', liquidite: 'solide' });
   });
-  test("l'avis ne dépend pas de la langue", () => {
-    for (const s of SLUGS) { const fr = new Analyse(lire(s)).avis(); fixerLangue('en'); expect(new Analyse(lire(s)).avis()).toBe(fr); fixerLangue('fr'); }
+  test('le profil ne dépend pas de la langue', () => {
+    for (const s of SLUGS) { const fr = profil(s); fixerLangue('en'); expect(profil(s)).toEqual(fr); fixerLangue('fr'); }
+  });
+  test('aucun avis favorable ou défavorable dans le mémo', () => {
+    for (const l of ['fr', 'en'] as const) { fixerLangue(l); for (const s of SLUGS) expect(rediger(new Analyse(lire(s))).flatMap(x => x.paragraphes).join(' ')).not.toMatch(/avis (favorable|défavorable|réservé)|proposition d'avis|proposed opinion/i); }
+  });
+  test("l'incertitude sur la continuité d'exploitation figure dès la synthèse", () => {
+    expect(rediger(new Analyse(lire('maisons-du-monde')))[0].paragraphes.join(' ')).toContain("continuité d'exploitation");
   });
   test("une incertitude de continuité d'exploitation est rédhibitoire", () => expect(new Analyse(lire('maisons-du-monde')).alertes()[0].niveau).toBe('redhibitoire'));
   test('opération envisagée : le levier après opération suit la saisie', () => {
@@ -152,4 +163,21 @@ describe('avis et corrections', () => {
 test('le titre des documents suit la langue', () => {
   const s = "Document d'enregistrement universel, exercice clos le 2025-12-31";
   expect(lisible(s)).toContain('31/12/2025'); fixerLangue('en'); expect(lisible(s)).toBe('Universal registration document, year ended 31 December 2025');
+});
+
+describe('études sectorielles', () => {
+  test("chaque société d'exemple a son secteur, avec les cinq thèmes", () => {
+    for (const s of SLUGS) expect(secteurDe(lire(s))!.points.map(p => p.theme)).toEqual(['marche', 'concurrence', 'couts', 'risque', 'perspectives']);
+  });
+  test('un dossier en direct trouve son secteur par le code NAF, ou aucun', () => {
+    const d = lire('vicat'), avec = (naf: string) => secteurDe({ ...d, slug: 'x', direct: true, identite: { ...d.identite, naf } })?.id;
+    expect(avec('23.51Z')).toBe('ciment'); expect(avec('62.02A')).toBe('services_informatiques'); expect(avec('01.11Z')).toBeUndefined();
+  });
+  test.each(SECTEURS.map(s => [s.id, s] as const))('%s : textes dans les deux langues, preuves reliées à une étude datée', (_, s) => {
+    const preuves = [...s.points.flatMap(p => p.preuves), ...(s.croissance ? [s.croissance] : [])];
+    for (const p of preuves) { expect(s.etudes.some(e => e.id === p.etude)).toBe(true); expect(p.extrait.split(/\s+/).length).toBeLessThanOrEqual(14); }
+    for (const e of s.etudes) { expect(e.date).toMatch(/^20\d\d-\d\d$/); expect(e.url).toMatch(/^https:/); expect(preuves.some(p => p.etude === e.id)).toBe(true); }
+    for (const p of [...s.points, s.credit]) { expect(p.fr.length).toBeGreaterThan(80); expect(p.en).not.toMatch(/ (le|les|du|est|avec|une?|sur) /); }
+    expect(s.credit.fr + s.credit.en).not.toMatch(/\d/);
+  });
 });

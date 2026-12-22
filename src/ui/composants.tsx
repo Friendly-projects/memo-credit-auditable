@@ -1,7 +1,7 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
 import naf from '../../config/naf.json';
 import nafEn from '../../config/naf-en.json';
-import { avisLibelle, niveauLibelle, type Analyse, type Avis, type Niveau } from '../engine/analyse';
+import { axeLibelle, niveauLibelle, type Analyse, type Niveau, type NiveauAxe } from '../engine/analyse';
 import { afficher, formater, nombre, symbole } from '../engine/format';
 import { langue, lire, t } from '../engine/langue';
 import type { Constat, Unite, Valeur } from '../engine/types';
@@ -14,13 +14,14 @@ export const useFil = () => useContext(FilContexte);
 export const secteur = (code: string | null) => (code ? ((langue() === 'en' ? nafEn : naf) as Record<string, string>)[code.slice(0, 2)] ?? '' : '');
 
 const TRACES: Record<string, string> = {
-  favorable: 'M4 10.5l4 4 8-9', reserve: 'M10 5v6M10 14.5v.5', defavorable: 'M5.5 5.5l9 9M14.5 5.5l-9 9', non_propose: 'M5 10h10', plus: 'M10 4.5v11M4.5 10h11', moins: 'M4.5 10h11', fait: 'M10 9v6M10 5v.5',
+  ok: 'M4 10.5l4 4 8-9', attention: 'M10 5v6M10 14.5v.5', croix: 'M5.5 5.5l9 9M14.5 5.5l-9 9', tiret: 'M5 10h10', egal: 'M5 7.5h10M5 12.5h10', plus: 'M10 4.5v11M4.5 10h11', moins: 'M4.5 10h11', triangle: 'M10 4.5l6.5 11h-13z', fait: 'M10 9v6M10 5v.5',
 };
 export function Icone({ nom }: { nom: string }) {
   return <svg className="icone" viewBox="0 0 20 20" aria-hidden="true"><path d={TRACES[nom]} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
-export const BadgeAvis = ({ avis }: { avis: Avis }) => <span className={`badge ${avis}`}><Icone nom={avis} />{avisLibelle(avis)}</span>;
-export const BadgeNiveau = ({ niveau }: { niveau: Niveau }) => <span className={`badge ${niveau === 'vigilance' ? 'reserve' : 'defavorable'}`}><Icone nom={niveau === 'vigilance' ? 'reserve' : 'defavorable'} />{niveauLibelle(niveau)}</span>;
+export const ICONE_NIVEAU: Record<NiveauAxe, string> = { solide: 'ok', correct: 'egal', vigilance: 'attention', majeur: 'triangle', redhibitoire: 'croix', non_evalue: 'tiret' }; // pas de tiret pour un niveau courant : devant un ratio, il se lirait comme un signe moins
+export const BadgeAxe = ({ niveau }: { niveau: NiveauAxe }) => <span className={`badge n-${niveau}`}><Icone nom={ICONE_NIVEAU[niveau]} />{axeLibelle(niveau)}</span>;
+export const BadgeNiveau = ({ niveau }: { niveau: Niveau }) => <span className={`badge n-${niveau}`}><Icone nom={ICONE_NIVEAU[niveau]} />{niveauLibelle(niveau)}</span>;
 
 /** « modifié » : corrigé à la main. « recalculé » : dépend d'une valeur corrigée. */
 export const marque = (v: Valeur) => (!v.modifie ? null : v.montant ? t('modifié', 'changed') : t('recalculé', 'recalculated'));

@@ -1,4 +1,5 @@
 """Tests de l'extracteur. Les documents ci-dessous sont des cas synthétiques, nommés comme tels."""
+import json
 from decimal import Decimal
 
 import pytest
@@ -7,6 +8,7 @@ from pipeline.annexes import decouper, lire_nombre, nombres
 from pipeline.construire import nettoyer_libelles
 from pipeline.extraction import POSTES, SOCIETES, Depot, analyser_regle, lire_document, regles_du_poste, relire_nombre, total
 from pipeline.localisation import choisir_pages
+from pipeline.secteurs import SECTEURS, absents, serrer
 
 
 @pytest.mark.parametrize("texte,fmt,echelle,signe,attendu", [
@@ -95,3 +97,19 @@ def test_decouper_repere_les_crochets():
     assert "[" not in texte and len(marques) == 1
     debut, fin, valeur, _ = marques[0]
     assert texte[debut:fin] == valeur.replace(" ", "")
+
+
+def test_un_nombre_sectoriel_doit_figurer_dans_ses_preuves():
+    p = {"fr": "Le marché recule de 2,1 % en 2025.", "en": "The market fell 2.1% in 2025.", "preuves": [{"extrait": "dans le bâtiment (-2,1%)"}]}
+    assert absents(p) == []
+    assert absents({**p, "en": "The market fell 3.1% in 2025."}) == ["en : 3.1"]
+
+
+def test_points_sectoriels_de_la_configuration():
+    for s in json.loads(SECTEURS.read_text("utf8"))["secteurs"]:
+        for p in s["points"]:
+            assert absents(p) == [], (s["id"], p["theme"])
+
+
+def test_serrer_ignore_espaces_et_apostrophes():
+    assert serrer("l’excédent\u00a0brut\n5,1 %") == serrer("l'excédent brut 5,1%")

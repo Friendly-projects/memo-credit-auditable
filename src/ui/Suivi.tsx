@@ -15,8 +15,8 @@ export function Suivi() {
       <p className="chrono"><span className="note">{t('Temps total', 'Total time')}</span>{s((lot.fin ?? maintenant) - lot.debut)}</p></div>
     <ul className="suivi">{lot.lignes.map(l => <li key={l.slug} className={l.statut}>
       <div className="suivi-nom">{l.statut === 'pret' ? <a href={`#/fiche/${l.slug}`}>{l.nom || l.siren}</a> : <strong>{l.nom || l.siren}</strong>}<span className="note">{l.siren}</span></div>
-      {l.statut === 'arret' ? <p className="motif"><Icone nom="reserve" />{lire(l.message)}</p>
-        : <ol className="etapes">{ETAPES.map((e, i) => <li key={i} className={i < l.etape ? 'fait' : i === l.etape ? 'encours' : ''}>{i < l.etape && <Icone nom="favorable" />}{lire(e)}<span className="cache">{i < l.etape ? t(' : terminé', ': done') : i === l.etape ? t(' : en cours', ': in progress') : t(' : à venir', ': pending')}</span></li>)}</ol>}
+      {l.statut === 'arret' ? <p className="motif"><Icone nom="attention" />{lire(l.message)}</p>
+        : <ol className="etapes">{ETAPES.map((e, i) => <li key={i} className={i < l.etape ? 'fait' : i === l.etape ? 'encours' : ''}>{i < l.etape && <Icone nom="ok" />}{lire(e)}<span className="cache">{i < l.etape ? t(' : terminé', ': done') : i === l.etape ? t(' : en cours', ': in progress') : t(' : à venir', ': pending')}</span></li>)}</ol>}
       <span className="tab note">{l.duree !== undefined ? s(l.duree) : ''}</span>
     </li>)}</ul>
     {prets > 0 && lot.fin && <p><a className="bouton principal" href="#/portefeuille">{t('Voir le portefeuille', 'View portfolio')}</a></p>}

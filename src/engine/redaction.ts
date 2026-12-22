@@ -1,26 +1,24 @@
-import { REPERES, type Analyse, type Avis } from './analyse';
+import { REPERES, type Analyse } from './analyse';
 import { lire, t } from './langue';
+import { secteurDe } from './secteurs';
 
 /**
  * Rédacteur : gabarits choisis par le code selon les faits, en français et en anglais. Aucun chiffre n'est écrit ici,
  * seulement des références {{ca_2025}} que le code remplace par la valeur validée et son lien. Un rédacteur par modèle
  * de langage pourra le remplacer sans rien changer d'autre : le vérificateur s'applique au texte, quel qu'en soit l'auteur.
  */
-export interface Section { numero: string; titre: string; paragraphes: string[] }
+export type Partie = 'synthese' | 'contrepartie' | 'secteur' | 'ratios' | 'rentabilite' | 'structure' | 'flux' | 'liquidite' | 'sensibilite' | 'risques' | 'limites';
+export interface Section { id: Partie; numero: number; titre: string; paragraphes: string[] }
 
-export const titres = (): Record<string, string> => ({
-  '1': t("Synthèse et proposition d'avis", 'Executive summary and proposed opinion'), '2': t('Contrepartie et activité', 'Borrower and business profile'), '3': t('Ratios clés', 'Key ratios'),
-  '4': t('Activité et rentabilité', 'Performance and profitability'), '5': t('Structure financière et endettement', 'Capital structure and debt'),
-  '6': t('Flux et capacité de remboursement', 'Cash flow and debt service capacity'), '7': t("Liquidité et cycle d'exploitation", 'Liquidity and working capital'),
-  '8': t('Sensibilité et opération envisagée', 'Sensitivity and proposed transaction'), '9': t('Risques, atténuation et suivi', 'Risks, mitigants and monitoring'), '10': t('Sources et limites', 'Sources and limitations'),
+/** Ordre du mémo. Le numéro d'une partie est son rang ; les textes modifiés sont rangés par identifiant. */
+export const PARTIES: Partie[] = ['synthese', 'contrepartie', 'secteur', 'ratios', 'rentabilite', 'structure', 'flux', 'liquidite', 'sensibilite', 'risques', 'limites'];
+export const numeroDe = (p: Partie) => PARTIES.indexOf(p) + 1;
+export const titres = (): Record<Partie, string> => ({
+  synthese: t('Synthèse', 'Executive summary'), contrepartie: t('Contrepartie et activité', 'Borrower and business profile'), secteur: t('Secteur et environnement', 'Industry and environment'), ratios: t('Ratios clés', 'Key ratios'),
+  rentabilite: t('Activité et rentabilité', 'Performance and profitability'), structure: t('Structure financière et endettement', 'Capital structure and debt'),
+  flux: t('Flux et capacité de remboursement', 'Cash flow and debt service capacity'), liquidite: t("Liquidité et cycle d'exploitation", 'Liquidity and working capital'),
+  sensibilite: t("Sensibilité et effet d'une opération", 'Sensitivity and effect of a transaction'), risques: t('Risques, atténuation et suivi', 'Risks, mitigants and monitoring'), limites: t('Sources et limites', 'Sources and limitations'),
 });
-
-const phraseAvis = (a: Avis) => ({
-  favorable: t("Les règles appliquées conduisent à une proposition d'avis favorable, à valider par l'analyste.", 'The rules applied lead to a proposed favourable opinion, subject to validation by the analyst.'),
-  reserve: t("Les règles appliquées conduisent à une proposition d'avis réservé : le dossier demande des compléments avant décision.", 'The rules applied lead to a proposed qualified opinion: further information is needed before a decision.'),
-  defavorable: t("Les règles appliquées conduisent à une proposition d'avis défavorable en l'état du dossier.", 'The rules applied lead to a proposed unfavourable opinion as the file stands.'),
-  non_propose: t('Les données disponibles ne suffisent pas pour proposer un avis.', 'The available data are not sufficient to propose an opinion.'),
-})[a];
 
 type Phrase = string | false | null | undefined | '';
 
@@ -38,16 +36,20 @@ export function rediger(a: Analyse): Section[] {
   };
   const absent = (id: string, consequence: string) => `${a.libelle(id)}${t(' : donnée non disponible. ', ': not available. ')}${consequence}`;
   const phrases = (...p: Phrase[]) => p.filter(Boolean).join(' ');
-  const S = (numero: string, ...paragraphes: Phrase[]): Section => ({ numero, titre: T[numero], paragraphes: paragraphes.filter(Boolean) as string[] });
+  const S = (id: Partie, ...paragraphes: Phrase[]): Section => ({ id, numero: numeroDe(id), titre: T[id], paragraphes: paragraphes.filter(Boolean) as string[] });
   const netTreso = connu('dette_nette') && v('dette_nette')! < 0;
   const detteCaf = () => (v('dette_caf')! < 0.1
     ? t(`La dette financière est négligeable au regard de la CAF (${r('dette_caf')}).`, `Debt is negligible relative to cash flow (${r('dette_caf')}).`)
     : t(`Au rythme de la CAF de l'exercice, la dette brute représente ${r('dette_caf')} de remboursement.`, `At this year's cash flow, gross debt represents ${r('dette_caf')} of repayment.`));
 
   // 1 ---------------------------------------------------------------- synthèse
-  const motifs = a.motifsSansAvis(), op = a.operation;
-  const synthese = S('1',
-    phraseAvis(a.avis()) + (motifs.length ? ` ${motifs.join('. ')}.` : ''),
+  const lacunes = a.lacunes(), op = a.operation, profil = a.profil();
+  const axes = (...n: string[]) => { const l = profil.filter(x => n.includes(x.niveau)).map(x => x.libelle.toLowerCase()); return l.length > 1 ? `${l.slice(0, -1).join(', ')}${t(' et ', ' and ')}${l.at(-1)}` : l[0]; };
+  const appuis = axes('solide'), surveiller = axes('vigilance'), fragiles = axes('majeur', 'redhibitoire');
+  const plusieurs = (...n: string[]) => profil.filter(x => n.includes(x.niveau)).length > 1;
+  // Continuité d'exploitation, procédure collective : ces faits priment sur les ratios.
+  const hors = a.alertes().filter(x => x.constat || x.lien).map(x => x.texte), minuscule = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+  const synthese = S('synthese',
     phrases(
       connu('ca') && t(`${nom} réalise un chiffre d'affaires de ${r('ca')} sur l'exercice ${r('exercice')}${enEvolution('ca')}.`, `${nom} generated revenue of ${r('ca')} in ${r('exercice')}${enEvolution('ca')}.`),
       connu('ebe', 'marge_ebe') && t(`L'EBE s'établit à ${r('ebe')}, soit ${r('marge_ebe')} du chiffre d'affaires.`, `EBITDA stands at ${r('ebe')}, or ${r('marge_ebe')} of revenue.`),
@@ -59,6 +61,13 @@ export function rediger(a: Analyse): Section[] {
         : t(`Après investissements, intérêts et loyers, le flux libre est négatif, à ${r('flux_apres_loyers')}.`, `After capital expenditure, interest and leases, free cash flow is negative, at ${r('flux_apres_loyers')}.`)),
     ),
     connu('levier_evt') && t(`La dette de clôture ne suffit pas à juger l'endettement actuel : les acquisitions payées ou à payer depuis la clôture (${r('evenements')}) porteraient le levier à ${r('levier_evt')}, sans compter l'EBE acquis.`, `Year-end debt is not enough to assess current indebtedness: acquisitions paid or payable since year-end (${r('evenements')}) would bring leverage to ${r('levier_evt')}, before any acquired EBITDA.`),
+    phrases(
+      hors.length > 0 && t(`Avant toute lecture des ratios : ${minuscule(hors.join(' ; '))}.`, `Before reading any ratio: ${minuscule(hors.join('; '))}.`),
+      appuis && t(`Point${plusieurs('solide') ? 's' : ''} d'appui du profil : ${appuis}.`, `Strength${plusieurs('solide') ? 's' : ''} of the profile: ${appuis}.`),
+      surveiller && t(`À surveiller : ${surveiller}.`, `To watch: ${surveiller}.`),
+      fragiles && plusieurs('majeur', 'redhibitoire') ? t(`Points fragiles : ${fragiles}.`, `Weak points: ${fragiles}.`) : fragiles && t(`Point fragile : ${fragiles}.`, `Weak point: ${fragiles}.`),
+      lacunes.length > 0 && t(`Lecture partielle, faute de données : ${lacunes.join(' ; ')}.`, `Partial reading, for lack of data: ${lacunes.join('; ')}.`),
+    ),
     op && connu('op_levier') && t(`L'opération envisagée (${r('op_montant')} sur ${r('op_duree')}) porterait le levier de ${r('levier')} à ${r('op_levier')}.`, `The proposed transaction (${r('op_montant')} over ${r('op_duree')}) would move leverage from ${r('levier')} to ${r('op_levier')}.`),
   );
 
@@ -67,7 +76,7 @@ export function rediger(a: Analyse): Section[] {
   const tries = seg.map(s => ({ s, part: v(`part_seg_${s.id}`), evol: evol(`seg_${s.id}`) })).filter(x => x.part !== null).sort((x, y) => y.part! - x.part!);
   const mouvants = tries.filter(x => x.evol !== null && x.part! > 0.03).sort((x, y) => y.evol! - x.evol!);
   const haut = mouvants[0], bas = mouvants.at(-1);
-  const presentation = S('2',
+  const presentation = S('contrepartie',
     ann && lire(ann.activite),
     tries.length > 1 && phrases(
       t(`Premier secteur : ${lire(tries[0].s)}, avec ${r(`part_seg_${tries[0].s.id}`)} du chiffre d'affaires, devant ${lire(tries[1].s)} (${r(`part_seg_${tries[1].s.id}`)}).`, `Largest segment: ${lire(tries[0].s)}, with ${r(`part_seg_${tries[0].s.id}`)} of revenue, ahead of ${lire(tries[1].s)} (${r(`part_seg_${tries[1].s.id}`)}).`),
@@ -81,10 +90,23 @@ export function rediger(a: Analyse): Section[] {
         : t('Aucune annonce de procédure collective au nom de cette société ne figure au BODACC à la date de collecte.', 'No insolvency notice for this company appears in the BODACC (official gazette) at the collection date.'),
   );
 
-  // 4 ---------------------------------------------------------------- rentabilité
+  // 3 ---------------------------------------------------------------- secteur
+  const sect = secteurDe(a.dossier), marche = sect?.croissance, an = marche && a.exercices.includes(marche.annee) ? marche.annee : null;
+  const relatif = an !== null && v('croissance', an) !== null ? v('croissance', an)! - marche!.valeur : null;
+  const environnement = S('secteur', ...(sect ? [
+    lire(sect.credit),
+    relatif !== null && phrases(
+      t(`Le chiffre d'affaires du groupe évolue de ${r('croissance', an!)} sur l'exercice {{exercice_${an}}}, `, `The group's revenue changed by ${r('croissance', an!)} in {{exercice_${an}}}, `)
+        + (Math.abs(relatif) < 0.01 ? t('au même rythme que la mesure sectorielle retenue', 'in line with the industry measure used') : relatif > 0 ? t('au-dessus de la mesure sectorielle retenue', 'above the industry measure used') : t('en dessous de la mesure sectorielle retenue', 'below the industry measure used'))
+        + t(' : ', ': ') + `${lire(marche!.perimetre)}.`,
+      t("La comparaison reste indicative : le périmètre, les devises et les acquisitions du groupe diffèrent de ceux de l'étude.", "The comparison is indicative only: the group's scope, currencies and acquisitions differ from those of the study."),
+    ),
+  ] : [t("Aucune étude sectorielle n'est rattachée à cette activité. L'environnement de la société reste à documenter par l'analyste.", 'No industry study is attached to this activity. The industry environment remains to be documented by the analyst.')]));
+
+  // 5 ---------------------------------------------------------------- rentabilité
   const m0 = v('marge_ebe', P), m1 = v('marge_ebe'), ec = evol('ca'), ee = evol('ebe');
   const ecartOp = connu('res_op', 'rop_courant') ? v('res_op')! - v('rop_courant')! : 0;
-  const rentabilite = S('4',
+  const rentabilite = S('rentabilite',
     phrases(
       connu('ca') && t(`Le chiffre d'affaires s'élève à ${r('ca')}${enEvolution('ca')}.`, `Revenue amounts to ${r('ca')}${enEvolution('ca')}.`),
       connu('ca') && v('croissance', P) !== null && t(`L'évolution de l'exercice précédent était de ${r('croissance', P)}.`, `The previous year's change was ${r('croissance', P)}.`),
@@ -107,10 +129,10 @@ export function rediger(a: Analyse): Section[] {
     ),
   );
 
-  // 5 ---------------------------------------------------------------- structure
+  // 6 ---------------------------------------------------------------- structure
   const lev = a.valeur('levier', N), l0 = v('levier', P), cSp = a.classe('levier'), cFfo = a.classe('ffo_dette'), brut = v('levier_brut'), bce = REPERES.bce;
   const nomClasse = (i: number) => lire(REPERES.sp.classes[i]).toLowerCase();
-  const structure = S('5',
+  const structure = S('structure',
     phrases(
       connu('capitaux_propres') ? (v('capitaux_propres')! < 0
         ? t(`Les capitaux propres sont négatifs, à ${r('capitaux_propres')} : le total des dettes dépasse celui des actifs.`, `Equity is negative, at ${r('capitaux_propres')}: total liabilities exceed total assets.`)
@@ -144,8 +166,8 @@ export function rediger(a: Analyse): Section[] {
     ),
   );
 
-  // 6 ---------------------------------------------------------------- flux
-  const flux = S('6',
+  // 7 ---------------------------------------------------------------- flux
+  const flux = S('flux',
     phrases(
       connu('caf') ? (v('caf')! < 0 ? t(`La capacité d'autofinancement est négative, à ${r('caf')}.`, `Cash flow before working capital is negative, at ${r('caf')}.`) : t(`La capacité d'autofinancement s'élève à ${r('caf')}${(v('caf', P) ?? 0) > 0 ? enEvolution('caf') : ''}.`, `Cash flow before working capital amounts to ${r('caf')}${(v('caf', P) ?? 0) > 0 ? enEvolution('caf') : ''}.`))
         : absent('caf', t("Le montant n'est pas repris, seuls les ratios fournis par la source sont affichés.", 'The amount is not provided; only the ratios supplied by the source are shown.')),
@@ -173,8 +195,8 @@ export function rediger(a: Analyse): Section[] {
     ),
   );
 
-  // 7 ---------------------------------------------------------------- liquidité
-  const liquidite = S('7',
+  // 8 ---------------------------------------------------------------- liquidité
+  const liquidite = S('liquidite',
     phrases(
       connu('couv_echeances') && (v('couv_echeances')! >= 1
         ? t(`La liquidité disponible (${r('liquidite_dispo')}) couvre ${r('couv_echeances')} les dettes financières à moins d'un an (${r('dette_ct')}).`, `Available liquidity (${r('liquidite_dispo')}) covers financial debt due within one year (${r('dette_ct')}) ${r('couv_echeances')}.`)
@@ -192,9 +214,9 @@ export function rediger(a: Analyse): Section[] {
     ) || absent('liquidite', t('La liquidité ne peut pas être appréciée à partir des données ouvertes.', 'Liquidity cannot be assessed from open data.')),
   );
 
-  // 8 ---------------------------------------------------------------- sensibilité
+  // 9 ---------------------------------------------------------------- sensibilité
   const ml = v('marge_levier');
-  const sensibilite = S('8',
+  const sensibilite = S('sensibilite',
     connu('levier_b', 'couv_b') ? phrases(
       netTreso ? t("Le groupe étant en trésorerie nette, une baisse de l'EBE ne crée pas de tension sur l'endettement.", 'As the group holds net cash, a fall in EBITDA does not strain its debt profile.')
         : t(`Une baisse de l'EBE de ${r('choc_b')} porterait le levier à ${r('levier_b')} et ramènerait la couverture des intérêts à ${r('couv_b')}.`, `A ${r('choc_b')} fall in EBITDA would take leverage to ${r('levier_b')} and interest cover down to ${r('couv_b')}.`),
@@ -206,23 +228,27 @@ export function rediger(a: Analyse): Section[] {
     op && connu('op_levier', 'op_couv_interets') ? phrases(
       t(`L'opération envisagée porte sur ${r('op_montant')}, remboursables sur ${r('op_duree')} au taux de ${r('op_taux')}, soit un service annuel de ${r('op_service')}.`, `The proposed transaction amounts to ${r('op_montant')}, repayable over ${r('op_duree')} at ${r('op_taux')}, i.e. annual debt service of ${r('op_service')}.`),
       t(`Le levier passerait de ${r('levier')} à ${r('op_levier')}, et la couverture des intérêts de ${r('couv_interets')} à ${r('op_couv_interets')}.`, `Leverage would move from ${r('levier')} to ${r('op_levier')}, and interest cover from ${r('couv_interets')} to ${r('op_couv_interets')}.`),
+      ...(['levier', 'couverture'] as const).map(id => {
+        const mesure = id === 'levier' ? 'levier' : 'couv_interets', avant = a.niveauDe(id, v(mesure)), apres = a.niveauDe(id, v(`op_${mesure}`)), nomme = id === 'levier' ? t('Le levier', 'Leverage') : t('La couverture des intérêts', 'Interest cover');
+        return apres && avant !== apres && apres !== 'conforme' && (apres === 'vigilance' ? t(`${nomme} passerait le seuil de vigilance de la grille.`, `${nomme} would cross the watch threshold of the grid.`) : t(`${nomme} passerait le seuil le plus élevé de la grille.`, `${nomme} would cross the highest threshold of the grid.`));
+      }),
       connu('op_levier_b') && t(`Si l'EBE baissait en plus de ${r('choc_b')}, le levier atteindrait ${r('op_levier_b')}.`, `If EBITDA also fell by ${r('choc_b')}, leverage would reach ${r('op_levier_b')}.`),
-    ) : t("Aucune opération n'est saisie. Le montant, la durée et le taux envisagés peuvent être indiqués ci-dessous pour mesurer leur effet.", 'No transaction has been entered. The amount, term and rate under consideration can be entered below to measure their effect.'),
+    ) : t("Ce mémo décrit le risque de la société, il ne propose pas de décision : celle-ci dépend d'une opération, de son objet et de ses garanties. Un montant, une durée et un taux saisis ci-dessous suffisent pour mesurer l'effet d'un projet sur les ratios.", "This memo describes the company's risk and does not propose a decision: that depends on a transaction, its purpose and its collateral. Entering an amount, a term and a rate below is enough to measure the effect of a project on the ratios."),
   );
 
-  // 9 ---------------------------------------------------------------- risques
+  // 10 --------------------------------------------------------------- risques
   const n = a.alertes().length;
-  const risques = S('9', n
-    ? t("Les signaux ci-dessous sont déclenchés par des règles explicites, dont les seuils sont affichés. Ils fondent la proposition d'avis et appellent une vérification par l'analyste. Un facteur d'atténuation n'apparaît que s'il est vérifié par les chiffres.", 'The signals below are triggered by explicit rules, whose thresholds are shown. They support the proposed opinion and must be checked by the analyst. A mitigant only appears when the figures confirm it.')
+  const risques = S('risques', n
+    ? t("Les signaux ci-dessous sont déclenchés par des règles explicites, dont les seuils sont affichés. Ils appellent une vérification par l'analyste. Un facteur d'atténuation n'apparaît que s'il est vérifié par les chiffres.", 'The signals below are triggered by explicit rules, whose thresholds are shown. They must be checked by the analyst. A mitigant only appears when the figures confirm it.')
     : t("Aucune règle d'alerte n'est déclenchée sur l'exercice analysé. L'analyse ne dispense pas d'un examen des éléments absents des comptes : gouvernance, concurrence, litiges, perspectives.", 'No alert rule is triggered for the year analysed. This does not replace a review of matters not shown in the accounts: governance, competition, litigation, outlook.'));
 
-  // 10 --------------------------------------------------------------- limites
+  // 11 --------------------------------------------------------------- limites
   const limites = a.dossier.direct
-    ? S('10', t("Cette fiche repose sur les ratios et montants calculés par le jeu de données ouvert INPI-BCE. Les montants détaillés du bilan n'y figurent pas, et aucun document n'a été relu.", 'This memo relies on ratios and amounts computed by the INPI-BCE open dataset. Detailed balance sheet amounts are not included, and no document was reviewed.'),
-      a.dossier.perimetre === 'consolidé' && t("Pour des comptes consolidés, le jeu de données ne fournit pas d'EBE fiable : le champ est écarté et aucun avis n'est proposé.", 'For consolidated accounts, the dataset does not provide reliable EBITDA: the field is discarded and no opinion is proposed.'),
+    ? S('limites', t("Cette fiche repose sur les ratios et montants calculés par le jeu de données ouvert INPI-BCE. Les montants détaillés du bilan n'y figurent pas, et aucun document n'a été relu.", 'This memo relies on ratios and amounts computed by the INPI-BCE open dataset. Detailed balance sheet amounts are not included, and no document was reviewed.'),
+      a.dossier.perimetre === 'consolidé' && t("Pour des comptes consolidés, le jeu de données ne fournit pas d'EBE fiable : le champ est écarté et l'endettement n'est pas évalué.", 'For consolidated accounts, the dataset does not provide reliable EBITDA: the field is discarded and indebtedness is not assessed.'),
       t("Les comptes couverts par une déclaration de confidentialité n'apparaissent pas.", 'Accounts covered by a confidentiality declaration do not appear.'))
-    : S('10', t('Les montants des états financiers viennent des balises posées par la société dans son document officiel. Les secteurs, l\'échéancier, les lignes de crédit, les covenants et les faits marquants viennent de passages choisis dans ce même document. Chaque chiffre a été relu dans la page affichée.', 'Financial statement amounts come from the tags placed by the company in its official document. Segments, maturity schedule, credit lines, covenants and key facts come from selected passages of the same document. Every figure was re-read on the page displayed.'),
-      t("Les seuils d'avis sont indicatifs et ne tiennent pas compte du secteur. Les ratios approchent les définitions des agences et des contrats de crédit sans les reproduire. Les engagements hors bilan, les litiges, la gouvernance et les prévisions de la direction ne sont pas analysés.", 'Opinion thresholds are indicative and not sector-specific. Ratios approximate, but do not replicate, the definitions used by rating agencies and credit agreements. Off-balance sheet commitments, litigation, governance and management forecasts are not analysed.'));
+    : S('limites', t('Les montants des états financiers viennent des balises posées par la société dans son document officiel. Les secteurs, l\'échéancier, les lignes de crédit, les covenants et les faits marquants viennent de passages choisis dans ce même document. Chaque chiffre a été relu dans la page affichée.', 'Financial statement amounts come from the tags placed by the company in its official document. Segments, maturity schedule, credit lines, covenants and key facts come from selected passages of the same document. Every figure was re-read on the page displayed.'),
+      t("Les seuils des signaux sont indicatifs et identiques pour tous les secteurs. Les ratios approchent les définitions des agences et des contrats de crédit sans les reproduire. Les engagements hors bilan, les litiges, la gouvernance et les prévisions de la direction ne sont pas analysés.", 'Signal thresholds are indicative and identical across industries. Ratios approximate, but do not replicate, the definitions used by rating agencies and credit agreements. Off-balance sheet commitments, litigation, governance and management forecasts are not analysed.'));
 
-  return [synthese, presentation, rentabilite, structure, flux, liquidite, sensibilite, risques, limites];
+  return [synthese, presentation, environnement, rentabilite, structure, flux, liquidite, sensibilite, risques, limites];
 }

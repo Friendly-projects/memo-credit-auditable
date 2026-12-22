@@ -1,19 +1,21 @@
 import type { Workbook, Worksheet } from 'exceljs';
 import postes from '../../config/postes.json';
-import { avisLibelle, GRILLE, niveauLibelle, REPERES, seuilTexte, type Analyse } from './analyse';
+import { axeLibelle, GRILLE, niveauLibelle, REPERES, seuilTexte, type Analyse } from './analyse';
 import { afficher, dateLue, lisible, NON_DISPONIBLE, NON_SIGNIFICATIF, symbole } from './format';
 import { champ, langue, lire, t } from './langue';
 import { rediger, type Section } from './redaction';
+import { secteurDe, themeLibelle } from './secteurs';
 import type { Unite } from './types';
 import { decouper } from './verificateur';
 
 const formats = (): Record<Unite, string> => ({ montant: '#,##0.0', pct: '0.0%', fois: '0.0"x"', annees: t('0.0" ans"', '0.0" years"'), jours: t('0" j"', '0" days"') });
-const GRIS = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFF1F2F4' } };
+const NUIT = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FF0F2B3C' } };
+const CREUX = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFE6EDF1' } };
 const MODIFIE = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFFFF3D6' } };
 
 function entete(ws: Worksheet, valeurs: string[], ligne = ws.rowCount + 1) {
   const r = ws.getRow(ligne);
-  valeurs.forEach((v, i) => { const c = r.getCell(i + 1); c.value = v; c.font = { bold: true }; c.fill = GRIS; c.alignment = { horizontal: i ? 'right' : 'left' }; });
+  valeurs.forEach((v, i) => { const c = r.getCell(i + 1); c.value = v; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = NUIT; c.alignment = { horizontal: i ? 'right' : 'left' }; });
 }
 
 /** Texte lisible d'un paragraphe : chaque référence est remplacée par la valeur du moteur. */
@@ -66,13 +68,13 @@ export function remplirClasseur(wb: Workbook, a: Analyse, adresse: string, secti
   const connu = (id: string) => a.exercices.some(ex => a.valeur(id, ex).statut !== 'indisponible');
   const groupe = (ws: Worksheet, titre: string, ids: string[]) => {
     if (!ids.length) return;
-    const r = ws.getRow(ws.rowCount + 1); r.getCell(1).value = titre; r.getCell(1).font = { bold: true };
+    const r = ws.getRow(ws.rowCount + 1); r.getCell(1).value = titre; r.getCell(1).font = { bold: true }; for (let i = 1; i <= a.exercices.length + 1; i++) r.getCell(i).fill = CREUX;
     for (const id of ids) poser(ws, id);
   };
 
   // Synthèse -----------------------------------------------------------------
   syn.getCell('A1').value = `${d.nom} · SIREN ${d.siren}`; syn.getCell('A1').font = { bold: true, size: 14 };
-  syn.getCell('A2').value = `${t("Proposition d'avis, à valider par l'analyste :", 'Proposed opinion, to be validated by the analyst:')} ${avisLibelle(a.avis())}`;
+  syn.getCell('A2').value = `${t('Profil :', 'Profile:')} ${a.profil().map(x => `${x.libelle.toLowerCase()} ${axeLibelle(x.niveau).toLowerCase()}`).join(', ')}`;
   syn.getCell('A3').value = t(`Comptes ${d.perimetre === 'social' ? 'sociaux' : 'consolidés'}, collectés le ${dateLue(d.collecte)}. Montants en ${monnaie}. Cellules jaunes : valeur modifiée par l'analyste ou calculée à partir d'elle.`,
     `${d.perimetre === 'social' ? 'Stand-alone' : 'Consolidated'} accounts, collected on ${dateLue(d.collecte)}. Amounts in ${monnaie}. Yellow cells: value changed by the analyst, or derived from one.`);
   entete(syn, [t('Indicateur', 'Indicator'), ...d.clotures.map(c => c.slice(0, 4))], 5);
@@ -85,6 +87,8 @@ export function remplirClasseur(wb: Workbook, a: Analyse, adresse: string, secti
   for (const s of sections) {
     const r = mem.addRow([`${s.numero}. ${s.titre}`]); r.getCell(1).font = { bold: true };
     for (const p of s.paragraphes) mem.addRow([enClair(p, a)]).getCell(1).alignment = { wrapText: true, vertical: 'top' };
+    const sect = s.id === 'secteur' ? secteurDe(d) : null;
+    for (const p of sect?.points ?? []) { const es = sect!.etudes.filter(z => p.preuves.some(x => x.etude === z.id)); mem.addRow([`${themeLibelle(p.theme)}${t(' : ', ': ')}${lire(p)} (${es.map(e => `${e.editeur}, ${e.date.slice(0, 4)}, ${e.url}`).join(' ; ')})`]).getCell(1).alignment = { wrapText: true, vertical: 'top' }; }
     mem.addRow([]);
   }
 
@@ -116,13 +120,13 @@ export function remplirClasseur(wb: Workbook, a: Analyse, adresse: string, secti
 export function remplirPortefeuille(wb: Workbook, analyses: Analyse[], adresse: string): void {
   const ws = wb.addWorksheet(t('Portefeuille', 'Portfolio'), { views: [{ state: 'frozen', xSplit: 1, ySplit: 1 }] }), F = formats();
   const cols: [string, Unite][] = [['ca', 'montant'], ['ebe', 'montant'], ['marge_ebe', 'pct'], ['levier', 'fois'], ['couv_interets', 'fois'], ['autonomie', 'pct'], ['flux_apres_loyers', 'montant'], ['liquidite_dispo', 'montant']];
-  entete(ws, [t('Raison sociale', 'Company'), 'SIREN', t('Code NAF', 'NAF code'), t('Clôture', 'Year-end'), ...cols.map(([id, u]) => analyses[0].libelle(id) + (u === 'montant' ? ' (EUR)' : '')), t("Proposition d'avis", 'Proposed opinion'), t("Nombre d'alertes", 'Number of alerts'), t('Fiche', 'Memo')], 1);
+  entete(ws, [t('Raison sociale', 'Company'), 'SIREN', t('Code NAF', 'NAF code'), t('Clôture', 'Year-end'), ...cols.map(([id, u]) => analyses[0].libelle(id) + (u === 'montant' ? ' (EUR)' : '')), ...analyses[0].profil().map(x => x.libelle), t("Nombre d'alertes", 'Number of alerts'), t('Fiche', 'Memo')], 1);
   for (const a of analyses) {
     const v = (id: string) => { const x = a.valeur(id, a.dernier); return x.valeur ?? (x.statut === 'non_significatif' ? NON_SIGNIFICATIF() : NON_DISPONIBLE()); };
-    const r = ws.addRow([a.dossier.nom, a.dossier.siren, a.dossier.identite.naf ?? '', dateLue(a.dossier.clotures.at(-1)!), ...cols.map(([id]) => v(id)), avisLibelle(a.avis()), a.alertes().length, { text: t('Ouvrir', 'Open'), hyperlink: `${adresse}#/fiche/${a.dossier.slug}` }]);
+    const r = ws.addRow([a.dossier.nom, a.dossier.siren, a.dossier.identite.naf ?? '', dateLue(a.dossier.clotures.at(-1)!), ...cols.map(([id]) => v(id)), ...a.profil().map(x => axeLibelle(x.niveau)), a.alertes().length, { text: t('Ouvrir', 'Open'), hyperlink: `${adresse}#/fiche/${a.dossier.slug}` }]);
     cols.forEach(([, u], i) => { r.getCell(5 + i).numFmt = u === 'montant' ? '#,##0' : F[u]; });
   }
-  [32, 14, 12, 18, ...cols.map(() => 24), 22, 18, 12].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  [32, 14, 12, 18, ...cols.map(() => 24), ...analyses[0].profil().map(() => 20), 18, 12].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 }
 
 export const nomFichier = (base: string) => `${base}${langue() === 'en' ? '-en' : ''}.xlsx`;

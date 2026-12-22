@@ -1,5 +1,5 @@
 import grille from '../../config/grille-corporate.json';
-import reglesAvis from '../../config/avis.json';
+import signaux from '../../config/signaux.json';
 import postes from '../../config/postes.json';
 import reperes from '../../config/reperes.json';
 import { analyser, denominateurs, ecrire, evaluer, identifiants, NonSignificatif, type Id, type Noeud } from './formule';
@@ -9,7 +9,8 @@ import type { Dossier, Montant, Operation, Unite, Valeur } from './types';
 
 export type Corrections = Record<string, number>;
 export type Niveau = 'redhibitoire' | 'majeur' | 'vigilance';
-export type Avis = 'favorable' | 'reserve' | 'defavorable' | 'non_propose';
+/** Lecture d'un axe du profil : elle décrit la société, ce n'est pas une décision de crédit. */
+export type NiveauAxe = 'solide' | 'correct' | Niveau | 'non_evalue';
 type Seuil = [string, number];
 
 export interface Indicateur { id: string; theme: string; libelle: string; libelle_en?: string; unite: Unite; formule?: string; note?: string; note_en?: string }
@@ -17,11 +18,12 @@ export interface Attenuant { mesure: string; seuil: Seuil; fr: string; en: strin
 export interface Regle { id: string; libelle: string; mesure: string; unite: Unite; niveaux: Partial<Record<Niveau, Seuil>>; force?: Seuil; alerte: string; atout?: string; question: string; attenuants?: Attenuant[] }
 export interface ResultatRegle { regle: Regle; valeur: Valeur; niveau: Niveau | 'conforme' | 'non_evalue'; force: boolean; seuil?: Seuil }
 export interface Suivi { regle: Regle; valeur: Valeur; seuil: Seuil; depasse: boolean }
-export interface Alerte { niveau: Niveau; texte: string; ref?: string; question: string; lien?: string; constat?: string; attenuants: string[] }
+export interface Axe { id: string; libelle: string; cle: Valeur; avant: Valeur; niveau: NiveauAxe; motifs: string[] }
+export interface Alerte { niveau: Niveau; texte: string; ref?: string; question: string; lien?: string; date?: string; constat?: string; attenuants: string[] }
 export interface Controle { libelle: string; statut: 'ok' | 'ecart' | 'non_applicable'; detail: string; refs?: string[] }
 
-export const GRILLE = grille as unknown as { themes: { id: string; libelle: string }[]; indicateurs: Indicateur[]; releves: Indicateur[]; hypotheses: Record<string, number>; chiffres_cles: string[]; sections: Record<string, string[]> };
-export const REGLES = reglesAvis.regles as unknown as Regle[];
+export const GRILLE = grille as unknown as { themes: { id: string; libelle: string }[]; indicateurs: Indicateur[]; releves: Indicateur[]; hypotheses: Record<string, number>; trajectoire: string[]; sections: Record<string, string[]> };
+export const REGLES = signaux.regles as unknown as Regle[];
 export const REPERES = reperes as unknown as {
   sp: { source: string; url: string; classes: { fr: string; en: string }[]; mesures: { id: string; sens: 'bas' | 'haut'; bornes: number[] }[] };
   bce: { source: string; url: string; mesure: string; levier: number; exceptionnel: number };
@@ -30,8 +32,8 @@ const INDICATEURS = new Map([...GRILLE.indicateurs, ...GRILLE.releves].map(i => 
 const POSTES = new Map(postes.postes.map(p => [p.id, p]));
 const UNITES: Record<string, Unite> = { pct: 'pct', fois: 'fois', annees: 'annees' };
 export const NIVEAUX: Niveau[] = ['redhibitoire', 'majeur', 'vigilance'];
-export const avisLibelle = (a: Avis) => ({ favorable: t('Favorable', 'Favourable'), reserve: t('Réservé', 'Qualified'), defavorable: t('Défavorable', 'Unfavourable'), non_propose: t('Non proposé', 'No opinion') })[a];
-export const niveauLibelle = (n: Niveau) => ({ redhibitoire: t('Rédhibitoire', 'Critical'), majeur: t('Majeur', 'Major'), vigilance: t('Vigilance', 'Watch') })[n];
+export const niveauLibelle = (n: Niveau) => ({ redhibitoire: t('Critique', 'Critical'), majeur: t('Majeur', 'Major'), vigilance: t('Vigilance', 'Watch') })[n];
+export const axeLibelle = (n: NiveauAxe) => (n === 'solide' ? t('Solide', 'Strong') : n === 'correct' ? t('Correct', 'Adequate') : n === 'non_evalue' ? t('Non évalué', 'Not assessed') : n === 'vigilance' ? t('À surveiller', 'Watch') : n === 'majeur' ? t('Fragile', 'Weak') : t('Critique', 'Critical'));
 
 export class Analyse {
   readonly exercices: number[];
@@ -149,7 +151,7 @@ export class Analyse {
     }
   }
 
-  // ---------------------------------------------------------------- avis
+  // ---------------------------------------------------------------- signaux et profil
 
   /** Mesure d'une règle : un indicateur, ou une formule écrite dans la configuration. */
   private mesurer(mesure: string, id: string, libelle: string, unite: Unite): Valeur {
@@ -181,11 +183,11 @@ export class Analyse {
     const contenu: Record<string, string> = { resultat: 'pertes', autonomie: 'fonds_propres' };
     const filtrees: Alerte[] = res.filter(a => !res.some(x => x.id === contenu[a.id]));
     const signaler = (c: { niveau: string }, plus: Partial<Alerte>) => filtrees.push({ niveau: c.niveau as Niveau, texte: champ(c, 'alerte'), question: champ(c, 'question'), attenuants: [], ...plus });
-    if (this.dossier.annexes?.continuite) signaler(reglesAvis.continuite, { constat: this.dossier.annexes.continuite });
-    const pc = reglesAvis.procedure_collective;
+    if (this.dossier.annexes?.continuite) signaler(signaux.continuite, { constat: this.dossier.annexes.continuite });
+    const pc = signaux.procedure_collective;
     const limite = new Date(this.dossier.collecte); limite.setMonth(limite.getMonth() - pc.mois);
     const recente = this.dossier.procedures.find(p => new Date(p.date) >= limite);
-    if (recente) signaler(pc, { lien: recente.url });
+    if (recente) signaler(pc, { lien: recente.url, date: recente.date });
     return filtrees.sort((a, b) => NIVEAUX.indexOf(a.niveau) - NIVEAUX.indexOf(b.niveau));
   }
 
@@ -199,7 +201,7 @@ export class Analyse {
 
   /** Suivi proposé : pour chaque indicateur, le prochain seuil de la grille au-delà du niveau constaté. */
   suivi(): Suivi[] {
-    return reglesAvis.suivi.flatMap(id => {
+    return signaux.suivi.flatMap(id => {
       const r = this.regles().find(x => x.regle.id === id)!, n = r.regle.niveaux;
       if (r.valeur.valeur === null) return [];
       const seuils = [n.vigilance, n.majeur, n.redhibitoire].filter(Boolean) as Seuil[];
@@ -219,20 +221,29 @@ export class Analyse {
     return rang < 0 ? m.bornes.length : rang;
   }
 
-  /** Raisons de ne pas proposer d'avis. Liste vide = avis possible. */
-  motifsSansAvis(): string[] {
-    const res = reglesAvis.indispensables.filter(id => this.valeur(id, this.dernier).valeur === null).map(id => `${this.libelle(id)}${t(' : ', ': ')}${NON_DISPONIBLE()}`);
-    const limite = new Date(this.dossier.collecte); limite.setMonth(limite.getMonth() - reglesAvis.anciennete_max_mois);
+  /** Données dont l'absence, ou l'âge, limite la lecture du dossier. Liste vide = lecture complète. */
+  lacunes(): string[] {
+    const res = signaux.indispensables.filter(id => this.valeur(id, this.dernier).valeur === null).map(id => `${this.libelle(id)}${t(' : ', ': ')}${NON_DISPONIBLE()}`);
+    const limite = new Date(this.dossier.collecte); limite.setMonth(limite.getMonth() - signaux.anciennete_max_mois);
     if (new Date(this.dossier.clotures.at(-1)!) < limite) res.push(t('Comptes trop anciens', 'Accounts too old'));
     return res;
   }
 
-  avis(): Avis {
-    if (this.motifsSansAvis().length) return 'non_propose';
-    const n: Record<string, number> = { redhibitoire: 0, majeur: 0, vigilance: 0 };
-    for (const a of this.alertes()) n[a.niveau]++;
-    const reuni = (seuils: Record<string, number>) => Object.entries(seuils).some(([k, v]) => n[k] >= v);
-    return reuni(reglesAvis.combinaison.defavorable) ? 'defavorable' : reuni(reglesAvis.combinaison.reserve) ? 'reserve' : 'favorable';
+  /** Profil de crédit : cinq axes, chacun au niveau le plus grave de ses règles. */
+  profil(): Axe[] {
+    const regles = this.regles(), graves: NiveauAxe[] = NIVEAUX;
+    return signaux.axes.map(x => {
+      const miennes = regles.filter(r => x.regles.includes(r.regle.id)), evaluees = miennes.filter(r => r.niveau !== 'non_evalue');
+      const cle = this.valeur(x.cle, this.dernier), atteintes = evaluees.filter(r => r.niveau !== 'conforme');
+      const pire = graves.find(n => atteintes.some(r => r.niveau === n));
+      const niveau: NiveauAxe = pire ?? (evaluees.some(r => r.regle.id === x.force && r.force) ? 'solide' : evaluees.some(r => r.regle.id === x.force) ? 'correct' : 'non_evalue');
+      return { id: x.id, libelle: champ(x, 'libelle'), cle, avant: this.valeur(x.cle, this.dernier - 1), niveau, motifs: atteintes.sort((a, b) => NIVEAUX.indexOf(a.niveau as Niveau) - NIVEAUX.indexOf(b.niveau as Niveau)).map(r => champ(r.regle, 'alerte')) };
+    });
+  }
+
+  /** Niveau d'une règle pour une autre mesure : sert à dire si une opération franchit un seuil. */
+  niveauDe(id: string, valeur: number | null): Niveau | 'conforme' | null {
+    return valeur === null ? null : NIVEAUX.find(n => atteint(valeur, regle(id).niveaux[n])) ?? 'conforme';
   }
 
   // ---------------------------------------------------------------- contrôles

@@ -1,6 +1,12 @@
 {
-  "_lisez_moi": "Règles de la proposition d'avis. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement. Pour chaque règle, le premier niveau atteint est retenu, du plus grave au moins grave. Les facteurs d'atténuation d'une règle ne sont affichés que si leur condition est vérifiée ; dans leur texte, {{levier}} désigne l'indicateur du dernier exercice.",
-  "combinaison": { "defavorable": { "redhibitoire": 1, "majeur": 3 }, "reserve": { "majeur": 1, "vigilance": 3 } },
+  "_lisez_moi": "Règles de lecture du risque. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement. Pour chaque règle, le premier niveau atteint est retenu, du plus grave au moins grave. Elles décrivent la société, elles ne proposent pas de décision : celle-ci dépend d'une opération. Les facteurs d'atténuation ne sont affichés que si leur condition est vérifiée ; dans leur texte, {{levier}} désigne l'indicateur du dernier exercice. Un axe du profil prend le niveau le plus grave de ses règles, et « solide » si son ratio clé dépasse le seuil de force.",
+  "axes": [
+    { "id": "rentabilite", "libelle": "Rentabilité", "libelle_en": "Profitability", "cle": "marge_ebe", "force": "marge", "regles": ["ebe_positif", "marge", "recul_ca", "recul_ebe", "pertes", "resultat"] },
+    { "id": "endettement", "libelle": "Endettement", "libelle_en": "Indebtedness", "cle": "levier", "force": "levier", "regles": ["levier", "remboursement", "covenant"] },
+    { "id": "couverture", "libelle": "Couverture et flux", "libelle_en": "Coverage and cash flow", "cle": "couv_interets", "force": "couverture", "regles": ["couverture", "caf_positive", "flux_libre"] },
+    { "id": "liquidite", "libelle": "Liquidité", "libelle_en": "Liquidity", "cle": "couv_echeances", "force": "echeances", "regles": ["echeances", "liquidite"] },
+    { "id": "bilan", "libelle": "Solidité du bilan", "libelle_en": "Balance sheet strength", "cle": "autonomie", "force": "autonomie", "regles": ["fonds_propres", "autonomie"] }
+  ],
   "indispensables": ["ebe", "autonomie"],
   "anciennete_max_mois": 30,
   "regles": [

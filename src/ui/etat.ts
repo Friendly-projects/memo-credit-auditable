@@ -3,7 +3,7 @@ import type { JSONContent } from '@tiptap/core';
 import societes from '../../config/societes.json';
 import { Analyse, type Corrections } from '../engine/analyse';
 import { Erreur, fixerLangue, langue, type Langue, type Texte } from '../engine/langue';
-import { rediger } from '../engine/redaction';
+import { rediger, type Partie } from '../engine/redaction';
 import type { Dossier, Operation } from '../engine/types';
 import { verifier } from '../engine/verificateur';
 import { analyserSiren } from '../live/direct';
@@ -25,10 +25,11 @@ let etat: Etat = { lot: lire<Lot | null>('lot', null), dossiers: lire('directs',
 // Un lien peut imposer la langue (?lang=en) ; sinon, le dernier choix, sinon le français.
 const demandee = /[?&]lang=(fr|en)\b/.exec(location.hash)?.[1] ?? lire<string>('langue', 'fr');
 etat.langue = demandee === 'en' ? 'en' : 'fr'; fixerLangue(etat.langue); document.documentElement.lang = etat.langue;
-// Le mémo a gagné une partie (sensibilité) : les textes déjà modifiés des parties 8 et 9 suivent leur nouveau numéro.
-if (lire('version', 1) < 2) {
-  for (const [slug, m] of Object.entries(etat.memos)) etat.memos[slug] = Object.fromEntries(Object.entries(m).map(([n, x]) => [{ 8: '9', 9: '10' }[n] ?? n, x]));
-  try { localStorage.setItem(PREFIXE + 'memos', JSON.stringify(etat.memos)); localStorage.setItem(PREFIXE + 'version', '2'); } catch { /* stockage refusé : signalé à la première écriture */ }
+// Les textes modifiés étaient rangés par numéro de partie. Ils le sont par nom : une partie ajoutée ne les déplace plus.
+if (lire('version', 1) < 3) {
+  const noms: Partie[] = ['synthese', 'contrepartie', 'ratios', 'rentabilite', 'structure', 'flux', 'liquidite', ...(lire('version', 1) < 2 ? [] : ['sensibilite' as const]), 'risques', 'limites'];
+  for (const [slug, m] of Object.entries(etat.memos)) etat.memos[slug] = Object.fromEntries(Object.entries(m).map(([n, x]) => [n.replace(/\d+$/, d => noms[Number(d) - 1] ?? d), x]));
+  try { localStorage.setItem(PREFIXE + 'memos', JSON.stringify(etat.memos)); localStorage.setItem(PREFIXE + 'version', '3'); } catch { /* stockage refusé : signalé à la première écriture */ }
 }
 // Les dossiers en direct d'une version précédente sont relancés à l'ouverture : leurs textes n'existaient qu'en français.
 etat.dossiers = Object.fromEntries(Object.entries(etat.dossiers).filter(([, d]) => d.version >= 2));
@@ -124,5 +125,5 @@ export function saisirOperation(slug: string, op: Operation | null) {
   if (op) o[slug] = op; else delete o[slug];
   changer({ operations: o }); ecrire('operations', o);
 }
-/** Chaque langue a son texte : « 4 » en français, « en:4 » en anglais. */
-export const cleMemo = (section: string, l: Langue = langue()) => (l === 'en' ? `en:${section}` : section);
+/** Chaque langue a son texte : « flux » en français, « en:flux » en anglais. */
+export const cleMemo = (section: Partie, l: Langue = langue()) => (l === 'en' ? `en:${section}` : section);

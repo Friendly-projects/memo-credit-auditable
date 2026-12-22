@@ -76,6 +76,7 @@
     { "id": "op_levier", "theme": "operation", "libelle": "Levier après opération", "libelle_en": "Pro forma leverage", "unite": "fois", "formule": "op_dette_nette / ebe" },
     { "id": "op_levier_b", "theme": "operation", "libelle": "Levier après opération, EBE en baisse marquée", "libelle_en": "Pro forma leverage, marked EBITDA decline", "unite": "fois", "formule": "op_dette_nette / (ebe * (1 - choc_b))" },
     { "id": "op_couv_interets", "theme": "operation", "libelle": "EBE / intérêts après opération", "libelle_en": "Pro forma interest cover", "unite": "fois", "formule": "ebe / (cout_dette + op_interets)" },
+    { "id": "op_couv_b", "theme": "operation", "libelle": "EBE / intérêts après opération, EBE en baisse marquée", "libelle_en": "Pro forma interest cover, marked fall in EBITDA", "unite": "fois", "formule": "ebe * (1 - choc_b) / (cout_dette + op_interets)" },
     { "id": "op_couv_service", "theme": "operation", "libelle": "Couverture du service de la dette après opération", "libelle_en": "Pro forma debt service coverage", "unite": "fois", "formule": "(ebe - impots_payes) / (dette_ct + cout_dette + op_service)" }
   ],
   "releves": [
@@ -96,16 +97,16 @@
     { "id": "choc_b", "libelle": "Hypothèse : baisse marquée de l'EBE", "libelle_en": "Assumption: marked EBITDA decline", "unite": "pct" },
     { "id": "choc_c", "libelle": "Hypothèse : baisse forte de l'EBE", "libelle_en": "Assumption: severe EBITDA decline", "unite": "pct" },
     { "id": "choc_taux", "libelle": "Hypothèse : hausse des taux", "libelle_en": "Assumption: interest rate increase", "unite": "pct" },
-    { "id": "seuil_levier", "libelle": "Seuil de levier élevé des règles d'avis", "libelle_en": "High-leverage threshold of the opinion rules", "unite": "fois" }
+    { "id": "seuil_levier", "libelle": "Seuil de levier élevé de la grille", "libelle_en": "High-leverage threshold of the grid", "unite": "fois" }
   ],
   "hypotheses": { "choc_a": 0.1, "choc_b": 0.2, "choc_c": 0.3, "choc_taux": 0.01 },
-  "chiffres_cles": ["levier", "ca", "ebe", "flux_libre", "autonomie", "liquidite_dispo"],
+  "trajectoire": ["ca", "ebe", "flux_apres_loyers", "dette_nette"],
   "sections": {
-    "3": ["croissance", "marge_ebe", "marge_op", "marge_nette", "roe", "roce", "autonomie", "cp_tangibles", "levier", "levier_brut", "gearing", "conversion", "ffo_dette", "flux_libre_dette", "couv_interets", "couv_service", "dette_caf", "liquidite", "couv_echeances", "delai_clients", "delai_stocks", "delai_fournisseurs"],
-    "4": ["ca", "rop_courant", "dot_amort", "ebe", "marge_ebe", "res_op", "res_net", "marge_nette"],
-    "5": ["capitaux_propres", "autonomie", "dette_lt", "dette_ct", "dette_fin", "tresorerie", "dette_nette", "levier", "gearing"],
-    "6": ["ebe", "-var_bfr", "-impots_payes", "-autres_flux", "flux_exploitation", "-capex", "-interets_fin", "flux_libre", "-loyers_payes", "-acquisitions", "-dividendes", "flux_final"],
-    "6b": ["caf", "conversion", "ffo_dette", "flux_libre_dette", "couv_interets", "couv_service", "dette_caf"],
-    "7": ["tresorerie", "lignes_dispo", "liquidite_dispo", "couv_echeances", "stocks", "clients", "fournisseurs", "bfr", "bfr_jours", "fdr", "liquidite"]
+    "ratios": ["croissance", "marge_ebe", "marge_op", "marge_nette", "roe", "roce", "autonomie", "cp_tangibles", "levier", "levier_brut", "gearing", "conversion", "ffo_dette", "flux_libre_dette", "couv_interets", "couv_service", "dette_caf", "liquidite", "couv_echeances", "delai_clients", "delai_stocks", "delai_fournisseurs"],
+    "rentabilite": ["ca", "rop_courant", "dot_amort", "ebe", "marge_ebe", "res_op", "res_net", "marge_nette"],
+    "structure": ["capitaux_propres", "autonomie", "dette_lt", "dette_ct", "dette_fin", "tresorerie", "dette_nette", "levier", "gearing"],
+    "flux": ["ebe", "-var_bfr", "-impots_payes", "-autres_flux", "flux_exploitation", "-capex", "-interets_fin", "flux_libre", "-loyers_payes", "-acquisitions", "-dividendes", "flux_final"],
+    "remboursement": ["caf", "conversion", "ffo_dette", "flux_libre_dette", "couv_interets", "couv_service", "dette_caf"],
+    "liquidite": ["tresorerie", "lignes_dispo", "liquidite_dispo", "couv_echeances", "stocks", "clients", "fournisseurs", "bfr", "bfr_jours", "fdr", "liquidite"]
   }
 }
