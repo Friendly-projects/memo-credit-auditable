@@ -1,0 +1,46 @@
+{
+  "id": "corporate",
+  "libelle": "Grille corporate générale",
+  "_syntaxe": "Une formule combine des postes ou d'autres indicateurs avec + - * / ( ). 'ca[-1]' désigne l'exercice précédent, 'stocks?' un poste facultatif (compté pour zéro s'il n'est pas présenté au bilan). Un dénominateur nul ou négatif donne « non significatif ».",
+  "themes": [
+    { "id": "activite", "libelle": "Activité et rentabilité" },
+    { "id": "structure", "libelle": "Structure financière" },
+    { "id": "remboursement", "libelle": "Capacité de remboursement" },
+    { "id": "liquidite", "libelle": "Liquidité et cycle d'exploitation" }
+  ],
+  "indicateurs": [
+    { "id": "ca", "theme": "activite", "libelle": "Chiffre d'affaires", "unite": "montant" },
+    { "id": "croissance", "theme": "activite", "libelle": "Évolution du chiffre d'affaires", "unite": "pct", "formule": "ca / ca[-1] - 1" },
+    { "id": "ebe", "theme": "activite", "libelle": "EBE (EBITDA)", "unite": "montant", "formule": "rop_courant + dot_amort", "note": "Approché : résultat opérationnel courant + dotations aux amortissements. Peut différer de l'EBITDA communiqué par la société." },
+    { "id": "marge_ebe", "theme": "activite", "libelle": "Marge d'EBE", "unite": "pct", "formule": "ebe / ca" },
+    { "id": "res_net", "theme": "activite", "libelle": "Résultat net", "unite": "montant" },
+    { "id": "marge_nette", "theme": "activite", "libelle": "Marge nette", "unite": "pct", "formule": "res_net / ca" },
+    { "id": "roe", "theme": "activite", "libelle": "Rentabilité des capitaux propres", "unite": "pct", "formule": "res_net / capitaux_propres" },
+    { "id": "roce", "theme": "activite", "libelle": "Rentabilité des capitaux employés, avant impôt", "unite": "pct", "formule": "rop_courant / (capitaux_propres + dette_nette)" },
+
+    { "id": "autonomie", "theme": "structure", "libelle": "Capitaux propres / total bilan", "unite": "pct", "formule": "capitaux_propres / total_actif" },
+    { "id": "dette_fin", "theme": "structure", "libelle": "Dette financière brute", "unite": "montant", "formule": "dette_lt + dette_ct", "note": "Dettes de location (IFRS 16) comprises, en cohérence avec un EBE calculé avant loyers." },
+    { "id": "dette_nette", "theme": "structure", "libelle": "Dette financière nette", "unite": "montant", "formule": "dette_fin - tresorerie" },
+    { "id": "levier", "theme": "structure", "libelle": "Dette financière nette / EBE (levier)", "unite": "fois", "formule": "dette_nette / ebe" },
+    { "id": "gearing", "theme": "structure", "libelle": "Dette financière / capitaux propres", "unite": "fois", "formule": "dette_fin / capitaux_propres" },
+
+    { "id": "caf", "theme": "remboursement", "libelle": "Capacité d'autofinancement (CAF)", "unite": "montant", "note": "Lue dans le tableau des flux : ligne publiée par la société ou, si elle n'existe pas, somme de ses lignes. Certains groupes la présentent avant impôt ou avant intérêts : la comparaison entre sociétés demande de la prudence." },
+    { "id": "dette_caf", "theme": "remboursement", "libelle": "Dette financière / CAF", "unite": "annees", "formule": "dette_fin / caf" },
+    { "id": "couv_interets", "theme": "remboursement", "libelle": "EBE / charges d'intérêts", "unite": "fois", "formule": "ebe / cout_dette" },
+
+    { "id": "fdr", "theme": "liquidite", "libelle": "Fonds de roulement", "unite": "montant", "formule": "capitaux_propres + passif_nc - actif_nc" },
+    { "id": "bfr", "theme": "liquidite", "libelle": "BFR d'exploitation", "unite": "montant", "formule": "stocks? + clients - fournisseurs", "note": "Simplifié : stocks + créances clients − dettes fournisseurs." },
+    { "id": "bfr_jours", "theme": "liquidite", "libelle": "BFR d'exploitation en jours de CA", "unite": "jours", "formule": "bfr / ca * 365" },
+    { "id": "treso_nette", "theme": "liquidite", "libelle": "Trésorerie nette des dettes à court terme", "unite": "montant", "formule": "tresorerie - dette_ct" },
+    { "id": "liquidite", "theme": "liquidite", "libelle": "Actif courant / passif courant", "unite": "fois", "formule": "actif_c / passif_c" },
+    { "id": "delai_clients", "theme": "liquidite", "libelle": "Délai clients, en jours de CA", "unite": "jours", "formule": "clients / ca * 365" },
+    { "id": "delai_fournisseurs", "theme": "liquidite", "libelle": "Dettes fournisseurs, en jours de CA", "unite": "jours", "formule": "fournisseurs / ca * 365", "note": "Rapporté au chiffre d'affaires, faute d'achats publiés de façon homogène." }
+  ],
+  "chiffres_cles": ["levier", "ca", "ebe", "autonomie", "tresorerie"],
+  "sections": {
+    "4": ["ca", "croissance", "rop_courant", "dot_amort", "ebe", "marge_ebe", "res_op", "res_net", "marge_nette"],
+    "5": ["capitaux_propres", "autonomie", "dette_lt", "dette_ct", "dette_fin", "tresorerie", "dette_nette", "levier", "gearing"],
+    "6": ["caf", "var_bfr", "flux_exploitation", "capex", "cout_dette", "couv_interets", "dette_caf"],
+    "7": ["actif_c", "passif_c", "fdr", "stocks", "clients", "fournisseurs", "bfr", "bfr_jours", "treso_nette", "liquidite"]
+  }
+}

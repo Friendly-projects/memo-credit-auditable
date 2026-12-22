@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs';
+import ExcelJS from 'exceljs';
+import { HyperFormula } from 'hyperformula';
+import { expect, test } from 'vitest';
+import { Analyse } from '../src/engine/analyse';
+import { remplirClasseur } from '../src/engine/excel';
+
+/** Rejoue le classeur dans un moteur de tableur indépendant : les résultats en cache d'ExcelJS ne sont pas utilisés. */
+async function recalculer(slug: string, corrections = {}) {
+  const a = new Analyse(JSON.parse(readFileSync(`public/data/${slug}.json`, 'utf8')), corrections);
+  const ecrit = new ExcelJS.Workbook(); remplirClasseur(ecrit, a, 'https://exemple.test/');
+  const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await ecrit.xlsx.writeBuffer());
+  const feuilles: Record<string, any[][]> = {};
+  wb.eachSheet(ws => {
+    const lignes: any[][] = [];
+    for (let r = 1; r <= ws.rowCount; r++) { const l: any[] = []; for (let c = 1; c <= 4; c++) { const v = ws.getRow(r).getCell(c).value as any; l.push(v?.formula ? '=' + v.formula : v?.text ?? v ?? null); } lignes.push(l); }
+    feuilles[ws.name] = lignes;
+  });
+  const hf = HyperFormula.buildFromSheets(feuilles, { licenseKey: 'gpl-v3' });
+  const lireLigne = (libelle: string) => { const r = feuilles['Synthèse'].findIndex(l => l[0] === libelle); return hf.getCellValue({ sheet: hf.getSheetId('Synthèse')!, row: r, col: 3 }); };
+  return { a, hf, feuilles, lireLigne };
+}
+
+test.each(['loreal', 'thermador', 'atos'])('%s : Excel recalcule les mêmes ratios que le moteur', async slug => {
+  const { a, lireLigne } = await recalculer(slug);
+  for (const [libelle, id] of [['Dette financière nette / EBE (levier)', 'levier'], ['EBE / charges d\'intérêts', 'couv_interets'], ["BFR d'exploitation en jours de CA", 'bfr_jours'], ["Rentabilité des capitaux propres", 'roe']]) {
+    const v = a.valeur(id, a.dernier);
+    if (v.valeur === null) expect(lireLigne(libelle)).toBe('non significatif'); else expect(lireLigne(libelle)).toBeCloseTo(v.valeur, 8);
+  }
+});
+
+test('changer une valeur dans Données met à jour la Synthèse', async () => {
+  const { hf, feuilles, lireLigne } = await recalculer('loreal');
+  const avant = lireLigne('Dette financière nette / EBE (levier)') as number;
+  const row = feuilles['Données'].findIndex(l => l[0] === 'Trésorerie et équivalents' && l[1] === 2025);
+  hf.setCellContents({ sheet: hf.getSheetId('Données')!, row, col: 2 }, 0);
+  const apres = lireLigne('Dette financière nette / EBE (levier)') as number;
+  expect(avant).toBeCloseTo(2051.0 / 10709.3, 6); expect(apres).toBeCloseTo(11916.0 / 10709.3, 6);
+});
+
+test("une correction de l'analyste passe dans Excel, avec la valeur d'origine", async () => {
+  const { a, feuilles, lireLigne } = await recalculer('loreal', { tresorerie_2025: 0 });
+  expect(lireLigne('Dette financière nette / EBE (levier)')).toBeCloseTo(a.valeur('levier', 2025).valeur!, 8);
+  expect(feuilles['Données'].find(l => l[0] === 'Trésorerie et équivalents' && l[1] === 2025)![2]).toBe(0);
+});

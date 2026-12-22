@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.cache/
+__pycache__/
+.venv/
+.pytest_cache/
+*.pdf
+.env*
+.claude/settings.local.json

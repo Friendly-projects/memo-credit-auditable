@@ -1,0 +1,170 @@
+{
+  "_lisez_moi": "Portefeuille d'exemple : dix groupes cotés non financiers aux profils contrastés. 'regles' remplace la correspondance générale de postes.json quand la société utilise ses propres concepts.",
+  "societes": [
+    {
+      "slug": "loreal",
+      "siren": "632012100",
+      "lei": "529900JI1GG6F7RKVI53",
+      "nom": "L'Oréal",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/144/8888/01/FC144619472_20260318.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/144/8888/01/FC144575211_20250324.zip"
+      ],
+      "regles": {
+        "rop_courant": "ResultatDexploitation",
+        "dot_amort": "EliminationDeProduitsSansIncidenceSurLaTresorerieOuNonLiesALactiviteAmortissementsProvisionsEtAutresPassifsNonCourants",
+        "cout_dette": "CoutDeLendettementFinancierBrut",
+        "capex": "AcquisitionsDImmobilisationsCorporellesEtIncorporelles"
+      }
+    },
+    {
+      "slug": "legrand",
+      "siren": "421259615",
+      "lei": "969500XXRPGD7HCAFA90",
+      "nom": "Legrand",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/370/8888/01/FC370623156_20260408.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/370/8888/01/FC370577889_20250409.zip"
+      ],
+      "regles": {
+        "dot_amort": "AdjustmentsForDepreciationAndAmortisationOfTangibleAssets +AdjustmentsForDepreciationAndAmortisationOfIntangibleAssets +AdjustmentsForDepreciationAndAmortisationOfCapitalizedDevelopmentCosts +AdjustmentsForDepreciationAndAmortisationOfRightOfUseAssets",
+        "dette_lt": "LongtermBorrowings",
+        "dette_ct": "ShorttermBorrowings",
+        "caf": "CashFlowsFromUsedInOperatingActivities -AdjustmentsForDecreaseIncreaseInInventories -AdjustmentsForDecreaseIncreaseInTradeAccountReceivable -AdjustmentsForIncreaseDecreaseInTradeAccountPayable -AdjustmentsForIncreaseDecreaseInOtherOperatingAssetsAndLiabilities",
+        "var_bfr": "-AdjustmentsForDecreaseIncreaseInInventories -AdjustmentsForDecreaseIncreaseInTradeAccountReceivable -AdjustmentsForIncreaseDecreaseInTradeAccountPayable -AdjustmentsForIncreaseDecreaseInOtherOperatingAssetsAndLiabilities",
+        "capex": "AcquisitionActifsImmobilises +CashFlowsUsedInCapitalizedDevelopmentCosts"
+      }
+    },
+    {
+      "slug": "seb",
+      "siren": "300349636",
+      "lei": "969500WP61NBK098AC47",
+      "nom": "SEB",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/256/8888/01/FC256621206_20260326.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/256/8888/01/FC256576972_20250403.zip"
+      ],
+      "regles": {
+        "rop_courant": "RecurringOperatingProfit",
+        "cout_dette": "-CostGainOfNetDebt",
+        "dette_lt": "LongTermBorrowingsAndNonCurrentLeaseLiabilities",
+        "dette_ct": "CurrentBorrowingsAndCurrentLeaseLiabilities",
+        "var_bfr": "-AdjustmentsForDecreaseIncreaseInInventories -AdjustmentsForDecreaseIncreaseInTradeAccountReceivable -AdjustmentsForIncreaseDecreaseInTradeAccountPayable -ChangeInOtherReceivablesAndPayables"
+      }
+    },
+    {
+      "slug": "thermador",
+      "siren": "339159402",
+      "lei": "969500SSIGMAGT008F11",
+      "nom": "Thermador Groupe",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/192/8888/01/FC192616561_20260302.zip",
+        "https://filings.xbrl.org/969500SSIGMAGT008F11/2024-12-31/ESEF/FR/0/thermador-2024-12-31-fr/reports/thermador-2024-12-31-fr.xhtml"
+      ],
+      "regles": {
+        "dot_amort": "DepreciationAndAmortisationExcludingIfrs16 +DepreciationAndAmortisationIfrs16Impacts",
+        "cout_dette": "GrossCostOfDebt +InterestExpenseOnLeaseLiabilities",
+        "dette_ct": "CurrentPortionOfLongtermBorrowings +CurrentLeaseLiabilities +BankOverdraftsClassifiedAsCashEquivalents?",
+        "capex": "-OutflowsForTheAcquisitionOfTangibleAndIntangibleFixedAssets"
+      },
+      "note_depots": "Le paquet 2024 diffusé par info-financiere.gouv.fr (FC192571876_20250303.zip) est tronqué à la source ; la copie complète du même document vient de filings.xbrl.org."
+    },
+    {
+      "slug": "interparfums",
+      "siren": "350219382",
+      "lei": "969500SARWF33OPQED48",
+      "nom": "Interparfums",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/240/8888/01/FC240621963_20260331.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/240/8888/01/FC240575519_20250326.zip"
+      ],
+      "regles": {
+        "rop_courant": "ResultatOperationnelCourant"
+      }
+    },
+    {
+      "slug": "vicat",
+      "siren": "057505539",
+      "lei": "9695009YI1863TOVDP79",
+      "nom": "Vicat",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/920/8888/01/FC920618199_20260310.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/920/8888/01/FC920573880_20250314.zip"
+      ],
+      "regles": {
+        "rop_courant": "EBIT",
+        "res_op": "Profitlossfromoperatingactivitiesaftershareofprofitlossofassociatesandjointventuresinoperatingactivity",
+        "dot_amort": "Netchangestooperatingdepreciationamortizationandprovisionsfromordinaryactivity",
+        "cout_dette": "CostOfNetDebt",
+        "dette_lt": "NonCurrentBorrowingsAndPutOptions +NoncurrentLeaseLiabilities"
+      }
+    },
+    {
+      "slug": "elior",
+      "siren": "408168003",
+      "lei": "969500LYSYS0E800SQ95",
+      "nom": "Elior Group",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/372/8888/01/FC372668107_20261208.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/372/8888/01/FC372608260_20251219.zip"
+      ],
+      "regles": {
+        "rop_courant": "RecurringOperatingProfitLossFromContinuingOperationsIncludingShareOfProfitOfEquityAccountedInvestees",
+        "res_op": "ResultatOperationnelDesActivitespoursuiviesIncluantLaQuotePartDeResultatDesentreprisesAssociees",
+        "dette_ct": "DettesFinancieresACourtTerme +CurrentLeaseLiabilities",
+        "caf": "CashFlowsFromUsedInOperatingActivities +IncreaseDecreaseInWorkingCapital",
+        "capex": "PurchaseOfPropertyPlantAndEquipmentAndIntangibleAssets"
+      }
+    },
+    {
+      "slug": "clariane",
+      "siren": "447800475",
+      "lei": "969500WEPS61H6TJM037",
+      "nom": "Clariane",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/361/8888/01/FC361616264_20260227.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/361/8888/01/FC361576354_20250331.zip"
+      ],
+      "regles": {
+        "rop_courant": "ProfitLossFromOperatingActivitiesBeforeInterestTaxesDepreciationAndAmortisationExpense -DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+        "dot_amort": "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+        "cout_dette": "CostOfNetDebt",
+        "capex": "PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfIntangibleAssetsClassifiedAsInvestingActivities"
+      }
+    },
+    {
+      "slug": "maisons-du-monde",
+      "siren": "793906728",
+      "lei": "9695009DV2698O4ZBU71",
+      "nom": "Maisons du Monde",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/178/8888/01/FC178635858_20260702.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/178/8888/01/FC178579821_20250425.zip"
+      ],
+      "regles": {
+        "rop_courant": "ProfitLossFromOrdinaryOperatingActivities",
+        "dot_amort": "DepreciationAmortizationAndAllowanceForProvisions",
+        "cout_dette": "CostOfNetDebt +InterestExpenseOnLeaseLiabilities",
+        "capex": "AcquisitionsOfPropertyPlantAndEquipmentExcludingChangeInDebtsOnFixedAssets +AcquisitionsOfIntangibleAssetsExcludingChangeInDebtsOnFixedAssets"
+      }
+    },
+    {
+      "slug": "atos",
+      "siren": "323623603",
+      "lei": "5493001EZOOA66PTBR68",
+      "nom": "Atos",
+      "depots": [
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/259/8888/01/FC259618159_20260310.zip",
+        "https://fr.ftp.opendatasoft.com/datadila/INFOFI/259/8888/01/FC259578036_20250410.zip"
+      ],
+      "regles": {
+        "rop_courant": "OperatingMargin",
+        "dot_amort": "AdjustmentsForDepreciationAndAmortisationExpenseExcludingDepreciationOfRightOfUseAndAmortisationOfAquisitionRelatedIntangibleAssets +AdjustementsForDepreciationOfRightOfUse",
+        "clients": "TradeReceivablesContractAssetsAndContractCosts",
+        "cout_dette": "NetCostOfFinancialDebt",
+        "capex": "PaymentForTangibleAndIntangibleAssets"
+      }
+    }
+  ],
+  "_depots": "Chaque société liste ses deux derniers documents d'enregistrement universel au format ESEF, du plus récent au plus ancien, tels que diffusés par info-financiere.gouv.fr (DILA)."
+}

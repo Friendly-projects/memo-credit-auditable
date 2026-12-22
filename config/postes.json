@@ -1,0 +1,29 @@
+{
+  "_lisez_moi": "Schéma pivot. Chaque poste est relié aux concepts IFRS balisés par la société dans son dépôt officiel (ESEF). Une règle est une somme signée de concepts ; '?' signale un concept facultatif. La première règle dont tous les concepts obligatoires existent est retenue. Une société peut remplacer une règle dans societes.json.",
+  "postes": [
+    { "id": "ca", "libelle": "Chiffre d'affaires", "etat": "resultat", "regles": ["Revenue", "RevenueFromContractsWithCustomers"] },
+    { "id": "rop_courant", "libelle": "Résultat opérationnel courant", "etat": "resultat", "regles": ["ProfitLossFromOperatingActivities"] },
+    { "id": "dot_amort", "libelle": "Dotations aux amortissements", "etat": "flux", "regles": ["AdjustmentsForDepreciationAndAmortisationExpense"] },
+    { "id": "res_op", "libelle": "Résultat opérationnel", "etat": "resultat", "regles": ["ProfitLossFromOperatingActivities"] },
+    { "id": "cout_dette", "libelle": "Charges d'intérêts", "etat": "resultat", "regles": ["FinanceCosts"] },
+    { "id": "res_net", "libelle": "Résultat net de l'ensemble", "etat": "resultat", "regles": ["ProfitLoss"] },
+    { "id": "actif_nc", "libelle": "Actif non courant", "etat": "bilan", "regles": ["NoncurrentAssets"] },
+    { "id": "goodwill", "libelle": "dont écarts d'acquisition", "etat": "bilan", "regles": ["Goodwill"] },
+    { "id": "stocks", "libelle": "Stocks", "etat": "bilan", "regles": ["Inventories"] },
+    { "id": "clients", "libelle": "Créances clients", "etat": "bilan", "regles": ["CurrentTradeReceivables", "TradeReceivables", "TradeAndOtherCurrentReceivables"] },
+    { "id": "tresorerie", "libelle": "Trésorerie et équivalents", "etat": "bilan", "regles": ["CashAndCashEquivalents"] },
+    { "id": "actif_c", "libelle": "Actif courant", "etat": "bilan", "regles": ["CurrentAssets", "Assets -NoncurrentAssets"] },
+    { "id": "total_actif", "libelle": "Total actif", "etat": "bilan", "regles": ["Assets"] },
+    { "id": "capitaux_propres", "libelle": "Capitaux propres de l'ensemble", "etat": "bilan", "regles": ["Equity"] },
+    { "id": "dette_lt", "libelle": "Dettes financières et locatives non courantes", "etat": "bilan", "regles": ["LongtermBorrowings +NoncurrentLeaseLiabilities?"] },
+    { "id": "passif_nc", "libelle": "Passif non courant", "etat": "bilan", "regles": ["NoncurrentLiabilities"] },
+    { "id": "dette_ct", "libelle": "Dettes financières et locatives courantes", "etat": "bilan", "regles": ["CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings +CurrentLeaseLiabilities?"] },
+    { "id": "fournisseurs", "libelle": "Dettes fournisseurs", "etat": "bilan", "regles": ["TradeAndOtherCurrentPayablesToTradeSuppliers", "TradeAndOtherPayablesToTradeSuppliers", "TradeAndOtherCurrentPayables"] },
+    { "id": "passif_c", "libelle": "Passif courant", "etat": "bilan", "regles": ["CurrentLiabilities", "EquityAndLiabilities -Equity -NoncurrentLiabilities"] },
+    { "id": "total_passif", "libelle": "Total passif", "etat": "bilan", "regles": ["EquityAndLiabilities"] },
+    { "id": "caf", "libelle": "Capacité d'autofinancement (CAF)", "etat": "flux", "regles": ["CashFlowsFromUsedInOperationsBeforeChangesInWorkingCapital"] },
+    { "id": "var_bfr", "libelle": "Variation du BFR (+ = besoin accru)", "etat": "flux", "regles": ["IncreaseDecreaseInWorkingCapital"] },
+    { "id": "flux_exploitation", "libelle": "Flux net de trésorerie d'exploitation", "etat": "flux", "regles": ["CashFlowsFromUsedInOperatingActivities"] },
+    { "id": "capex", "libelle": "Investissements corporels et incorporels", "etat": "flux", "regles": ["PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities +PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities", "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets"] }
+  ]
+}
