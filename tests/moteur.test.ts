@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { Analyse, GRILLE, REGLES } from '../src/engine/analyse';
 import { analyser, ecrire, evaluer, NonSignificatif } from '../src/engine/formule';
-import { nombre } from '../src/engine/format';
+import { formater, lisible, nombre } from '../src/engine/format';
+import { fixerLangue } from '../src/engine/langue';
 import { rediger } from '../src/engine/redaction';
 import type { Dossier } from '../src/engine/types';
 import { verifier } from '../src/engine/verificateur';
 
+afterEach(() => fixerLangue('fr'));
 const lire = (slug: string): Dossier => JSON.parse(readFileSync(`public/data/${slug}.json`, 'utf8'));
 const SLUGS: string[] = JSON.parse(readFileSync('public/data/index.json', 'utf8'));
 
@@ -33,6 +35,10 @@ describe('formules', () => {
     for (const r of REGLES) analyser(r.mesure);
   });
   test('affichage français', () => { expect(nombre(-1234567.89, 1)).toBe('−1\u00a0234\u00a0567,9'); expect(nombre(-0.04, 1)).toBe('0,0'); });
+  test('affichage anglais', () => {
+    fixerLangue('en'); const M = { diviseur: 1e6, prefixe: 'M' as const, decimales: 1 };
+    expect(nombre(-1234567.89, 1)).toBe('−1,234,567.9'); expect(formater(6134e6, 'montant', M, true)).toBe('€6,134.0m'); expect(formater(0.053, 'pct', M, true)).toBe('5.3%');
+  });
 });
 
 // Calculs posés à la main à partir des montants lus sur les pages officielles (en millions d'euros).
@@ -80,13 +86,28 @@ describe.each(SLUGS)('dossier %s', slug => {
       }
     }
   });
-  test('mémo complet, aucun nombre sans provenance', () => {
+  test('chaque fait relevé mène à un extrait surligné', () => {
+    expect(d.annexes!.constats.length).toBeGreaterThanOrEqual(3);
+    for (const c of d.annexes!.constats) for (const e of c.extraits) {
+      expect(existsSync(`public/data/${slug}/${e.page}.webp`)).toBe(true); expect(d.documents.some(x => x.pages.some(p => p.id === e.page))).toBe(true);
+    }
+  });
+  test("le passage de l'EBE au flux libre tombe juste", () => {
+    for (const ex of a.exercices) {
+      const v = (id: string) => a.valeur(id, ex).valeur ?? 0; if (a.valeur('autres_flux', ex).valeur === null) continue;
+      expect(v('ebe') - v('var_bfr') - v('impots_payes') - v('autres_flux') - v('capex') - v('interets_fin')).toBeCloseTo(v('flux_libre'), 0);
+    }
+  });
+  test.each(['fr', 'en'] as const)('mémo complet en %s, aucun nombre sans provenance', l => {
+    fixerLangue(l); const a = new Analyse(d);
     const sections = rediger(a);
-    expect(sections.map(s => s.numero)).toEqual(['1', '2', '4', '5', '6', '7', '8', '9']);
+    expect(sections.map(s => s.numero)).toEqual(['1', '2', '4', '5', '6', '7', '8', '9', '10']);
+    // Aucun reste de français dans le mémo anglais (les noms propres des secteurs sont traduits en configuration).
+    if (l === 'en') expect(sections.map(s => s.titre + s.paragraphes.join(' ')).join(' ').replaceAll(d.nom, '')).not.toMatch(/ (le|les|du|est|avec|une?|sur) /);
     expect(sections.flatMap(s => verifier(s.paragraphes, a))).toEqual([]);
     for (const s of sections.filter(x => '4567'.includes(x.numero))) {
       const phrases = s.paragraphes.join(' ').split(/\.(?=\s|$)/).filter(x => x.trim()).length;
-      expect(phrases).toBeGreaterThanOrEqual(3); expect(phrases).toBeLessThanOrEqual(8);
+      expect(phrases).toBeGreaterThanOrEqual(3); expect(phrases).toBeLessThanOrEqual(14);
     }
   });
 });
@@ -106,6 +127,16 @@ describe('avis et corrections', () => {
     const avis = Object.fromEntries(SLUGS.map(s => [s, new Analyse(lire(s)).avis()]));
     expect(avis).toMatchObject({ loreal: 'favorable', thermador: 'favorable', elior: 'reserve', clariane: 'reserve', atos: 'defavorable', 'maisons-du-monde': 'defavorable' });
   });
+  test("l'avis ne dépend pas de la langue", () => {
+    for (const s of SLUGS) { const fr = new Analyse(lire(s)).avis(); fixerLangue('en'); expect(new Analyse(lire(s)).avis()).toBe(fr); fixerLangue('fr'); }
+  });
+  test("une incertitude de continuité d'exploitation est rédhibitoire", () => expect(new Analyse(lire('maisons-du-monde')).alertes()[0].niveau).toBe('redhibitoire'));
+  test('opération envisagée : le levier après opération suit la saisie', () => {
+    const a = new Analyse(lire('legrand'), {}, { objet: 'test synthétique', montant: 1e9, duree: 5, taux: 0.04, refinance: 4e8 }), v = (id: string) => a.valeur(id, a.dernier).valeur!;
+    const ids = GRILLE.indicateurs.filter(i => i.theme === 'operation').map(i => i.id);
+    expect(ids.map(i => a.valeur(i, a.dernier).valeur)).toContain((v('dette_nette') + 6e8) / v('ebe'));
+    expect(rediger(a).flatMap(s => verifier(s.paragraphes, a))).toEqual([]);
+  });
   test("une correction se propage aux ratios et garde la valeur d'origine", () => {
     const d = lire('loreal'), avant = new Analyse(d), apres = new Analyse(d, { tresorerie_2025: 0 });
     const t = apres.valeur('tresorerie', 2025);
@@ -116,4 +147,9 @@ describe('avis et corrections', () => {
   test("le registre signale l'écart de périmètre du chiffre d'affaires de Maisons du Monde", () => {
     expect(new Analyse(lire('maisons-du-monde')).controles().some(c => c.statut === 'ecart' && c.libelle.includes('registre'))).toBe(true);
   });
+});
+
+test('le titre des documents suit la langue', () => {
+  const s = "Document d'enregistrement universel, exercice clos le 2025-12-31";
+  expect(lisible(s)).toContain('31/12/2025'); fixerLangue('en'); expect(lisible(s)).toBe('Universal registration document, year ended 31 December 2025');
 });

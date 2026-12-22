@@ -3,6 +3,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { afficher } from '../engine/format';
+import { t } from '../engine/langue';
 import { decouper } from '../engine/verificateur';
 import { Chiffre, useFil } from './composants';
 
@@ -62,17 +63,17 @@ export function Editeur({ doc, changer, titre }: { doc: JSONContent; changer: (d
         renderText: ({ node }) => `{{${node.attrs.ref}}}`,
         addNodeView: () => ({ node }) => {
           const dom = document.createElement('span'), ref = node.attrs.ref as string;
-          dom.className = 'chiffre-fixe'; dom.dataset.ref = ref; dom.contentEditable = 'false'; dom.title = 'Chiffre lié à sa source. Il ne se modifie pas au clavier : cliquez pour voir la source et corriger la valeur.';
+          dom.className = 'chiffre-fixe'; dom.dataset.ref = ref; dom.contentEditable = 'false'; dom.title = t('Chiffre lié à sa source. Il ne se modifie pas au clavier : cliquez pour voir la source et corriger la valeur.', 'Figure linked to its source. It cannot be edited by typing: click to view the source and correct the value.');
           const v = courant.current.a.resoudre(ref);
-          dom.textContent = ref.startsWith('exercice_') ? ref.slice(9) : v ? afficher(v, courant.current.a.echelle, true) : 'référence inconnue';
-          if (v) dom.addEventListener('click', () => courant.current.ouvrir(ref));
+          dom.textContent = ref.startsWith('exercice_') ? ref.slice(9) : v ? afficher(v, courant.current.a.echelle, true) : t('référence inconnue', 'unknown reference');
+          if (v) dom.addEventListener('click', e => courant.current.ouvrir(ref, e));
           return { dom };
         },
       }),
     ],
     content: doc,
     // Taper sur un chiffre sélectionné le remplacerait par du texte sans source : la frappe est ignorée.
-    editorProps: { handleTextInput: (view, de, a) => a - de === 1 && view.state.doc.nodeAt(de)?.type.name === 'chiffre', attributes: { 'aria-label': `Texte de la partie ${titre}`, role: 'textbox', 'aria-multiline': 'true' } },
+    editorProps: { handleTextInput: (view, de, a) => a - de === 1 && view.state.doc.nodeAt(de)?.type.name === 'chiffre', attributes: { 'aria-label': `${t('Texte de la partie', 'Text of section')} ${titre}`, role: 'textbox', 'aria-multiline': 'true' } },
     onUpdate: ({ editor }) => changer(editor.getJSON()),
   });
   useEffect(() => { // Une correction de valeur change l'affichage des chiffres liés.
@@ -81,12 +82,12 @@ export function Editeur({ doc, changer, titre }: { doc: JSONContent; changer: (d
   if (!editor) return null;
   const B = ({ nom, actif, faire, lettre }: { nom: string; actif: string; faire: () => void; lettre: ReactNode }) => <button type="button" aria-pressed={editor.isActive(actif)} aria-label={nom} title={nom} onMouseDown={e => e.preventDefault()} onClick={faire}>{lettre}</button>;
   return <div className="editeur">
-    <div className="outils" role="toolbar" aria-label="Mise en forme">
-      <B nom="Gras" actif="bold" lettre={<strong>G</strong>} faire={() => editor.chain().focus().toggleBold().run()} />
-      <B nom="Italique" actif="italic" lettre={<em>I</em>} faire={() => editor.chain().focus().toggleItalic().run()} />
-      <B nom="Liste à puces" actif="bulletList" lettre="• Liste" faire={() => editor.chain().focus().toggleBulletList().run()} />
-      <button type="button" onClick={() => editor.chain().focus().undo().run()}>Annuler</button>
-      <button type="button" onClick={() => editor.chain().focus().redo().run()}>Rétablir</button>
+    <div className="outils" role="toolbar" aria-label={t('Mise en forme', 'Formatting')}>
+      <B nom={t('Gras', 'Bold')} actif="bold" lettre={<strong>{t('G', 'B')}</strong>} faire={() => editor.chain().focus().toggleBold().run()} />
+      <B nom={t('Italique', 'Italic')} actif="italic" lettre={<em>I</em>} faire={() => editor.chain().focus().toggleItalic().run()} />
+      <B nom={t('Liste à puces', 'Bulleted list')} actif="bulletList" lettre={t('• Liste', '• List')} faire={() => editor.chain().focus().toggleBulletList().run()} />
+      <button type="button" onClick={() => editor.chain().focus().undo().run()}>{t('Annuler', 'Undo')}</button>
+      <button type="button" onClick={() => editor.chain().focus().redo().run()}>{t('Rétablir', 'Redo')}</button>
     </div>
     <EditorContent editor={editor} />
   </div>;

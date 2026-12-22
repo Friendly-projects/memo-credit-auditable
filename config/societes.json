@@ -3,6 +3,7 @@
   "societes": [
     {
       "slug": "loreal",
+      "secteur": { "fr": "Cosmétiques", "en": "Cosmetics" },
       "siren": "632012100",
       "lei": "529900JI1GG6F7RKVI53",
       "nom": "L'Oréal",
@@ -10,7 +11,9 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/144/8888/01/FC144619472_20260318.zip",
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/144/8888/01/FC144575211_20250324.zip"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts déjà compris dans le flux d'exploitation.", "en": "Interest already included in operating cash flow."}},
       "regles": {
+        "acquisitions": "IncidenceDesVariationsDePerimetre",
         "rop_courant": "ResultatDexploitation",
         "dot_amort": "EliminationDeProduitsSansIncidenceSurLaTresorerieOuNonLiesALactiviteAmortissementsProvisionsEtAutresPassifsNonCourants",
         "cout_dette": "CoutDeLendettementFinancierBrut",
@@ -19,6 +22,7 @@
     },
     {
       "slug": "legrand",
+      "secteur": { "fr": "Équipements électriques", "en": "Electrical equipment" },
       "siren": "421259615",
       "lei": "969500XXRPGD7HCAFA90",
       "nom": "Legrand",
@@ -26,6 +30,7 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/370/8888/01/FC370623156_20260408.zip",
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/370/8888/01/FC370577889_20250409.zip"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts déjà compris dans le flux d'exploitation.", "en": "Interest already included in operating cash flow."}},
       "regles": {
         "dot_amort": "AdjustmentsForDepreciationAndAmortisationOfTangibleAssets +AdjustmentsForDepreciationAndAmortisationOfIntangibleAssets +AdjustmentsForDepreciationAndAmortisationOfCapitalizedDevelopmentCosts +AdjustmentsForDepreciationAndAmortisationOfRightOfUseAssets",
         "dette_lt": "LongtermBorrowings",
@@ -37,6 +42,7 @@
     },
     {
       "slug": "seb",
+      "secteur": { "fr": "Petit équipement domestique", "en": "Small domestic appliances" },
       "siren": "300349636",
       "lei": "969500WP61NBK098AC47",
       "nom": "SEB",
@@ -44,7 +50,9 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/256/8888/01/FC256621206_20260326.zip",
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/256/8888/01/FC256576972_20250403.zip"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts déjà compris dans le flux d'exploitation.", "en": "Interest already included in operating cash flow."}, "loyers_payes": {"fr": "Remboursement des dettes de location non présenté séparément des autres emprunts.", "en": "Lease repayments not presented separately from other borrowings."}},
       "regles": {
+        "acquisitions": "-AcquisitionsOfSubsidiariesNetOfCashAcquiredAndDisposed",
         "rop_courant": "RecurringOperatingProfit",
         "cout_dette": "-CostGainOfNetDebt",
         "dette_lt": "LongTermBorrowingsAndNonCurrentLeaseLiabilities",
@@ -54,6 +62,7 @@
     },
     {
       "slug": "thermador",
+      "secteur": { "fr": "Distribution d'équipements du bâtiment", "en": "Building equipment distribution" },
       "siren": "339159402",
       "lei": "969500SSIGMAGT008F11",
       "nom": "Thermador Groupe",
@@ -61,6 +70,7 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/192/8888/01/FC192616561_20260302.zip",
         "https://filings.xbrl.org/969500SSIGMAGT008F11/2024-12-31/ESEF/FR/0/thermador-2024-12-31-fr/reports/thermador-2024-12-31-fr.xhtml"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts compris dans les remboursements d'emprunts, non isolés.", "en": "Interest included in loan repayments, not shown separately."}},
       "regles": {
         "dot_amort": "DepreciationAndAmortisationExcludingIfrs16 +DepreciationAndAmortisationIfrs16Impacts",
         "cout_dette": "GrossCostOfDebt +InterestExpenseOnLeaseLiabilities",
@@ -71,6 +81,7 @@
     },
     {
       "slug": "interparfums",
+      "secteur": { "fr": "Parfums", "en": "Fragrances" },
       "siren": "350219382",
       "lei": "969500SARWF33OPQED48",
       "nom": "Interparfums",
@@ -78,12 +89,15 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/240/8888/01/FC240621963_20260331.zip",
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/240/8888/01/FC240575519_20250326.zip"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts déjà compris dans le flux d'exploitation.", "en": "Interest already included in operating cash flow."}},
       "regles": {
+        "loyers_payes": "ApurementDesDettesDeLocation",
         "rop_courant": "ResultatOperationnelCourant"
       }
     },
     {
       "slug": "vicat",
+      "secteur": { "fr": "Ciment et béton", "en": "Cement and concrete" },
       "siren": "057505539",
       "lei": "9695009YI1863TOVDP79",
       "nom": "Vicat",
@@ -91,6 +105,7 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/920/8888/01/FC920618199_20260310.zip",
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/920/8888/01/FC920573880_20250314.zip"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts déjà compris dans le flux d'exploitation.", "en": "Interest already included in operating cash flow."}},
       "regles": {
         "rop_courant": "EBIT",
         "res_op": "Profitlossfromoperatingactivitiesaftershareofprofitlossofassociatesandjointventuresinoperatingactivity",
@@ -101,6 +116,7 @@
     },
     {
       "slug": "elior",
+      "secteur": { "fr": "Restauration collective", "en": "Contract catering" },
       "siren": "408168003",
       "lei": "969500LYSYS0E800SQ95",
       "nom": "Elior Group",
@@ -108,6 +124,7 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/372/8888/01/FC372668107_20261208.zip",
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/372/8888/01/FC372608260_20251219.zip"
       ],
+      "absents": {"interets_fin": {"fr": "Intérêts déjà compris dans le flux d'exploitation.", "en": "Interest already included in operating cash flow."}},
       "regles": {
         "rop_courant": "RecurringOperatingProfitLossFromContinuingOperationsIncludingShareOfProfitOfEquityAccountedInvestees",
         "res_op": "ResultatOperationnelDesActivitespoursuiviesIncluantLaQuotePartDeResultatDesentreprisesAssociees",
@@ -118,6 +135,7 @@
     },
     {
       "slug": "clariane",
+      "secteur": { "fr": "Maisons de retraite et santé", "en": "Care homes and healthcare" },
       "siren": "447800475",
       "lei": "969500WEPS61H6TJM037",
       "nom": "Clariane",
@@ -134,6 +152,7 @@
     },
     {
       "slug": "maisons-du-monde",
+      "secteur": { "fr": "Ameublement et décoration", "en": "Furniture and home decor" },
       "siren": "793906728",
       "lei": "9695009DV2698O4ZBU71",
       "nom": "Maisons du Monde",
@@ -142,6 +161,7 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/178/8888/01/FC178579821_20250425.zip"
       ],
       "regles": {
+        "interets_fin": "InterestPaidExcludingLeaseInterest +LeaseInterestPaid",
         "rop_courant": "ProfitLossFromOrdinaryOperatingActivities",
         "dot_amort": "DepreciationAmortizationAndAllowanceForProvisions",
         "cout_dette": "CostOfNetDebt +InterestExpenseOnLeaseLiabilities",
@@ -150,6 +170,7 @@
     },
     {
       "slug": "atos",
+      "secteur": { "fr": "Services informatiques", "en": "IT services" },
       "siren": "323623603",
       "lei": "5493001EZOOA66PTBR68",
       "nom": "Atos",
@@ -158,6 +179,7 @@
         "https://fr.ftp.opendatasoft.com/datadila/INFOFI/259/8888/01/FC259578036_20250410.zip"
       ],
       "regles": {
+        "acquisitions": "AmountsPaidForAcquisitionsAndLongtermInvestments",
         "rop_courant": "OperatingMargin",
         "dot_amort": "AdjustmentsForDepreciationAndAmortisationExpenseExcludingDepreciationOfRightOfUseAndAmortisationOfAquisitionRelatedIntangibleAssets +AdjustementsForDepreciationOfRightOfUse",
         "clients": "TradeReceivablesContractAssetsAndContractCosts",

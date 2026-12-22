@@ -1,9 +1,9 @@
 {
   "_lisez_moi": "Secteurs détectés par le code NAF et signalés hors périmètre, sans analyse. Les sociétés de tête (64.20Z, 70.10Z) restent dans la grille corporate.",
   "hors_perimetre": [
-    { "naf": ["64.1", "64.92"], "secteur": "Banque et crédit", "grille": "CAMELS" },
-    { "naf": ["65."], "secteur": "Assurance", "grille": "Analyse des institutions financières" },
-    { "naf": ["41.10"], "secteur": "Promotion immobilière", "grille": "EBA, annexe 3" },
-    { "naf": ["50.1", "50.2"], "secteur": "Transport maritime", "grille": "EBA, annexe 3" }
+    { "naf": ["64.1", "64.92"], "secteur": { "fr": "Banque et crédit", "en": "Banking and lending" }, "grille": { "fr": "CAMELS", "en": "CAMELS" } },
+    { "naf": ["65."], "secteur": { "fr": "Assurance", "en": "Insurance" }, "grille": { "fr": "analyse des institutions financières", "en": "financial institutions analysis" } },
+    { "naf": ["41.10"], "secteur": { "fr": "Promotion immobilière", "en": "Property development" }, "grille": { "fr": "ABE, annexe 3", "en": "EBA, annex 3" } },
+    { "naf": ["50.1", "50.2"], "secteur": { "fr": "Transport maritime", "en": "Shipping" }, "grille": { "fr": "ABE, annexe 3", "en": "EBA, annex 3" } }
   ]
 }

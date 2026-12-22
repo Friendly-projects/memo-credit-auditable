@@ -1,0 +1,21 @@
+{
+  "_lisez_moi": "Repères publics de lecture. Ils situent la société, ils ne remplacent ni une notation ni la politique de crédit de l'établissement. Les ratios de cette fiche sont des approches des définitions d'origine.",
+  "sp": {
+    "source": "S&P Global Ratings, Corporate Methodology, table 17, volatilité standard (7 janvier 2024)", "source_en": "S&P Global Ratings, Corporate Methodology, table 17, standard volatility (7 January 2024)",
+    "url": "https://www.maalot.co.il/Publications/MT20240412122958.PDF",
+    "classes": [
+      { "fr": "Minimal", "en": "Minimal" }, { "fr": "Modeste", "en": "Modest" }, { "fr": "Intermédiaire", "en": "Intermediate" },
+      { "fr": "Significatif", "en": "Significant" }, { "fr": "Agressif", "en": "Aggressive" }, { "fr": "Très endetté", "en": "Highly leveraged" } ],
+    "mesures": [
+      { "id": "levier", "sens": "bas", "bornes": [1.5, 2, 3, 4, 5] },
+      { "id": "ffo_dette", "sens": "haut", "bornes": [0.6, 0.45, 0.3, 0.2, 0.12] },
+      { "id": "couv_interets", "sens": "haut", "bornes": [15, 10, 6, 3, 2] },
+      { "id": "flux_libre_dette", "sens": "haut", "bornes": [0.4, 0.25, 0.15, 0.1, 0.05] }
+    ]
+  },
+  "bce": {
+    "source": "BCE, guide sur les opérations à effet de levier (2017)", "source_en": "ECB, guidance on leveraged transactions (2017)",
+    "url": "https://www.bankingsupervision.europa.eu/legalframework/publiccons/pdf/leveraged_transactions/leveraged_transactions_guidance.en.pdf",
+    "mesure": "levier_brut", "levier": 4, "exceptionnel": 6
+  }
+}

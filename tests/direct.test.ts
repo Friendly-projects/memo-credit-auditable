@@ -10,7 +10,7 @@ import { choisirLignes, lireSaisie, sirenValide, versMontants } from '../src/liv
 const danone = JSON.parse(readFileSync('tests/fixtures/ratios-danone.json', 'utf8')).results;
 const simplifies = JSON.parse(readFileSync('tests/fixtures/ratios-simplifies.json', 'utf8')).results;
 const dossier = (lignes: any[]): Dossier => ({
-  version: 1, slug: 'x', nom: 'Société test', siren: '000000000', referentiel: '', perimetre: 'social', collecte: '2026-12-22', clotures: lignes.map(l => l.date_cloture_exercice), procedures: [], documents: [], direct: true, montants: versMontants(lignes),
+  version: 2, slug: 'x', nom: 'Société test', siren: '000000000', referentiel: '', perimetre: 'social', collecte: '2026-12-22', clotures: lignes.map(l => l.date_cloture_exercice), procedures: [], documents: [], direct: true, montants: versMontants(lignes),
   identite: { siren: '000000000', denomination: '', naf: null, categorie: null, creation: null, active: true, adresse: null, dirigeants: [], finances: {}, source: '' },
 });
 

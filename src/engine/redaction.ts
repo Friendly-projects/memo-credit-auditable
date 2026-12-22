@@ -1,121 +1,228 @@
-import type { Analyse, Avis } from './analyse';
+import { REPERES, type Analyse, type Avis } from './analyse';
+import { lire, t } from './langue';
 
 /**
- * Rédacteur de la v1 : gabarits choisis par le code selon les faits. Le contrat est celui du plan :
- * aucun chiffre n'est écrit ici, seulement des références {{ca_2025}} que le code remplace par la valeur
- * validée et son lien. Un rédacteur par modèle de langage pourra le remplacer sans rien changer d'autre.
+ * Rédacteur : gabarits choisis par le code selon les faits, en français et en anglais. Aucun chiffre n'est écrit ici,
+ * seulement des références {{ca_2025}} que le code remplace par la valeur validée et son lien. Un rédacteur par modèle
+ * de langage pourra le remplacer sans rien changer d'autre : le vérificateur s'applique au texte, quel qu'en soit l'auteur.
  */
 export interface Section { numero: string; titre: string; paragraphes: string[] }
 
-export const TITRES: Record<string, string> = {
-  '1': "Synthèse et proposition d'avis", '2': 'Présentation de la contrepartie', '3': 'Tableau récapitulatif', '4': 'Activité et rentabilité',
-  '5': 'Structure financière et endettement', '6': 'Flux et capacité de remboursement', '7': "Liquidité et cycle d'exploitation",
-  '8': 'Points de vigilance et questions à poser', '9': 'Sources et limites',
-};
+export const titres = (): Record<string, string> => ({
+  '1': t("Synthèse et proposition d'avis", 'Executive summary and proposed opinion'), '2': t('Contrepartie et activité', 'Borrower and business profile'), '3': t('Ratios clés', 'Key ratios'),
+  '4': t('Activité et rentabilité', 'Performance and profitability'), '5': t('Structure financière et endettement', 'Capital structure and debt'),
+  '6': t('Flux et capacité de remboursement', 'Cash flow and debt service capacity'), '7': t("Liquidité et cycle d'exploitation", 'Liquidity and working capital'),
+  '8': t('Sensibilité et opération envisagée', 'Sensitivity and proposed transaction'), '9': t('Risques, atténuation et suivi', 'Risks, mitigants and monitoring'), '10': t('Sources et limites', 'Sources and limitations'),
+});
 
-const PHRASE_AVIS: Record<Avis, string> = {
-  favorable: "Les règles appliquées conduisent à une proposition d'avis favorable, à valider par l'analyste.",
-  reserve: "Les règles appliquées conduisent à une proposition d'avis réservé : le dossier demande des compléments avant décision.",
-  defavorable: "Les règles appliquées conduisent à une proposition d'avis défavorable en l'état du dossier.",
-  non_propose: 'Les données disponibles ne suffisent pas pour proposer un avis.',
-};
+const phraseAvis = (a: Avis) => ({
+  favorable: t("Les règles appliquées conduisent à une proposition d'avis favorable, à valider par l'analyste.", 'The rules applied lead to a proposed favourable opinion, subject to validation by the analyst.'),
+  reserve: t("Les règles appliquées conduisent à une proposition d'avis réservé : le dossier demande des compléments avant décision.", 'The rules applied lead to a proposed qualified opinion: further information is needed before a decision.'),
+  defavorable: t("Les règles appliquées conduisent à une proposition d'avis défavorable en l'état du dossier.", 'The rules applied lead to a proposed unfavourable opinion as the file stands.'),
+  non_propose: t('Les données disponibles ne suffisent pas pour proposer un avis.', 'The available data are not sufficient to propose an opinion.'),
+})[a];
+
+type Phrase = string | false | null | undefined | '';
 
 export function rediger(a: Analyse): Section[] {
-  const N = a.dernier, P = N - 1, nom = a.dossier.nom;
+  const N = a.dernier, P = N - 1, nom = a.dossier.nom, T = titres();
   const v = (id: string, ex = N) => a.valeur(id, ex).valeur;
   const r = (id: string, ex = N) => `{{${id}_${ex}}}`;
   const connu = (...ids: string[]) => ids.every(id => v(id) !== null);
   const evol = (id: string) => a.variation(id, N).valeur;
-  const sens = (x: number, seuil = 0.01) => (x > seuil ? 'hausse' : x < -seuil ? 'baisse' : 'stable');
   const enEvolution = (id: string) => {
-    const e = evol(id);
+    const e = evol(id), lien = `({{evol_${id}_${N}}})`;
     if (e === null) return '';
-    const s = sens(e);
-    return s === 'stable' ? `, stable sur un an ({{evol_${id}_${N}}})` : `, en ${s} sur un an ({{evol_${id}_${N}}})`;
+    if (Math.abs(e) <= 0.01) return t(`, stable sur un an ${lien}`, `, stable year on year ${lien}`);
+    return e > 0 ? t(`, en hausse sur un an ${lien}`, `, up year on year ${lien}`) : t(`, en baisse sur un an ${lien}`, `, down year on year ${lien}`);
   };
-  const detteCaf = () => (v('dette_caf')! < 0.1 ? `La dette financière est négligeable au regard de la CAF (${r('dette_caf')}).` : `La dette financière représente ${r('dette_caf')} de CAF.`);
-  const absent = (id: string, consequence: string) => `${a.libelle(id)} : donnée non disponible. ${consequence}`;
-  const S = (numero: string, ...paragraphes: (string | false | null | undefined | '')[]): Section => ({ numero, titre: TITRES[numero], paragraphes: paragraphes.filter(Boolean) as string[] });
+  const absent = (id: string, consequence: string) => `${a.libelle(id)}${t(' : donnée non disponible. ', ': not available. ')}${consequence}`;
+  const phrases = (...p: Phrase[]) => p.filter(Boolean).join(' ');
+  const S = (numero: string, ...paragraphes: Phrase[]): Section => ({ numero, titre: T[numero], paragraphes: paragraphes.filter(Boolean) as string[] });
+  const netTreso = connu('dette_nette') && v('dette_nette')! < 0;
+  const detteCaf = () => (v('dette_caf')! < 0.1
+    ? t(`La dette financière est négligeable au regard de la CAF (${r('dette_caf')}).`, `Debt is negligible relative to cash flow (${r('dette_caf')}).`)
+    : t(`Au rythme de la CAF de l'exercice, la dette brute représente ${r('dette_caf')} de remboursement.`, `At this year's cash flow, gross debt represents ${r('dette_caf')} of repayment.`));
 
   // 1 ---------------------------------------------------------------- synthèse
-  const motifs = a.motifsSansAvis();
-  const synthese = [PHRASE_AVIS[a.avis()] + (motifs.length ? ` ${motifs.join('. ')}.` : '')];
-  const phrases: string[] = [];
-  if (connu('ca')) phrases.push(`${nom} réalise un chiffre d'affaires de ${r('ca')} sur l'exercice ${r('exercice')}${enEvolution('ca')}.`);
-  if (connu('ebe', 'marge_ebe')) phrases.push(`L'EBE s'établit à ${r('ebe')}, soit ${r('marge_ebe')} du chiffre d'affaires.`);
-  if (connu('levier')) phrases.push(v('dette_nette')! < 0 ? `La trésorerie dépasse la dette financière : la dette nette ressort à ${r('dette_nette')}.` : `La dette financière nette, locations comprises, atteint ${r('dette_nette')}, soit ${r('levier')} l'EBE.`);
-  else if (connu('dette_caf')) phrases.push(detteCaf());
-  if (phrases.length) synthese.push(phrases.join(' '));
+  const motifs = a.motifsSansAvis(), op = a.operation;
+  const synthese = S('1',
+    phraseAvis(a.avis()) + (motifs.length ? ` ${motifs.join('. ')}.` : ''),
+    phrases(
+      connu('ca') && t(`${nom} réalise un chiffre d'affaires de ${r('ca')} sur l'exercice ${r('exercice')}${enEvolution('ca')}.`, `${nom} generated revenue of ${r('ca')} in ${r('exercice')}${enEvolution('ca')}.`),
+      connu('ebe', 'marge_ebe') && t(`L'EBE s'établit à ${r('ebe')}, soit ${r('marge_ebe')} du chiffre d'affaires.`, `EBITDA stands at ${r('ebe')}, or ${r('marge_ebe')} of revenue.`),
+      netTreso ? t(`La trésorerie dépasse la dette financière : la dette nette ressort à ${r('dette_nette')}.`, `Cash exceeds financial debt: net debt stands at ${r('dette_nette')}.`)
+        : connu('levier') ? t(`La dette nette, locations comprises, atteint ${r('dette_nette')}, soit ${r('levier')} l'EBE.`, `Net debt, leases included, amounts to ${r('dette_nette')}, or ${r('levier')} EBITDA.`)
+          : connu('dette_caf') && detteCaf(),
+      connu('flux_apres_loyers') && (v('flux_apres_loyers')! > 0
+        ? t(`L'exploitation dégage, après investissements, intérêts et loyers, un flux libre de ${r('flux_apres_loyers')}.`, `After capital expenditure, interest and leases, operations generate free cash flow of ${r('flux_apres_loyers')}.`)
+        : t(`Après investissements, intérêts et loyers, le flux libre est négatif, à ${r('flux_apres_loyers')}.`, `After capital expenditure, interest and leases, free cash flow is negative, at ${r('flux_apres_loyers')}.`)),
+    ),
+    connu('levier_evt') && t(`La dette de clôture ne suffit pas à juger l'endettement actuel : les acquisitions payées ou à payer depuis la clôture (${r('evenements')}) porteraient le levier à ${r('levier_evt')}, sans compter l'EBE acquis.`, `Year-end debt is not enough to assess current indebtedness: acquisitions paid or payable since year-end (${r('evenements')}) would bring leverage to ${r('levier_evt')}, before any acquired EBITDA.`),
+    op && connu('op_levier') && t(`L'opération envisagée (${r('op_montant')} sur ${r('op_duree')}) porterait le levier de ${r('levier')} à ${r('op_levier')}.`, `The proposed transaction (${r('op_montant')} over ${r('op_duree')}) would move leverage from ${r('levier')} to ${r('op_levier')}.`),
+  );
 
-  // 2 ---------------------------------------------------------------- présentation
-  const pc = a.dossier.procedures;
-  const presentation = [
+  // 2 ---------------------------------------------------------------- contrepartie et activité
+  const pc = a.dossier.procedures, ann = a.dossier.annexes, seg = ann?.segments.liste ?? [];
+  const tries = seg.map(s => ({ s, part: v(`part_seg_${s.id}`), evol: evol(`seg_${s.id}`) })).filter(x => x.part !== null).sort((x, y) => y.part! - x.part!);
+  const mouvants = tries.filter(x => x.evol !== null && x.part! > 0.03).sort((x, y) => y.evol! - x.evol!);
+  const haut = mouvants[0], bas = mouvants.at(-1);
+  const presentation = S('2',
+    ann && lire(ann.activite),
+    tries.length > 1 && phrases(
+      t(`Premier secteur : ${lire(tries[0].s)}, avec ${r(`part_seg_${tries[0].s.id}`)} du chiffre d'affaires, devant ${lire(tries[1].s)} (${r(`part_seg_${tries[1].s.id}`)}).`, `Largest segment: ${lire(tries[0].s)}, with ${r(`part_seg_${tries[0].s.id}`)} of revenue, ahead of ${lire(tries[1].s)} (${r(`part_seg_${tries[1].s.id}`)}).`),
+      haut && bas && haut !== bas && t(`Sur un an, le secteur le mieux orienté est ${lire(haut.s)} ({{evol_seg_${haut.s.id}_${N}}}) et le moins bien orienté ${lire(bas.s)} ({{evol_seg_${bas.s.id}_${N}}}).`, `Year on year, the best-performing segment is ${lire(haut.s)} ({{evol_seg_${haut.s.id}_${N}}}) and the weakest ${lire(bas.s)} ({{evol_seg_${bas.s.id}_${N}}}).`),
+    ),
     a.dossier.direct
-      ? `Les montants de cette fiche viennent des comptes déposés au registre et diffusés en données ouvertes. Aucun document n'est disponible à l'affichage.`
-      : `${nom} est la société de tête d'un groupe coté. L'analyse porte sur les comptes consolidés du groupe, établis selon le référentiel IFRS, et non sur les comptes sociaux de l'entité qui porterait le crédit.`,
-    pc.length ? `Le BODACC publie ${pc.length > 1 ? 'plusieurs annonces' : 'une annonce'} de procédure collective au nom de cette société, listée${pc.length > 1 ? 's' : ''} ci-dessous. Leur portée actuelle est à confirmer.` : a.dossier.procedures_indisponibles ? "Le BODACC n'a pas répondu lors de l'analyse : l'existence d'une procédure collective n'a pas pu être vérifiée." : 'Aucune annonce de procédure collective au nom de cette société ne figure au BODACC à la date de collecte.',
-  ];
+      ? t("Les montants de cette fiche viennent des comptes déposés au registre et diffusés en données ouvertes. Aucun document n'est disponible à l'affichage.", 'The amounts in this memo come from accounts filed with the registry and released as open data. No document is available for display.')
+      : t(`L'analyse porte sur les comptes consolidés du groupe, établis selon le référentiel IFRS. Si le crédit est porté par ${nom}, société de tête, ou par une filiale, les comptes sociaux de l'emprunteur et les garanties du groupe sont à examiner en complément.`, `The analysis covers the group's consolidated IFRS accounts. Whether the borrower is ${nom}, the parent company, or a subsidiary, its stand-alone accounts and any group guarantees should also be reviewed.`),
+    pc.length ? t(`Le BODACC publie ${pc.length > 1 ? 'plusieurs annonces' : 'une annonce'} de procédure collective au nom de cette société, à lire dans la liste ci-dessous. Leur portée actuelle est à confirmer.`, `The BODACC (official gazette) carries ${pc.length > 1 ? 'several notices' : 'one notice'} of insolvency proceedings for this company, listed below. Their current relevance should be confirmed.`)
+      : a.dossier.procedures_indisponibles ? t("Le BODACC n'a pas répondu lors de l'analyse : l'existence d'une procédure collective n'a pas pu être vérifiée.", 'The BODACC (official gazette) did not respond during the analysis: insolvency proceedings could not be checked.')
+        : t('Aucune annonce de procédure collective au nom de cette société ne figure au BODACC à la date de collecte.', 'No insolvency notice for this company appears in the BODACC (official gazette) at the collection date.'),
+  );
 
   // 4 ---------------------------------------------------------------- rentabilité
-  const act: string[] = [];
-  if (connu('ca')) act.push(`Le chiffre d'affaires s'élève à ${r('ca')}${enEvolution('ca')}.` + (a.exercices.includes(P) && a.valeur('croissance', P).valeur !== null ? ` L'évolution de l'exercice précédent était de ${r('croissance', P)}.` : ''));
-  if (connu('ebe')) {
-    let t = `L'EBE atteint ${r('ebe')}${enEvolution('ebe')}`;
-    const m0 = v('marge_ebe', P), m1 = v('marge_ebe');
-    if (m0 !== null && m1 !== null) t += `. La marge d'EBE ${Math.abs(m1 - m0) < 0.002 ? 'se maintient à' : m1 > m0 ? 's\'améliore, à' : 'se contracte, à'} ${r('marge_ebe')}, contre ${r('marge_ebe', P)} un an plus tôt`;
-    act.push(t + '.');
-    const ec = evol('ca'), ee = evol('ebe');
-    if (ec !== null && ee !== null && Math.abs(ee - ec) > 0.03) act.push(ee > ec ? "L'EBE évolue plus favorablement que l'activité, signe que les charges d'exploitation ont été contenues en proportion des ventes." : "L'EBE évolue moins favorablement que l'activité, signe que les charges d'exploitation ont pesé davantage en proportion des ventes.");
-  } else act.push(absent('ebe', "La rentabilité d'exploitation ne peut pas être appréciée."));
-  if (connu('res_op', 'rop_courant')) {
-    const ecart = v('res_op')! - v('rop_courant')!;
-    if (Math.abs(ecart) > 0.1 * Math.abs(v('rop_courant')!)) act.push(`Le résultat opérationnel (${r('res_op')}) ${ecart < 0 ? 'reste inférieur' : 'est supérieur'} au résultat opérationnel courant (${r('rop_courant')}) : des éléments non courants ${ecart < 0 ? "ont pesé sur l'exercice" : "ont soutenu l'exercice"} et doivent être expliqués.`);
-  }
-  if (connu('res_net')) act.push(`L'exercice se solde par ${v('res_net')! < 0 ? 'une perte' : 'un bénéfice'} (résultat net de ${r('res_net')}` + (v('res_net', P) !== null ? `, après ${r('res_net', P)} l'exercice précédent).` : ').'));
+  const m0 = v('marge_ebe', P), m1 = v('marge_ebe'), ec = evol('ca'), ee = evol('ebe');
+  const ecartOp = connu('res_op', 'rop_courant') ? v('res_op')! - v('rop_courant')! : 0;
+  const rentabilite = S('4',
+    phrases(
+      connu('ca') && t(`Le chiffre d'affaires s'élève à ${r('ca')}${enEvolution('ca')}.`, `Revenue amounts to ${r('ca')}${enEvolution('ca')}.`),
+      connu('ca') && v('croissance', P) !== null && t(`L'évolution de l'exercice précédent était de ${r('croissance', P)}.`, `The previous year's change was ${r('croissance', P)}.`),
+      !connu('ebe') && absent('ebe', t("La rentabilité d'exploitation ne peut pas être appréciée.", 'Operating profitability cannot be assessed.')),
+      connu('ebe') && t(`L'EBE atteint ${r('ebe')}${enEvolution('ebe')}.`, `EBITDA reaches ${r('ebe')}${enEvolution('ebe')}.`),
+      m0 !== null && m1 !== null && (Math.abs(m1 - m0) < 0.002
+        ? t(`La marge d'EBE se maintient à ${r('marge_ebe')}, contre ${r('marge_ebe', P)} un an plus tôt.`, `The EBITDA margin holds at ${r('marge_ebe')}, against ${r('marge_ebe', P)} a year earlier.`)
+        : m1 > m0 ? t(`La marge d'EBE s'améliore, à ${r('marge_ebe')}, contre ${r('marge_ebe', P)} un an plus tôt.`, `The EBITDA margin improves to ${r('marge_ebe')}, from ${r('marge_ebe', P)} a year earlier.`)
+          : t(`La marge d'EBE se contracte, à ${r('marge_ebe')}, contre ${r('marge_ebe', P)} un an plus tôt.`, `The EBITDA margin narrows to ${r('marge_ebe')}, from ${r('marge_ebe', P)} a year earlier.`)),
+      ec !== null && ee !== null && Math.abs(ee - ec) > 0.03 && (ee > ec
+        ? t("L'EBE évolue plus favorablement que l'activité : les charges d'exploitation ont été contenues en proportion des ventes.", 'EBITDA is outperforming revenue: operating costs were contained relative to sales.')
+        : t("L'EBE évolue moins favorablement que l'activité : les charges d'exploitation ont pesé davantage en proportion des ventes.", 'EBITDA is underperforming revenue: operating costs weighed more heavily relative to sales.')),
+    ),
+    phrases(
+      Math.abs(ecartOp) > 0.1 * Math.abs(v('rop_courant') ?? 0) && (ecartOp < 0
+        ? t(`Le résultat opérationnel (${r('res_op')}) reste inférieur au résultat opérationnel courant (${r('rop_courant')}) : des éléments non courants ont pesé sur l'exercice et doivent être expliqués.`, `Operating profit (${r('res_op')}) falls short of recurring operating profit (${r('rop_courant')}): non-recurring items weighed on the year and need to be explained.`)
+        : t(`Le résultat opérationnel (${r('res_op')}) dépasse le résultat opérationnel courant (${r('rop_courant')}) : des éléments non courants ont soutenu l'exercice et doivent être expliqués.`, `Operating profit (${r('res_op')}) exceeds recurring operating profit (${r('rop_courant')}): non-recurring items supported the year and need to be explained.`)),
+      connu('res_net') && (v('res_net')! < 0 ? t(`L'exercice se solde par une perte (${r('res_net')})`, `The year ends with a loss (${r('res_net')})`) : t(`L'exercice est bénéficiaire (${r('res_net')})`, `The year is profitable (${r('res_net')})`)) + (v('res_net', P) !== null ? t(`, après un résultat net de ${r('res_net', P)} l'exercice précédent.`, `, after net profit of ${r('res_net', P)} the previous year.`) : '.'),
+      connu('roce') && (v('capitaux_propres') ?? 0) > 0 && t(`La rentabilité des capitaux employés, avant impôt, ressort à ${r('roce')}.`, `Pre-tax return on capital employed stands at ${r('roce')}.`),
+    ),
+  );
 
   // 5 ---------------------------------------------------------------- structure
-  const st: string[] = [];
-  if (connu('capitaux_propres')) st.push(v('capitaux_propres')! < 0 ? `Les capitaux propres sont négatifs, à ${r('capitaux_propres')} : le total des dettes dépasse celui des actifs.` : `Les capitaux propres s'établissent à ${r('capitaux_propres')} et financent ${r('autonomie')} du bilan` + (v('autonomie', P) !== null ? `, contre ${r('autonomie', P)} un an plus tôt.` : '.'));
-  else if (connu('autonomie')) st.push(`Les capitaux propres financent ${r('autonomie')} du bilan.`);
-  else st.push(absent('autonomie', "Le poids des capitaux propres ne peut pas être apprécié."));
-  if (connu('dette_fin')) {
-    st.push(`La dette financière brute, dettes de location comprises, s'élève à ${r('dette_fin')}, dont ${r('dette_ct')} à moins d'un an. Après déduction de la trésorerie (${r('tresorerie')}), la dette nette ressort à ${r('dette_nette')}${v('dette_nette')! > 0 && (v('dette_nette', P) ?? 0) > 0 ? enEvolution('dette_nette') : ''}.`);
-    const lev = a.valeur('levier', N), l0 = v('levier', P);
-    st.push(lev.valeur !== null ? `Le levier s'établit à ${r('levier')}` + (l0 !== null ? `, contre ${r('levier', P)} un an plus tôt : l'endettement ${Math.abs(lev.valeur - l0) < 0.1 ? "reste stable au regard de l'EBE" : lev.valeur > l0 ? "s'alourdit au regard de l'EBE" : "s'allège au regard de l'EBE"}.` : '.') : "Le levier n'est pas significatif, l'EBE étant négatif ou nul.");
-  } else {
-    if (connu('gearing')) st.push(`Les dettes représentent ${r('gearing')} les capitaux propres.`);
-    st.push(absent('dette_nette', 'Le levier (dette nette / EBE) ne peut pas être calculé.'));
-  }
-  st.push("L'échéancier détaillé de la dette n'est pas repris dans cette version : la couverture du service de la dette reste à établir à partir des annexes.");
+  const lev = a.valeur('levier', N), l0 = v('levier', P), cSp = a.classe('levier'), cFfo = a.classe('ffo_dette'), brut = v('levier_brut'), bce = REPERES.bce;
+  const nomClasse = (i: number) => lire(REPERES.sp.classes[i]).toLowerCase();
+  const structure = S('5',
+    phrases(
+      connu('capitaux_propres') ? (v('capitaux_propres')! < 0
+        ? t(`Les capitaux propres sont négatifs, à ${r('capitaux_propres')} : le total des dettes dépasse celui des actifs.`, `Equity is negative, at ${r('capitaux_propres')}: total liabilities exceed total assets.`)
+        : t(`Les capitaux propres s'établissent à ${r('capitaux_propres')} et financent ${r('autonomie')} du bilan`, `Equity stands at ${r('capitaux_propres')} and funds ${r('autonomie')} of the balance sheet`) + (v('autonomie', P) !== null ? t(`, contre ${r('autonomie', P)} un an plus tôt.`, `, against ${r('autonomie', P)} a year earlier.`) : '.'))
+        : connu('autonomie') ? t(`Les capitaux propres financent ${r('autonomie')} du bilan.`, `Equity funds ${r('autonomie')} of the balance sheet.`) : absent('autonomie', t('Le poids des capitaux propres ne peut pas être apprécié.', 'The weight of equity cannot be assessed.')),
+      connu('cp_tangibles') && v('capitaux_propres')! > 0 && v('cp_tangibles')! < 0 && t(`Hors écarts d'acquisition, ils seraient négatifs (${r('cp_tangibles')}) : la solidité du bilan dépend de la valeur des activités acquises.`, `Excluding goodwill it would be negative (${r('cp_tangibles')}): balance sheet strength relies on the value of acquired businesses.`),
+    ),
+    connu('dette_fin') ? phrases(
+      t(`La dette brute, dettes de location comprises, s'élève à ${r('dette_fin')}, dont ${r('dette_ct')} à moins d'un an. Après déduction de la trésorerie (${r('tresorerie')}), la dette nette ressort à ${r('dette_nette')}`, `Gross debt, lease liabilities included, amounts to ${r('dette_fin')}, of which ${r('dette_ct')} falls due within one year. After deducting cash (${r('tresorerie')}), net debt stands at ${r('dette_nette')}`) + (v('dette_nette')! > 0 && (v('dette_nette', P) ?? 0) > 0 ? enEvolution('dette_nette') : '') + '.',
+      lev.valeur === null ? t("Le levier n'est pas significatif, l'EBE étant négatif ou nul.", 'Leverage is not meaningful, as EBITDA is negative or nil.')
+        : netTreso ? t(`Le groupe est en trésorerie nette.`, 'The group holds net cash.')
+          : t(`Le levier s'établit à ${r('levier')}`, `Leverage stands at ${r('levier')}`) + (l0 === null ? '.' : t(`, contre ${r('levier', P)} un an plus tôt : l'endettement `, `, against ${r('levier', P)} a year earlier: indebtedness `) + (Math.abs(lev.valeur - l0) < 0.1 ? t("reste stable au regard de l'EBE.", 'is stable relative to EBITDA.') : lev.valeur > l0 ? t("s'alourdit au regard de l'EBE.", 'is increasing relative to EBITDA.') : t("s'allège au regard de l'EBE.", 'is easing relative to EBITDA.'))),
+      connu('levier_ajuste') && t(`En réintégrant les créances cédées et sorties du bilan (${r('deconsolide')}), il atteint ${r('levier_ajuste')}.`, `Adding back receivables sold and derecognised (${r('deconsolide')}), it reaches ${r('levier_ajuste')}.`),
+    ) : phrases(
+      connu('gearing') && t(`Les dettes représentent ${r('gearing')} les capitaux propres.`, `Debt represents ${r('gearing')} equity.`),
+      absent('dette_nette', t('Le levier (dette nette / EBE) ne peut pas être calculé.', 'Leverage (net debt / EBITDA) cannot be calculated.')),
+    ),
+    connu('ech_ct', 'ech_mt', 'part_ech_ct') ? phrases(
+      t(`L'échéancier publié place ${r('part_ech_ct')} de la dette à moins d'un an et ${r('part_ech_mt')} entre un et cinq ans.`, `The published schedule shows ${r('part_ech_ct')} of debt due within one year and ${r('part_ech_mt')} in one to five years.`),
+      connu('lignes_dispo') && t(`Les lignes de crédit confirmées non tirées s'élèvent à ${r('lignes_dispo')}.`, `Undrawn committed credit lines amount to ${r('lignes_dispo')}.`),
+      connu('marge_covenant') && (v('marge_covenant')! > 1
+        ? t(`Le covenant de levier (plafond de ${r('cov_max')}) est respecté sans tension, le groupe étant en trésorerie nette selon la définition du contrat.`, `The leverage covenant (ceiling of ${r('cov_max')}) is met without strain, as the group is net cash under the contractual definition.`)
+        : t(`Le covenant de levier (plafond de ${r('cov_max')}, niveau constaté de ${r('cov_constate')} selon la définition du contrat) laisse une marge de ${r('marge_covenant')} avant dépassement.`, `The leverage covenant (ceiling of ${r('cov_max')}, actual level of ${r('cov_constate')} under the contractual definition) leaves headroom of ${r('marge_covenant')} before a breach.`)),
+    ) : !a.dossier.direct && a.valeur('ech_ct', N).raison,
+    cSp !== null && cFfo !== null && phrases(
+      cSp === cFfo ? t(`Rapporté au barème public de S&P (volatilité standard), le profil financier se lit comme « ${nomClasse(cSp)} » sur les deux ratios principaux.`, `Against S&P's public scale (standard volatility), the financial risk profile reads as "${nomClasse(cSp)}" on both core ratios.`)
+        : t(`Rapporté au barème public de S&P (volatilité standard), le profil financier se lit comme « ${nomClasse(cSp)} » sur le levier et « ${nomClasse(cFfo)} » sur le ratio FFO / dette.`, `Against S&P's public scale (standard volatility), the financial risk profile reads as "${nomClasse(cSp)}" on leverage and "${nomClasse(cFfo)}" on FFO / debt.`),
+      brut !== null && brut > bce.levier && (brut > bce.exceptionnel
+        ? t(`La dette brute (${r('levier_brut')} l'EBE) dépasse le repère au-delà duquel la BCE juge le levier exceptionnel.`, `Gross debt (${r('levier_brut')} EBITDA) exceeds the level the ECB regards as exceptionally high leverage.`)
+        : t(`La dette brute (${r('levier_brut')} l'EBE) dépasse le repère retenu par la BCE pour les opérations à effet de levier.`, `Gross debt (${r('levier_brut')} EBITDA) exceeds the ECB's reference level for leveraged transactions.`)),
+    ),
+  );
 
   // 6 ---------------------------------------------------------------- flux
-  const fl: string[] = [];
-  if (connu('caf')) fl.push(`La capacité d'autofinancement ${v('caf')! < 0 ? 'est négative, à' : "s'élève à"} ${r('caf')}${v('caf')! > 0 && (v('caf', P) ?? 0) > 0 ? enEvolution('caf') : ''}.`);
-  else fl.push(absent('caf', "Le montant n'est pas repris, seuls les ratios fournis par la source sont affichés."));
-  if (connu('var_bfr', 'flux_exploitation')) fl.push(`Le besoin en fonds de roulement ${v('var_bfr')! > 0 ? 'a consommé de la trésorerie' : 'a libéré de la trésorerie'} (variation de ${r('var_bfr')}), et le flux net d'exploitation ressort à ${r('flux_exploitation')}.`);
-  if (connu('capex', 'flux_exploitation')) fl.push(v('flux_exploitation')! >= v('capex')! ? `Ce flux couvre les investissements corporels et incorporels de l'exercice (${r('capex')}).` : `Ce flux ne couvre pas les investissements corporels et incorporels de l'exercice (${r('capex')}) : la différence a été financée par la trésorerie, la dette ou des cessions.`);
-  if (connu('couv_interets')) fl.push(`L'EBE couvre ${r('couv_interets')} les charges d'intérêts.`);
-  if (connu('dette_caf')) fl.push(detteCaf());
-  else if (a.valeur('dette_caf', N).statut === 'non_significatif') fl.push("Le ratio dette / CAF n'est pas significatif, la CAF étant négative ou nulle.");
+  const flux = S('6',
+    phrases(
+      connu('caf') ? (v('caf')! < 0 ? t(`La capacité d'autofinancement est négative, à ${r('caf')}.`, `Cash flow before working capital is negative, at ${r('caf')}.`) : t(`La capacité d'autofinancement s'élève à ${r('caf')}${(v('caf', P) ?? 0) > 0 ? enEvolution('caf') : ''}.`, `Cash flow before working capital amounts to ${r('caf')}${(v('caf', P) ?? 0) > 0 ? enEvolution('caf') : ''}.`))
+        : absent('caf', t("Le montant n'est pas repris, seuls les ratios fournis par la source sont affichés.", 'The amount is not provided; only the ratios supplied by the source are shown.')),
+      connu('var_bfr', 'flux_exploitation') && (v('var_bfr')! > 0
+        ? t(`Le besoin en fonds de roulement a consommé de la trésorerie (${r('var_bfr')}), et le flux d'exploitation ressort à ${r('flux_exploitation')}.`, `Working capital absorbed cash (${r('var_bfr')}), and operating cash flow comes to ${r('flux_exploitation')}.`)
+        : t(`Le besoin en fonds de roulement a libéré de la trésorerie (variation de ${r('var_bfr')}), et le flux d'exploitation ressort à ${r('flux_exploitation')}.`, `Working capital released cash (change of ${r('var_bfr')}), and operating cash flow comes to ${r('flux_exploitation')}.`)),
+      connu('var_bfr', 'flux_exploitation') && v('var_bfr')! < 0 && v('flux_exploitation')! > 0 && -v('var_bfr')! > 0.25 * v('flux_exploitation')! && t('Une part importante de ce flux vient donc du BFR et pourrait ne pas se reproduire.', 'A significant share of this cash flow therefore comes from working capital and may not recur.'),
+    ),
+    phrases(
+      connu('flux_libre') && (Math.abs(v('flux_libre')!) < 0.001 * (v('ca') ?? 0)
+        ? t(`Le flux d'exploitation couvre tout juste les investissements (${r('capex')}) et les intérêts : le flux libre est à l'équilibre (${r('flux_libre')}).`, `Operating cash flow just covers capital expenditure (${r('capex')}) and interest: free cash flow breaks even (${r('flux_libre')}).`)
+        : v('flux_libre')! > 0
+        ? t(`Après investissements (${r('capex')}), le flux libre est positif, à ${r('flux_libre')}.`, `After capital expenditure (${r('capex')}), free cash flow is positive, at ${r('flux_libre')}.`)
+        : t(`Après investissements (${r('capex')}), le flux libre est négatif, à ${r('flux_libre')} : la différence a été financée par la trésorerie, la dette ou des cessions.`, `After capital expenditure (${r('capex')}), free cash flow is negative, at ${r('flux_libre')}: the gap was funded from cash, debt or disposals.`)),
+      connu('flux_final', 'flux_libre') && (v('flux_final')! >= 0
+        ? t(`Il couvre les loyers, les acquisitions et les dividendes de l'exercice, avec un solde de ${r('flux_final')}.`, `It covers the year's leases, acquisitions and dividends, leaving ${r('flux_final')}.`)
+        : t(`Loyers, acquisitions et dividendes compris, le solde ressort à ${r('flux_final')}, financé hors exploitation.`, `Including leases, acquisitions and dividends, the balance is ${r('flux_final')}, funded from outside operations.`)),
+    ),
+    phrases(
+      connu('couv_interets') && t(`L'EBE couvre ${r('couv_interets')} les charges d'intérêts.`, `EBITDA covers interest expense ${r('couv_interets')}.`),
+      connu('couv_service') && (v('couv_service')! >= 1
+        ? t(`Après impôts, il couvre ${r('couv_service')} les dettes à moins d'un an et les intérêts.`, `After tax, it covers debt due within one year plus interest ${r('couv_service')}.`)
+        : t(`Après impôts, il ne couvre que ${r('couv_service')} les dettes à moins d'un an et les intérêts : une partie des échéances suppose un refinancement ou l'usage de la trésorerie.`, `After tax, it covers only ${r('couv_service')} of debt due within one year plus interest: part of the maturities relies on refinancing or cash on hand.`)),
+      connu('dette_caf') ? detteCaf() : a.valeur('dette_caf', N).statut === 'non_significatif' && t("Le ratio dette / CAF n'est pas significatif, la CAF étant négative ou nulle.", 'The debt / cash flow ratio is not meaningful, as cash flow is negative or nil.'),
+    ),
+  );
 
   // 7 ---------------------------------------------------------------- liquidité
-  const li: string[] = [];
-  if (connu('fdr')) li.push(`Le fonds de roulement est ${v('fdr')! < 0 ? 'négatif' : 'positif'}, à ${r('fdr')} : les ressources stables ${v('fdr')! < 0 ? 'ne couvrent pas la totalité' : 'couvrent la totalité'} des actifs non courants.`);
-  if (connu('bfr')) li.push(`Le BFR d'exploitation simplifié ${v('bfr')! < 0 ? "est une ressource : les fournisseurs financent plus que les stocks et les créances clients" : 'représente un besoin'} (${r('bfr')}, soit ${r('bfr_jours')} de chiffre d'affaires).`);
-  else if (connu('bfr_jours')) li.push(`Le BFR d'exploitation représente ${r('bfr_jours')} de chiffre d'affaires.`);
-  if (a.valeur('stocks', N).statut === 'indisponible' && !a.dossier.direct) li.push("Aucun stock n'est présenté séparément au bilan : le BFR est calculé sur les créances clients et les dettes fournisseurs.");
-  if (connu('treso_nette')) li.push(v('treso_nette')! < 0 ? `La trésorerie (${r('tresorerie')}) ne couvre pas les dettes financières à moins d'un an (${r('dette_ct')}) : le refinancement à court terme est un point clé.` : `La trésorerie (${r('tresorerie')}) couvre les dettes financières à moins d'un an (${r('dette_ct')}).`);
-  if (connu('liquidite')) li.push(`L'actif courant représente ${r('liquidite')} le passif courant.`);
-  if (!li.length) li.push(absent('liquidite', "La liquidité ne peut pas être appréciée à partir des données ouvertes."));
+  const liquidite = S('7',
+    phrases(
+      connu('couv_echeances') && (v('couv_echeances')! >= 1
+        ? t(`La liquidité disponible (${r('liquidite_dispo')}) couvre ${r('couv_echeances')} les dettes financières à moins d'un an (${r('dette_ct')}).`, `Available liquidity (${r('liquidite_dispo')}) covers financial debt due within one year (${r('dette_ct')}) ${r('couv_echeances')}.`)
+        : t(`La liquidité disponible (${r('liquidite_dispo')}) ${v('couv_echeances')! > 0.9 ? 'reste légèrement inférieure aux' : 'ne couvre pas les'} dettes financières à moins d'un an (${r('dette_ct')}) : le refinancement à court terme est un point clé.`, `Available liquidity (${r('liquidite_dispo')}) ${v('couv_echeances')! > 0.9 ? 'falls just short of' : 'does not cover'} financial debt due within one year (${r('dette_ct')}): short-term refinancing is a key issue.`)),
+      connu('couv_echeances') && (connu('lignes_dispo') ? t(`Elle réunit la trésorerie (${r('tresorerie')}) et les lignes confirmées non tirées (${r('lignes_dispo')}).`, `It combines cash (${r('tresorerie')}) and undrawn committed lines (${r('lignes_dispo')}).`) : t("Elle se limite à la trésorerie : aucun montant de ligne confirmée non tirée n'est retenu.", 'It consists of cash only: no amount of undrawn committed lines is included.')),
+    ),
+    phrases(
+      connu('bfr') ? (v('bfr')! < 0
+        ? t(`Le cycle d'exploitation est une ressource (${r('bfr')}, soit ${r('bfr_jours')} de chiffre d'affaires) : les fournisseurs financent plus que les stocks et les créances clients. Un raccourcissement de leurs délais pèserait directement sur la trésorerie.`, `The operating cycle is a source of funds (${r('bfr')}, or ${r('bfr_jours')} of revenue): suppliers fund more than inventories and receivables. Shorter supplier terms would directly reduce cash.`)
+        : t(`Le cycle d'exploitation représente un besoin de ${r('bfr')}, soit ${r('bfr_jours')} de chiffre d'affaires.`, `The operating cycle requires ${r('bfr')}, or ${r('bfr_jours')} of revenue.`))
+        : connu('bfr_jours') && t(`Le BFR d'exploitation représente ${r('bfr_jours')} de chiffre d'affaires.`, `Trade working capital represents ${r('bfr_jours')} of revenue.`),
+      a.valeur('stocks', N).statut === 'indisponible' && !a.dossier.direct && t("Aucun stock n'est présenté séparément au bilan : le BFR est calculé sur les créances clients et les dettes fournisseurs.", 'No inventories are shown separately on the balance sheet: working capital is based on trade receivables and payables.'),
+      connu('fdr') && (v('fdr')! < 0 ? t(`Le fonds de roulement est négatif (${r('fdr')}) : une partie des actifs non courants est financée à court terme.`, `Net working capital is negative (${r('fdr')}): part of non-current assets is funded short term.`) : t(`Le fonds de roulement est positif (${r('fdr')}) : les ressources stables couvrent les actifs non courants.`, `Net working capital is positive (${r('fdr')}): long-term funds cover non-current assets.`)),
+      connu('liquidite') && t(`L'actif courant représente ${r('liquidite')} le passif courant.`, `Current assets represent ${r('liquidite')} current liabilities.`),
+    ) || absent('liquidite', t('La liquidité ne peut pas être appréciée à partir des données ouvertes.', 'Liquidity cannot be assessed from open data.')),
+  );
 
-  // 8 ---------------------------------------------------------------- vigilance
+  // 8 ---------------------------------------------------------------- sensibilité
+  const ml = v('marge_levier');
+  const sensibilite = S('8',
+    connu('levier_b', 'couv_b') ? phrases(
+      netTreso ? t("Le groupe étant en trésorerie nette, une baisse de l'EBE ne crée pas de tension sur l'endettement.", 'As the group holds net cash, a fall in EBITDA does not strain its debt profile.')
+        : t(`Une baisse de l'EBE de ${r('choc_b')} porterait le levier à ${r('levier_b')} et ramènerait la couverture des intérêts à ${r('couv_b')}.`, `A ${r('choc_b')} fall in EBITDA would take leverage to ${r('levier_b')} and interest cover down to ${r('couv_b')}.`),
+      !netTreso && ml !== null && (ml > 0 ? t(`À dette inchangée, l'EBE pourrait baisser de ${r('marge_levier')} avant que le levier n'atteigne le seuil élevé de la grille (${r('seuil_levier')}).`, `At constant debt, EBITDA could fall by ${r('marge_levier')} before leverage reaches the high threshold of the grid (${r('seuil_levier')}).`)
+        : t(`Le levier dépasse déjà le seuil élevé de la grille (${r('seuil_levier')}) : le dossier n'a pas de marge avant toute dégradation.`, `Leverage already exceeds the high threshold of the grid (${r('seuil_levier')}): there is no headroom before any deterioration.`)),
+      connu('couv_combine') && t(`Une hausse des taux d'un point coûterait ${r('cout_hausse_taux')} par an sur la dette à taux variable.`, `A one-point rate increase would cost ${r('cout_hausse_taux')} a year on floating-rate debt.`),
+    ) : v('ebe') !== null && v('ebe')! <= 0 ? t("L'EBE étant négatif, les scénarios de baisse n'ont pas de sens : la question est celle du retour à l'équilibre et de son financement.", 'With negative EBITDA, downside scenarios are not meaningful: the question is how and when the company returns to break-even, and how this is funded.')
+      : t('Les données disponibles ne permettent pas de mesurer la sensibilité du levier ou de la couverture des intérêts.', 'The available data do not allow leverage or interest cover to be stress-tested.'),
+    op && connu('op_levier', 'op_couv_interets') ? phrases(
+      t(`L'opération envisagée porte sur ${r('op_montant')}, remboursables sur ${r('op_duree')} au taux de ${r('op_taux')}, soit un service annuel de ${r('op_service')}.`, `The proposed transaction amounts to ${r('op_montant')}, repayable over ${r('op_duree')} at ${r('op_taux')}, i.e. annual debt service of ${r('op_service')}.`),
+      t(`Le levier passerait de ${r('levier')} à ${r('op_levier')}, et la couverture des intérêts de ${r('couv_interets')} à ${r('op_couv_interets')}.`, `Leverage would move from ${r('levier')} to ${r('op_levier')}, and interest cover from ${r('couv_interets')} to ${r('op_couv_interets')}.`),
+      connu('op_levier_b') && t(`Si l'EBE baissait en plus de ${r('choc_b')}, le levier atteindrait ${r('op_levier_b')}.`, `If EBITDA also fell by ${r('choc_b')}, leverage would reach ${r('op_levier_b')}.`),
+    ) : t("Aucune opération n'est saisie. Le montant, la durée et le taux envisagés peuvent être indiqués ci-dessous pour mesurer leur effet.", 'No transaction has been entered. The amount, term and rate under consideration can be entered below to measure their effect.'),
+  );
+
+  // 9 ---------------------------------------------------------------- risques
   const n = a.alertes().length;
-  const vig = [n ? "Les signaux ci-dessous sont déclenchés par des règles explicites, dont les seuils sont affichés. Ils fondent la proposition d'avis et appellent une vérification par l'analyste." : "Aucune règle d'alerte n'est déclenchée sur l'exercice analysé. L'analyse ne dispense pas d'un examen des éléments absents des comptes."];
+  const risques = S('9', n
+    ? t("Les signaux ci-dessous sont déclenchés par des règles explicites, dont les seuils sont affichés. Ils fondent la proposition d'avis et appellent une vérification par l'analyste. Un facteur d'atténuation n'apparaît que s'il est vérifié par les chiffres.", 'The signals below are triggered by explicit rules, whose thresholds are shown. They support the proposed opinion and must be checked by the analyst. A mitigant only appears when the figures confirm it.')
+    : t("Aucune règle d'alerte n'est déclenchée sur l'exercice analysé. L'analyse ne dispense pas d'un examen des éléments absents des comptes : gouvernance, concurrence, litiges, perspectives.", 'No alert rule is triggered for the year analysed. This does not replace a review of matters not shown in the accounts: governance, competition, litigation, outlook.'));
 
-  // 9 ---------------------------------------------------------------- limites
-  const lim = a.dossier.direct
-    ? ["Cette fiche repose sur les ratios et montants calculés par le jeu de données ouvert INPI-BCE. Les montants détaillés du bilan n'y figurent pas, et aucun document n'a été relu.", a.dossier.perimetre === 'consolidé' && "Pour des comptes consolidés, le jeu de données ne fournit pas d'EBE fiable : le champ est écarté et aucun avis n'est proposé.", "Les comptes couverts par une déclaration de confidentialité n'apparaissent pas."]
-    : ["Les montants viennent des états financiers balisés par la société dans son document officiel. Chaque chiffre a été relu dans la page affichée.", "Les annexes, le rapport de gestion, les engagements hors bilan et l'échéancier de la dette ne sont pas analysés dans cette version. Les seuils d'avis sont indicatifs et ne tiennent pas compte du secteur."];
+  // 10 --------------------------------------------------------------- limites
+  const limites = a.dossier.direct
+    ? S('10', t("Cette fiche repose sur les ratios et montants calculés par le jeu de données ouvert INPI-BCE. Les montants détaillés du bilan n'y figurent pas, et aucun document n'a été relu.", 'This memo relies on ratios and amounts computed by the INPI-BCE open dataset. Detailed balance sheet amounts are not included, and no document was reviewed.'),
+      a.dossier.perimetre === 'consolidé' && t("Pour des comptes consolidés, le jeu de données ne fournit pas d'EBE fiable : le champ est écarté et aucun avis n'est proposé.", 'For consolidated accounts, the dataset does not provide reliable EBITDA: the field is discarded and no opinion is proposed.'),
+      t("Les comptes couverts par une déclaration de confidentialité n'apparaissent pas.", 'Accounts covered by a confidentiality declaration do not appear.'))
+    : S('10', t('Les montants des états financiers viennent des balises posées par la société dans son document officiel. Les secteurs, l\'échéancier, les lignes de crédit, les covenants et les faits marquants viennent de passages choisis dans ce même document. Chaque chiffre a été relu dans la page affichée.', 'Financial statement amounts come from the tags placed by the company in its official document. Segments, maturity schedule, credit lines, covenants and key facts come from selected passages of the same document. Every figure was re-read on the page displayed.'),
+      t("Les seuils d'avis sont indicatifs et ne tiennent pas compte du secteur. Les ratios approchent les définitions des agences et des contrats de crédit sans les reproduire. Les engagements hors bilan, les litiges, la gouvernance et les prévisions de la direction ne sont pas analysés.", 'Opinion thresholds are indicative and not sector-specific. Ratios approximate, but do not replicate, the definitions used by rating agencies and credit agreements. Off-balance sheet commitments, litigation, governance and management forecasts are not analysed.'));
 
-  return [S('1', ...synthese), S('2', ...presentation), S('4', act.join(' ')), S('5', st.join(' ')), S('6', fl.join(' ')), S('7', li.join(' ')), S('8', ...vig), S('9', ...lim)];
+  return [synthese, presentation, rentabilite, structure, flux, liquidite, sensibilite, risques, limites];
 }

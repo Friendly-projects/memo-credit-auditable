@@ -10,11 +10,14 @@ import sys
 import time
 from pathlib import Path
 
-from . import collecte
+from . import annexes, collecte
 from .extraction import POSTES, RACINE, SOCIETES, Depot, lire_document, regles_du_poste, relire_nombre, total
 from .localisation import localiser
 
 SORTIE = RACINE / "public/data"
+NON_BALISE = {"fr": "Poste non balisé séparément dans les états financiers du document officiel.", "en": "Item not separately tagged in the financial statements of the official document."}
+SIGNE = {"fr": "Montant balisé avec un signe contraire à celui attendu dans ce document : non retenu.", "en": "Amount tagged with an unexpected sign in this document: not used."}
+NON_RETROUVE = {"fr": "Chiffre extrait mais non retrouvé à l'identique sur la page affichée.", "en": "Figure extracted but not found identically on the displayed page."}
 
 
 def nettoyer_libelles(montants: list[dict]) -> None:
@@ -61,8 +64,11 @@ def construire(societe: dict) -> dict:
             ident = f"{poste['id']}_{cloture[:4]}"
             lignes = d.poste(regles, cloture)
             m = {"id": ident, "poste": poste["id"], "exercice": int(cloture[:4]), "cloture": cloture, "unite": "EUR", "perimetre": "consolidé"}
-            if lignes is None:
-                m |= {"valeur": None, "statut": "indisponible", "raison": "Poste non balisé dans les états financiers du document officiel.", "source": {"type": "ixbrl", "document": doc["id"]}, "lignes": []}
+            absence = societe.get("absents", {}).get(poste["id"])
+            if lignes is None or absence:
+                m |= {"valeur": None, "statut": "indisponible", "raison": absence or NON_BALISE, "source": {"type": "ixbrl", "document": doc["id"]}, "lignes": []}
+            elif poste.get("positif") and total(lignes) < 0:
+                m |= {"valeur": None, "statut": "indisponible", "raison": SIGNE, "source": {"type": "ixbrl", "document": doc["id"]}, "lignes": []}
             else:
                 m |= {"valeur": float(total(lignes)), "statut": "ok", "source": {"type": "ixbrl", "document": doc["id"]}, "lignes": []}
                 for k, l in enumerate(lignes):
@@ -74,10 +80,15 @@ def construire(societe: dict) -> dict:
                     m["publie_avant"] = {"document": autre_doc["id"], "valeur": float(total(avant))}
             montants.append(m)
 
+    notes = {}
     for doc, _, local in depots:
-        if not besoins[doc["id"]]:
+        recent = doc is documents[0]
+        if not besoins[doc["id"]] and not recent:
             continue
-        positions, doc["pages"] = localiser(local, besoins[doc["id"]], dossier, doc["id"])
+        # Les annexes sont lues dans le document le plus récent.
+        positions, extraits, doc["pages"] = localiser(local, besoins[doc["id"]], dossier, doc["id"], annexes.demandes(slug) if recent else None)
+        if recent:
+            notes = extraits
         for m in montants:
             if m["source"]["document"] != doc["id"]:
                 continue
@@ -86,21 +97,22 @@ def construire(societe: dict) -> dict:
                 pos = positions.get(f"{m['id']}#{k}")
                 relu = relire_nombre(pos["texte"], l["format"], str(l["echelle"]), l["signe_ix"]) if pos else None
                 if pos is None or relu != l["valeur"]:
-                    m["statut"], m["raison"] = "a_revoir", "Chiffre extrait mais non retrouvé à l'identique sur la page affichée."
+                    m["statut"], m["raison"] = "a_revoir", NON_RETROUVE
                     ligne |= {"libelle": None, "texte": l["texte"]}
                     continue
                 ligne |= {"libelle": pos["libelle"], "texte": pos["texte"], "page": pos["page"], "rect": pos["rect"], "balise": pos["fact_id"], "echelle": l["echelle"]}
 
+    releves = annexes.montants(slug, clotures, documents[0]["id"], notes)
     fiche = {
-        "version": 1, "slug": slug, "nom": societe["nom"], "siren": societe["siren"], "lei": societe["lei"], "referentiel": "IFRS",
+        "version": 2, "slug": slug, "nom": societe["nom"], "siren": societe["siren"], "lei": societe["lei"], "referentiel": "IFRS",
         "perimetre": "consolidé", "collecte": collecte.aujourdhui(), "clotures": clotures, "note": societe.get("note_depots"),
         "identite": collecte.identite(societe["siren"]), "procedures": collecte.procedures(societe["siren"]),
-        "documents": documents, "montants": montants,
+        "documents": documents, "montants": montants + releves, "annexes": annexes.fiche(slug, notes),
     }
     nettoyer_libelles(fiche["montants"])
     (SORTIE / f"{slug}.json").write_text(json.dumps(fiche, ensure_ascii=False, separators=(",", ":")), "utf8")
     ko = [m["id"] for m in montants if m["statut"] != "ok"]
-    print(f"{slug:18} {len(montants) - len(ko)}/{len(montants)} montants localisés, {sum(len(d['pages']) for d in documents)} pages, {time.time() - debut:.0f}s {ko}", flush=True)
+    print(f"{slug:18} {len(montants) - len(ko)}/{len(montants)} montants localisés, {len(releves)} relevés d'annexe, {len(fiche['annexes']['constats'])} constats, {sum(len(d['pages']) for d in documents)} pages, {time.time() - debut:.0f}s {ko}", flush=True)
     return fiche
 
 

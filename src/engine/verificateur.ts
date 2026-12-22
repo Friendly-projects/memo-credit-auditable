@@ -1,4 +1,5 @@
 import type { Analyse } from './analyse';
+import { t as deux } from './langue';
 
 export type Morceau = { t: 'texte'; s: string } | { t: 'ref'; ref: string };
 
@@ -15,12 +16,12 @@ export function verifier(paragraphes: string[], a: Analyse): string[] {
   for (const p of paragraphes) for (const m of decouper(p)) {
     if (m.t === 'texte') {
       const nb = m.s.replace(NOMS, '').match(/\d[\d\s.,]*/);
-      if (nb) erreurs.push(`Nombre sans provenance « ${nb[0].trim()} » dans : ${p.slice(0, 80)}…`);
-      if (/\b(undefined|null|NaN)\b/.test(m.s)) erreurs.push(`Texte incomplet : ${p.slice(0, 80)}…`);
+      if (nb) erreurs.push(`${deux('Nombre sans provenance', 'Number without a source')} « ${nb[0].trim()} » : ${p.slice(0, 80)}…`);
+      if (/\b(undefined|null|NaN)\b/.test(m.s)) erreurs.push(`${deux('Texte incomplet', 'Incomplete text')} : ${p.slice(0, 80)}…`);
     } else if (!m.ref.startsWith('exercice_')) {
       const v = a.resoudre(m.ref);
-      if (!v) erreurs.push(`Référence inconnue {{${m.ref}}}`);
-      else if (v.valeur === null) erreurs.push(`Référence sans valeur {{${m.ref}}} (${v.raison})`);
+      if (!v) erreurs.push(`${deux('Référence inconnue', 'Unknown reference')} {{${m.ref}}}`);
+      else if (v.valeur === null) erreurs.push(`${deux('Référence sans valeur', 'Reference without a value')} {{${m.ref}}} (${v.raison})`);
     }
   }
   return erreurs;

@@ -30,6 +30,20 @@ Ce qui diffère du plan d'origine, et pourquoi.
 
 **Seuils d'avis** dans `config/avis.json` : indicatifs, à remplacer par une vraie politique de crédit.
 
+**Mémo en dix parties.** Le plan d'origine en prévoyait neuf. La sensibilité et l'opération envisagée ont leur propre partie, comme dans les orientations de l'ABE sur l'octroi de prêts (EBA/GL/2020/06). Les parties 8 et 9 déjà modifiées dans un navigateur sont renumérotées 9 et 10 au premier chargement.
+
+**Repères publics.** Classes de levier, de FFO et de couverture de S&P (Corporate Methodology, table 17, volatilité standard) et repères de la BCE sur les opérations à effet de levier (4x et 6x), dans `config/reperes.json`. Lecture mécanique, sans les ajustements de l'agence : ce n'est pas une notation, et l'avis n'en dépend pas.
+
+**Passages des annexes choisis à la main.** Échéancier, lignes de crédit, covenants, secteurs et faits marquants ne sont pas balisés. Les passages sont dans `config/annexes.json`. Le pipeline retrouve chaque passage dans le document, refuse un nombre absent du passage et surligne l'extrait. Le choix des passages reste un jugement humain, à refaire pour chaque nouveau document.
+
+**Continuité d'exploitation.** Une incertitude significative signalée par les commissaires aux comptes est un signal rédhibitoire.
+
+## Interface
+
+**Panneau à côté du texte.** Le panneau s'ouvre à droite dès 720 px de large, en bas de l'écran en dessous. Il ne recouvre jamais toute la page, et la ligne lue garde sa place à l'ouverture comme à la fermeture.
+
+**Deux langues, une seule analyse.** Les textes sont écrits dans les deux langues par les mêmes règles. Les modifications du mémo sont propres à chaque langue ; les corrections de valeurs sont communes.
+
 ## Dépendances
 
 - `hyperformula` reste en 3.x (GPLv3), utilisé seulement dans les tests. La version 4 est propriétaire.

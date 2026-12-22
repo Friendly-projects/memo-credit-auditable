@@ -2,21 +2,36 @@ import { useSyncExternalStore } from 'react';
 import type { JSONContent } from '@tiptap/core';
 import societes from '../../config/societes.json';
 import { Analyse, type Corrections } from '../engine/analyse';
+import { Erreur, fixerLangue, langue, type Langue, type Texte } from '../engine/langue';
 import { rediger } from '../engine/redaction';
-import type { Dossier } from '../engine/types';
+import type { Dossier, Operation } from '../engine/types';
 import { verifier } from '../engine/verificateur';
-import { analyserSiren, HorsPerimetre } from '../live/direct';
+import { analyserSiren } from '../live/direct';
 
-export const EXEMPLE = societes.societes.map(s => ({ slug: s.slug, siren: s.siren, nom: s.nom }));
+export const EXEMPLE = societes.societes.map(s => ({ slug: s.slug, siren: s.siren, nom: s.nom, secteur: s.secteur }));
 
-export interface LigneLot { siren: string; nom: string; slug: string; etape: number; statut: 'attente' | 'en_cours' | 'pret' | 'arret'; message?: string; duree?: number }
+export interface LigneLot { siren: string; nom: string; slug: string; etape: number; statut: 'attente' | 'en_cours' | 'pret' | 'arret'; message?: Texte; duree?: number }
 export interface Lot { debut: number; fin: number | null; lignes: LigneLot[] }
 export type Memo = Record<string, JSONContent>;
-interface Etat { lot: Lot | null; dossiers: Record<string, Dossier>; corrections: Record<string, Corrections>; memos: Record<string, Memo>; stockage: boolean }
+interface Etat { lot: Lot | null; dossiers: Record<string, Dossier>; corrections: Record<string, Corrections>; memos: Record<string, Memo>; operations: Record<string, Operation>; langue: Langue; stockage: boolean }
+
+/** Texte d'une erreur, dans la langue de lecture au moment de l'affichage. */
+export const messageDe = (e: unknown): Texte => (e instanceof Erreur ? e.texte : e instanceof Error ? e.message : String(e));
 
 const PREFIXE = 'memo-credit:';
 const lire = <T,>(cle: string, defaut: T): T => { try { return JSON.parse(localStorage.getItem(PREFIXE + cle) ?? '') as T; } catch { return defaut; } };
-let etat: Etat = { lot: lire<Lot | null>('lot', null), dossiers: lire('directs', {}), corrections: lire('corrections', {}), memos: lire('memos', {}), stockage: true };
+let etat: Etat = { lot: lire<Lot | null>('lot', null), dossiers: lire('directs', {}), corrections: lire('corrections', {}), memos: lire('memos', {}), operations: lire('operations', {}), langue: 'fr', stockage: true };
+
+// Un lien peut imposer la langue (?lang=en) ; sinon, le dernier choix, sinon le français.
+const demandee = /[?&]lang=(fr|en)\b/.exec(location.hash)?.[1] ?? lire<string>('langue', 'fr');
+etat.langue = demandee === 'en' ? 'en' : 'fr'; fixerLangue(etat.langue); document.documentElement.lang = etat.langue;
+// Le mémo a gagné une partie (sensibilité) : les textes déjà modifiés des parties 8 et 9 suivent leur nouveau numéro.
+if (lire('version', 1) < 2) {
+  for (const [slug, m] of Object.entries(etat.memos)) etat.memos[slug] = Object.fromEntries(Object.entries(m).map(([n, x]) => [{ 8: '9', 9: '10' }[n] ?? n, x]));
+  try { localStorage.setItem(PREFIXE + 'memos', JSON.stringify(etat.memos)); localStorage.setItem(PREFIXE + 'version', '2'); } catch { /* stockage refusé : signalé à la première écriture */ }
+}
+// Les dossiers en direct d'une version précédente sont relancés à l'ouverture : leurs textes n'existaient qu'en français.
+etat.dossiers = Object.fromEntries(Object.entries(etat.dossiers).filter(([, d]) => d.version >= 2));
 // Un lot interrompu par une fermeture de page ne reprend pas tout seul.
 if (etat.lot && etat.lot.fin === null) etat.lot = null;
 
@@ -34,11 +49,11 @@ export async function charger(slug: string, etape: (i: number) => void = () => {
   if (EXEMPLE.some(e => e.slug === slug)) {
     etape(0);
     const r = await fetch(`${import.meta.env.BASE_URL}data/${slug}.json`);
-    if (!r.ok) throw new Error(`Fiche introuvable (code ${r.status}).`);
+    if (!r.ok) throw new Erreur({ fr: `Fiche introuvable (code ${r.status}).`, en: `Memo not found (code ${r.status}).` });
     etape(1);
     d = await r.json();
   } else if (/^\d{9}$/.test(slug)) d = await analyserSiren(slug, etape);
-  else throw new Error("Cette fiche n'existe pas.");
+  else throw new Erreur({ fr: "Cette fiche n'existe pas.", en: 'This memo does not exist.' });
   changer({ dossiers: { ...etat.dossiers, [slug]: d } });
   if (d.direct) ecrire('directs', Object.fromEntries(Object.entries(etat.dossiers).filter(([, x]) => x.direct)));
   return d;
@@ -46,12 +61,18 @@ export async function charger(slug: string, etape: (i: number) => void = () => {
 
 /** Contrôles, calculs et rédaction. Une fiche dont un chiffre n'a pas de provenance n'est jamais livrée. */
 function valider(d: Dossier, etape: (i: number) => void) {
-  const a = new Analyse(d);
-  etape(2); a.controles();
-  etape(3); a.regles();
-  etape(4);
-  const erreurs = rediger(a).flatMap(s => verifier(s.paragraphes, a));
-  if (erreurs.length) throw new Error(`Mémo bloqué, un chiffre n'a pas de source : ${erreurs[0]}`);
+  const lue = langue();
+  try {
+    for (const l of ['fr', 'en'] as const) {
+      fixerLangue(l);
+      const a = new Analyse(d);
+      etape(2); a.controles();
+      etape(3); a.regles();
+      etape(4);
+      const erreurs = rediger(a).flatMap(s => verifier(s.paragraphes, a));
+      if (erreurs.length) throw new Erreur({ fr: `Mémo bloqué, un chiffre n'a pas de source : ${erreurs[0]}`, en: `Memo blocked, a figure has no source: ${erreurs[0]}` });
+    }
+  } finally { fixerLangue(lue); }
 }
 
 export async function lancer(demandes: { siren: string; nom?: string }[]) {
@@ -75,7 +96,7 @@ export async function lancer(demandes: { siren: string; nom?: string }[]) {
       maj(l.slug, { statut: 'pret', etape: 5, duree: Date.now() - debut });
     } catch (e) {
       const identite = (e as { identite?: { denomination: string } }).identite;
-      maj(l.slug, { statut: 'arret', nom: identite?.denomination ?? l.nom, duree: Date.now() - debut, message: e instanceof HorsPerimetre ? `Hors périmètre : ${e.secteur}. Cette activité relève d'une autre grille (${e.grille}).` : e instanceof Error ? e.message : String(e) });
+      maj(l.slug, { statut: 'arret', nom: identite?.denomination ?? l.nom, duree: Date.now() - debut, message: messageDe(e) });
     }
   }));
   if (etat.lot?.debut === debut) { changer({ lot: { ...etat.lot, fin: Date.now() } }); ecrire('lot', etat.lot); }
@@ -92,3 +113,16 @@ export function enregistrerMemo(slug: string, section: string, contenu: JSONCont
   if (contenu === null) delete m[section]; else m[section] = contenu;
   changer({ memos: { ...etat.memos, [slug]: m } }); ecrire('memos', etat.memos);
 }
+
+export function choisirLangue(l: Langue) {
+  fixerLangue(l); document.documentElement.lang = l;
+  changer({ langue: l }); ecrire('langue', l);
+}
+
+export function saisirOperation(slug: string, op: Operation | null) {
+  const o = { ...etat.operations };
+  if (op) o[slug] = op; else delete o[slug];
+  changer({ operations: o }); ecrire('operations', o);
+}
+/** Chaque langue a son texte : « 4 » en français, « en:4 » en anglais. */
+export const cleMemo = (section: string, l: Langue = langue()) => (l === 'en' ? `en:${section}` : section);

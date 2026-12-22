@@ -1,3 +1,5 @@
+import { t as deux } from './langue';
+
 /** Formules lisibles par un analyste : analyse, évaluation et traduction en Excel. Aucun eval(). */
 export type Noeud =
   | { t: 'nb'; v: number }
@@ -88,7 +90,7 @@ export function ecrire(n: Noeud, texte: (id: Id) => string, style: 'clair' | 'ex
       case 'nb': return String(x.v);
       case 'id': return texte(x);
       case 'neg': return (style === 'clair' ? '−' : '-') + entoure(x.x, 2);
-      case 'fn': return style === 'clair' ? `${x.fn === 'max' ? 'le plus élevé de' : 'le plus bas de'} (${x.args.map(rec).join(' ; ')})` : `${x.fn.toUpperCase()}(${x.args.map(rec).join(',')})`;
+      case 'fn': return style === 'clair' ? `${x.fn === 'max' ? deux('le plus élevé de', 'the higher of') : deux('le plus bas de', 'the lower of')} (${x.args.map(rec).join(' ; ')})` : `${x.fn.toUpperCase()}(${x.args.map(rec).join(',')})`;
       case 'op': {
         const p = priorite(x), droite = x.op === '-' || x.op === '/' ? p + 1 : p;
         return entoure(x.g, p) + signes[x.op] + entoure(x.d, droite);

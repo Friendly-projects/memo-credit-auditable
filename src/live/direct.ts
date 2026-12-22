@@ -1,4 +1,5 @@
 import perimetre from '../../config/perimetre.json';
+import { Erreur, type Texte } from '../engine/langue';
 import type { Dossier, Identite, Montant, Procedure } from '../engine/types';
 
 /** Analyse en direct d'un SIREN, dans le navigateur, à partir de trois sources ouvertes sans clé. */
@@ -6,20 +7,23 @@ const REGISTRE = 'https://recherche-entreprises.api.gouv.fr/search';
 const RATIOS = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/ratios_inpi_bce';
 const BODACC = 'https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales';
 
-export const ETAPES = ['Collecte', 'Extraction', 'Contrôles', 'Calcul', 'Rédaction'] as const;
+export const ETAPES: Texte[] = [{ fr: 'Collecte', en: 'Collection' }, 'Extraction', { fr: 'Contrôles', en: 'Checks' }, { fr: 'Calcul', en: 'Calculation' }, { fr: 'Rédaction', en: 'Drafting' }];
 
-export class HorsPerimetre extends Error { constructor(readonly identite: Identite, readonly secteur: string, readonly grille: string) { super(`Hors périmètre : ${secteur}`); } }
-export class SansComptes extends Error { constructor(readonly identite: Identite) { super("Aucun compte public dans les données ouvertes. Les comptes peuvent être confidentiels ou non déposés."); } }
+export class HorsPerimetre extends Erreur { constructor(readonly identite: Identite, s: { fr: string; en: string }, g: { fr: string; en: string }) { super({ fr: `Hors périmètre : ${s.fr}. Cette activité relève d'une autre grille (${g.fr}).`, en: `Out of scope: ${s.en}. This activity requires a different grid (${g.en}).` }); } }
+export class SansComptes extends Erreur { constructor(readonly identite: Identite) { super({ fr: 'Aucun compte public dans les données ouvertes. Les comptes peuvent être confidentiels ou non déposés.', en: 'No public accounts in the open data. The accounts may be confidential or not filed.' }); } }
 
+/** Refus net de la source : inutile d'insister. */
+class Refus extends Erreur {}
 async function json(url: string): Promise<any> {
+  const hote = new URL(url).hostname;
   for (let essai = 0; ; essai++) {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(15_000) });
       if (r.ok) return await r.json();
-      if (r.status !== 429 && r.status < 500) throw new Error(`La source a répondu ${r.status} (${new URL(url).hostname})`);
-      if (essai >= 2) throw new Error(`Source momentanément indisponible (${new URL(url).hostname}, code ${r.status})`);
+      if (r.status !== 429 && r.status < 500) throw new Refus({ fr: `La source a répondu ${r.status} (${hote})`, en: `The source returned ${r.status} (${hote})` });
+      if (essai >= 2) throw new Erreur({ fr: `Source momentanément indisponible (${hote}, code ${r.status})`, en: `Source temporarily unavailable (${hote}, code ${r.status})` });
     } catch (e) {
-      if (essai >= 2 || (e instanceof Error && e.message.startsWith('La source'))) throw e instanceof DOMException || e instanceof TypeError ? new Error(`Pas de réponse de ${new URL(url).hostname}`) : e;
+      if (essai >= 2 || e instanceof Refus) throw e instanceof DOMException || e instanceof TypeError ? new Erreur({ fr: `Pas de réponse de ${hote}`, en: `No response from ${hote}` }) : e;
     }
     await new Promise(r => setTimeout(r, 900 * (essai + 1)));
   }
@@ -64,7 +68,7 @@ export const CHAMPS: Champ[] = [
   { champ: 'chiffre_d_affaires', poste: 'ca', facteur: 1, formule: { complet: 'FL', simplifie: '210 + 214 + 218' } },
   { champ: 'ebe', poste: 'ebe', facteur: 1, formule: { complet: 'FL + FM + FN + FO − FS − FT − FU − FV − FW − FX − FY − FZ', simplifie: '210 + 214 + 218 + 222 + 224 + 226 − 234 − 236 − 238 − 240 − 242 − 244 − 250 − 252' } },
   { champ: 'ebit', poste: 'res_op', facteur: 1, formule: { complet: 'GG', simplifie: '270' } },
-  { champ: 'resultat_net', poste: 'res_net', facteur: 1, formule: { complet: 'HN, ou DI si HN manque', simplifie: '310' } },
+  { champ: 'resultat_net', poste: 'res_net', facteur: 1, formule: { complet: 'HN (DI)', simplifie: '310' } },
   // Bilan simplifié : la formule documentée par la source rapporte des dettes, et non les capitaux propres, au bilan. Champ écarté.
   { champ: 'autonomie_financiere', poste: 'autonomie', facteur: 0.01, ratio: true, formule: { complet: '(DL + DO) / EE', simplifie: null } },
   { champ: 'taux_d_endettement', poste: 'gearing', facteur: 0.01, ratio: true, formule: { complet: '(DS + DT + DU + DV + YS) / (DL + DO)', simplifie: '(156 + 169) / 142' } },
@@ -100,13 +104,13 @@ export function choisirLignes(lignes: any[]): any[] {
 }
 
 /** Défauts constatés dans la source. Un champ douteux est écarté avec sa raison, jamais repris tel quel. */
-function defaut(c: Champ, l: any, avant: any): string | null {
+function defaut(c: Champ, l: any, avant: any): Texte | null {
   const brut = l[c.champ];
-  if (brut == null) return 'Champ vide dans la source.';
-  if (brut === 0) return 'La source indique 0, valeur qui y signale le plus souvent un poste manquant.';
-  if (c.poste === 'ebe' && l.type_bilan === 'K') return "Champ écarté : pour des comptes consolidés, la source range sous « ebe » un autre solde, tantôt le résultat opérationnel courant, tantôt le chiffre d'affaires.";
-  if (c.poste === 'ebe' && brut === l.chiffre_d_affaires) return "Champ écarté : l'EBE donné par la source est égal au chiffre d'affaires, signe que les charges n'ont pas été reprises.";
-  if (!c.ratio && avant && brut === avant[c.champ]) return "Champ écarté : valeur identique à l'euro près à celle de l'exercice précédent, doublon probable dans la source.";
+  if (brut == null) return { fr: 'Champ vide dans la source.', en: 'Empty field in the source.' };
+  if (brut === 0) return { fr: 'La source indique 0, valeur qui y signale le plus souvent un poste manquant.', en: 'The source shows 0, which there usually means the item is missing.' };
+  if (c.poste === 'ebe' && l.type_bilan === 'K') return { fr: "Champ écarté : pour des comptes consolidés, la source range sous « ebe » un autre solde, tantôt le résultat opérationnel courant, tantôt le chiffre d'affaires.", en: 'Field discarded: for consolidated accounts, the source stores another figure under "ebe", either recurring operating profit or revenue.' };
+  if (c.poste === 'ebe' && brut === l.chiffre_d_affaires) return { fr: "Champ écarté : l'EBE donné par la source est égal au chiffre d'affaires, signe que les charges n'ont pas été reprises.", en: 'Field discarded: the EBITDA given by the source equals revenue, a sign that costs were not captured.' };
+  if (!c.ratio && avant && brut === avant[c.champ]) return { fr: "Champ écarté : valeur identique à l'euro près à celle de l'exercice précédent, doublon probable dans la source.", en: "Field discarded: identical to the previous year's value to the euro, probably a duplicate in the source." };
   return null;
 }
 
@@ -116,10 +120,10 @@ export function versMontants(lignes: any[]): Montant[] {
     const formule = c.formule[l.type_bilan === 'S' ? 'simplifie' : 'complet'];
     const base = { id: `${c.poste}_${exercice}`, poste: c.poste, exercice, cloture, unite: c.ratio ? 'ratio' : 'EUR', perimetre: l.type_bilan === 'K' ? 'consolidé' : 'social', lignes: [] };
     const source = { type: 'structure' as const, document: `ratios-${cloture}`, champ: c.champ, formule_liasse: formule ?? undefined, brut: brut == null ? undefined : String(brut) };
-    if (formule === null) return { ...base, source, valeur: null, statut: 'indisponible', raison: 'Champ écarté : pour un bilan simplifié, la formule documentée par la source ne mesure pas les capitaux propres.' };
+    if (formule === null) return { ...base, source, valeur: null, statut: 'indisponible', raison: { fr: 'Champ écarté : pour un bilan simplifié, la formule documentée par la source ne mesure pas les capitaux propres.', en: 'Field discarded: for simplified accounts, the formula documented by the source does not measure equity.' } };
     const raison = defaut(c, l, lignes[i - 1]);
     if (raison) return { ...base, source, valeur: null, statut: 'indisponible', raison };
-    if (brut < 0 && (c.poste === 'dette_caf' || c.poste === 'gearing')) return { ...base, source, valeur: null, statut: 'non_significatif', raison: `La source donne une valeur négative : ${c.poste === 'dette_caf' ? "la capacité d'autofinancement est négative" : 'les capitaux propres sont négatifs'}, le ratio donnerait un nombre trompeur.` };
+    if (brut < 0 && (c.poste === 'dette_caf' || c.poste === 'gearing')) return { ...base, source, valeur: null, statut: 'non_significatif', raison: { fr: `La source donne une valeur négative : ${c.poste === 'dette_caf' ? "la capacité d'autofinancement est négative" : 'les capitaux propres sont négatifs'}, le ratio donnerait un nombre trompeur.`, en: `The source gives a negative value: ${c.poste === 'dette_caf' ? 'cash flow' : 'equity'} is negative, so the ratio would be misleading.` } };
     return { ...base, source, valeur: brut * c.facteur, statut: 'ok' };
   }));
 }
@@ -127,7 +131,7 @@ export function versMontants(lignes: any[]): Montant[] {
 export async function analyserSiren(siren: string, etape: (i: number) => void): Promise<Dossier> {
   etape(0);
   const id = (await chercher(siren)).find(x => x.siren === siren);
-  if (!id) throw new Error('SIREN inconnu du registre des entreprises.');
+  if (!id) throw new Erreur({ fr: 'SIREN inconnu du registre des entreprises.', en: 'SIREN not found in the business registry.' });
   const exclu = perimetre.hors_perimetre.find(h => h.naf.some(n => id.naf?.startsWith(n)));
   if (exclu) throw new HorsPerimetre(id, exclu.secteur, exclu.grille);
   const requete = `${RATIOS}/records?where=${encodeURIComponent(`siren="${siren}"`)}&order_by=${encodeURIComponent('date_cloture_exercice desc')}&limit=40`;
@@ -147,7 +151,7 @@ export async function analyserSiren(siren: string, etape: (i: number) => void): 
   });
   const consolide = lignes[0].type_bilan === 'K';
   return {
-    version: 1, slug: siren, nom: id.denomination, siren, referentiel: consolide ? 'Comptes consolidés déposés' : 'Plan comptable général', perimetre: consolide ? 'consolidé' : 'social',
+    version: 2, slug: siren, nom: id.denomination, siren, referentiel: consolide ? 'Comptes consolidés déposés' : 'Plan comptable général', perimetre: consolide ? 'consolidé' : 'social',
     collecte: new Date().toISOString().slice(0, 10), clotures: lignes.map(l => l.date_cloture_exercice), identite: id, procedures, procedures_indisponibles: annonces === null, direct: true,
     documents: lignes.map(l => ({ id: `ratios-${l.date_cloture_exercice}`, titre: `Ratios INPI-BCE, exercice clos le ${l.date_cloture_exercice}`, cloture: l.date_cloture_exercice, fichier: 'data.economie.gouv.fr', url: requete, pages: [] })),
     montants,

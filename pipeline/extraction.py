@@ -134,7 +134,7 @@ class Depot:
 
 def regles_du_poste(poste: dict, societe: dict) -> list[str]:
     propre = societe.get("regles", {}).get(poste["id"])
-    return [propre] if propre else poste["regles"]
+    return propre.split(" || ") if propre else poste["regles"]
 
 
 def total(lignes: list[dict]) -> Decimal:

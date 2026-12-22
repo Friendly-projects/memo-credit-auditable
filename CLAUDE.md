@@ -9,17 +9,20 @@
 6. Aucune donnée confidentielle, aucun secret dans le dépôt : le site est public.
 
 ## Où trouver quoi
-- `config/` : postes et balises, sociétés, grille et formules, règles d'avis, périmètre. Modifier la grille ne demande pas de code.
-- `pipeline/` : collecte, extraction iXBRL, repérage dans la page. Écrit `public/data`.
+- `config/` : postes et balises, sociétés, grille et formules, règles d'avis, périmètre, passages relevés dans les annexes (`annexes.json`), repères publics S&P et BCE (`reperes.json`). Modifier la grille ne demande pas de code.
+- `pipeline/` : collecte, extraction iXBRL, annexes (`annexes.py`), repérage dans la page. Écrit `public/data`.
 - `src/engine/` : formules, analyse, rédaction, vérificateur, Excel. Sans dépendance à l'interface.
 - `src/live/` : analyse d'un SIREN en direct, avec les garde-fous sur la source.
 - `src/ui/` : écrans.
 
 ## Avant de livrer
-`npm test`, `npm run build`, `python -m pytest tests`, puis un parcours dans le navigateur : clic sur un montant, sur un ratio, édition, exports, mobile.
+`npm test`, `npm run build`, `python -m pytest tests`, puis un parcours dans le navigateur, en français et en anglais : clic sur un montant, sur un ratio, édition, exports, mobile.
 Demander avant d'ajouter une dépendance lourde ou un service payant. Noter tout écart au plan dans `DECISIONS.md`.
 
 ## Pièges connus
+- Tout texte affiché existe en français et en anglais : `t(fr, en)`, `lire()` ou `champ()` de `src/engine/langue.ts`. Ne pas appeler `t` au chargement d'un module : la langue change ensuite.
+- Ouvrir ou fermer le panneau ne doit pas déplacer la ligne lue (`retenir` dans `src/ui/Fiche.tsx`). Vérifier à 1440, 1100, 800 et 390 px.
+- Dans `annexes.json`, chaque nombre d'un constat doit figurer dans le passage cité : le pipeline refuse sinon.
 - Un préfixe de référence ne doit pas pouvoir commencer un nom de poste : l'évolution s'écrit `evol_`, car `var_bfr` est un poste.
 - `src/live/direct.ts` : ne jamais retirer un garde-fou sans vérifier la source sur plusieurs sociétés.
 - La clé React de l'éditeur ne change qu'au retour au texte généré, sinon la frappe est perdue.

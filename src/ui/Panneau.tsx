@@ -1,99 +1,130 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { afficher, dateFr, formater, nombre } from '../engine/format';
-import type { Document, Ligne, Unite, Valeur } from '../engine/types';
+import { afficher, formater, symbole, lisible } from '../engine/format';
+import { langue, lire, t } from '../engine/langue';
+import type { Document, Unite, Valeur } from '../engine/types';
 import { Chiffre, marque, useFil } from './composants';
 import { corriger } from './etat';
 
-const lisible = (titre: string) => titre.replace(/\d{4}-\d{2}-\d{2}/, dateFr);
+type Rect = [number, number, number, number];
 
-/** Page du document officiel, avec le ou les chiffres surlignés. Ouvre centrée sur le chiffre. */
-function Extrait({ doc, page, lignes, dossier }: { doc: Document; page: string; lignes: Ligne[]; dossier: string }) {
+/** Page du document officiel, avec le ou les passages surlignés. S'ouvre centrée sur le premier. */
+export function Extrait({ doc, page, rects, decrit, dossier }: { doc: Document; page: string; rects: Rect[]; decrit: string; dossier: string }) {
   const p = doc.pages.find(x => x.id === page)!, cadre = useRef<HTMLDivElement>(null);
-  const [entiere, setEntiere] = useState(false);
-  const numero = p.rang ? `page ${p.rang}${p.total ? ` sur ${p.total}` : ''}` : `extrait ${doc.pages.indexOf(p) + 1}`;
-  const zone = lignes[0].rect!;
+  const [entiere, setEntiere] = useState(false), [largeur, setLargeur] = useState(p.largeur * 0.92);
+  const numero = p.rang ? `page ${p.rang}${p.total ? t(` sur ${p.total}`, ` of ${p.total}`) : ''}` : `${t('extrait', 'extract')} ${doc.pages.indexOf(p) + 1}`;
+  const g = Math.min(...rects.map(r => r[0])), h = Math.min(...rects.map(r => r[1])), d = Math.max(...rects.map(r => r[0] + r[2])), b = Math.max(...rects.map(r => r[1] + r[3]));
+  // Le zoom suit la largeur du passage : une phrase tient dans le cadre, un chiffre reste de près.
+  useLayoutEffect(() => { const c = cadre.current; if (c) setLargeur(Math.max(c.clientWidth, Math.min(p.largeur * 0.92, (c.clientWidth - 32) / (d - g)))); }, [page, g, d]);
   useLayoutEffect(() => {
     const c = cadre.current; if (!c) return;
-    const img = c.firstElementChild as HTMLElement;
-    c.scrollTop = (zone[1] + zone[3] / 2) * img.offsetHeight - c.clientHeight / 2;
-    c.scrollLeft = (zone[0] + zone[2] / 2) * img.offsetWidth - c.clientWidth / 2;
-  }, [page, entiere, zone]);
+    const img = c.firstElementChild as HTMLElement, haut = (b - h) * img.offsetHeight, etendue = (d - g) * img.offsetWidth;
+    // Un passage plus grand que le cadre se lit depuis son début.
+    c.scrollTop = haut > c.clientHeight ? h * img.offsetHeight - 24 : ((h + b) / 2) * img.offsetHeight - c.clientHeight / 2;
+    c.scrollLeft = etendue > c.clientWidth ? g * img.offsetWidth - 24 : ((g + d) / 2) * img.offsetWidth - c.clientWidth / 2;
+  }, [page, entiere, largeur, g, h, d, b]);
   return <figure className="extrait">
-    <figcaption><span>{numero[0].toUpperCase() + numero.slice(1)}</span><button type="button" className="lien" onClick={() => setEntiere(!entiere)}>{entiere ? 'Agrandir sur le chiffre' : "Voir toute la largeur"}</button></figcaption>
+    <figcaption><span>{numero[0].toUpperCase() + numero.slice(1)}</span><button type="button" className="lien" onClick={() => setEntiere(!entiere)}>{entiere ? t('Agrandir', 'Zoom in') : t('Voir toute la largeur', 'Fit to width')}</button></figcaption>
     <div className="cadre" ref={cadre} tabIndex={0} role="region" aria-label={`${lisible(doc.titre)}, ${numero}`}>
-      <div className="page" style={{ width: entiere ? '100%' : p.largeur * 0.92, aspectRatio: `${p.largeur} / ${p.hauteur}` }}>
-        <img src={`${import.meta.env.BASE_URL}data/${dossier}/${p.id}.webp`} alt={`Reproduction : ${numero}. Montant surligné : ${lignes.map(l => `${l.libelle ?? l.concept}, ${l.texte}`).join(' ; ')}`} />
-        {lignes.map((l, i) => <span key={i} className="surligne" style={{ left: `${l.rect![0] * 100}%`, top: `${l.rect![1] * 100}%`, width: `${l.rect![2] * 100}%`, height: `${l.rect![3] * 100}%` }} />)}
+      <div className="page" style={{ width: entiere ? '100%' : largeur, aspectRatio: `${p.largeur} / ${p.hauteur}` }}>
+        <img src={`${import.meta.env.BASE_URL}data/${dossier}/${p.id}.webp`} alt={`${t('Reproduction', 'Reproduction')}, ${numero}. ${t('Passage surligné :', 'Highlighted:')} ${decrit}`} />
+        {rects.map((r, i) => <span key={i} className="surligne" style={{ left: `${r[0] * 100}%`, top: `${r[1] * 100}%`, width: `${r[2] * 100}%`, height: `${r[3] * 100}%` }} />)}
       </div>
     </div>
   </figure>;
 }
 
-const SAISIE: Record<Unite, { suffixe: string; facteur: number }> = { montant: { suffixe: '', facteur: 1 }, pct: { suffixe: '%', facteur: 0.01 }, fois: { suffixe: 'x', facteur: 1 }, annees: { suffixe: 'ans', facteur: 1 }, jours: { suffixe: 'jours', facteur: 1 } };
+const saisie = (u: Unite) => ({ montant: { suffixe: '', facteur: 1 }, pct: { suffixe: '%', facteur: 0.01 }, fois: { suffixe: 'x', facteur: 1 }, annees: { suffixe: t('ans', 'years'), facteur: 1 }, jours: { suffixe: t('jours', 'days'), facteur: 1 } })[u];
+/** Lit un nombre saisi à la française ou à l'anglaise ; null s'il n'est pas clair. */
+export function lireSaisi(texte: string): number | null {
+  const s = texte.replace(/[\s\u00a0\u202f]/g, '').replace('−', '-');
+  const n = Number(langue() === 'en' ? s.replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.') : s.replace(',', '.'));
+  return s && Number.isFinite(n) ? n : null;
+}
 
 function Correction({ v, slug }: { v: Valeur; slug: string }) {
-  const { a } = useFil(), [ouvert, setOuvert] = useState(false), [texte, setTexte] = useState(''), [erreur, setErreur] = useState('');
-  const s = v.unite === 'montant' ? { suffixe: a.echelle.symbole, facteur: a.echelle.diviseur } : SAISIE[v.unite];
-  if (v.modifie) return <div className="correction"><p><strong>Modifié par l'analyste.</strong> Valeur d'origine : {v.origine == null ? 'non disponible' : formater(v.origine, v.unite, a.echelle, true)}.</p><button type="button" className="bouton" onClick={() => corriger(slug, v.ref, null)}>Rétablir la valeur d'origine</button></div>;
-  if (!ouvert) return <button type="button" className="lien" onClick={() => { setOuvert(true); setTexte(''); }}>Corriger cette valeur</button>;
+  const { a } = useFil(), [ouvert, setOuvert] = useState(false), [texte, setTexte] = useState(''), [erreur, setErreur] = useState(false);
+  const s = v.unite === 'montant' ? { suffixe: symbole(a.echelle), facteur: a.echelle.diviseur } : saisie(v.unite);
+  if (v.modifie) return <div className="correction"><p><strong>{t("Modifié par l'analyste.", 'Changed by the analyst.')}</strong> {t("Valeur d'origine :", 'Original value:')} {v.origine == null ? t('non disponible', 'not available') : formater(v.origine, v.unite, a.echelle, true)}.</p><button type="button" className="bouton" onClick={() => corriger(slug, v.ref, null)}>{t("Rétablir la valeur d'origine", 'Restore original value')}</button></div>;
+  if (!ouvert) return <button type="button" className="lien" onClick={() => { setOuvert(true); setTexte(''); }}>{t('Corriger cette valeur', 'Correct this value')}</button>;
   const valider = (e: React.FormEvent) => {
     e.preventDefault();
-    const n = Number(texte.replace(/[\s\u00a0\u202f]/g, '').replace('−', '-').replace(',', '.'));
-    if (!texte.trim() || !Number.isFinite(n)) return setErreur('Saisissez un nombre, par exemple 1 234,5.');
-    corriger(slug, v.ref, n * s.facteur); setOuvert(false); setErreur('');
+    const n = lireSaisi(texte);
+    if (n === null) return setErreur(true);
+    corriger(slug, v.ref, n * s.facteur); setOuvert(false); setErreur(false);
   };
   return <form className="correction" onSubmit={valider}>
-    <label htmlFor="correction">Nouvelle valeur, en {s.suffixe}</label>
-    <div className="rang"><input id="correction" autoFocus inputMode="decimal" value={texte} onChange={e => setTexte(e.target.value)} aria-describedby="aide-correction" aria-invalid={!!erreur} /><button className="bouton" type="submit">Appliquer</button><button className="lien" type="button" onClick={() => setOuvert(false)}>Annuler</button></div>
-    <p id="aide-correction" className={erreur ? 'erreur' : 'note'}>{erreur || "Les ratios et l'avis seront recalculés. La valeur d'origine reste conservée."}</p>
+    <label htmlFor="correction">{t('Nouvelle valeur, en', 'New value, in')} {s.suffixe}</label>
+    <div className="rang"><input id="correction" autoFocus inputMode="decimal" value={texte} onChange={e => setTexte(e.target.value)} aria-describedby="aide-correction" aria-invalid={erreur} /><button className="bouton" type="submit">{t('Appliquer', 'Apply')}</button><button className="lien" type="button" onClick={() => setOuvert(false)}>{t('Annuler', 'Cancel')}</button></div>
+    <p id="aide-correction" className={erreur ? 'erreur' : 'note'}>{erreur ? t('Saisissez un nombre, par exemple 1 234,5.', 'Enter a number, for example 1,234.5.') : t("Les ratios et l'avis seront recalculés. La valeur d'origine reste conservée.", 'Ratios and the opinion will be recalculated. The original value is kept.')}</p>
   </form>;
 }
 
-export function Panneau({ pile, fermer, retour }: { pile: string[]; fermer: () => void; retour: () => void }) {
-  const { a } = useFil(), titre = useRef<HTMLHeadingElement>(null), ref = pile[pile.length - 1];
-  const v = a.resoudre(ref), avant = pile.length > 1 ? a.resoudre(pile[pile.length - 2]) : null;
-  useEffect(() => { titre.current?.focus(); titre.current?.closest('aside')?.scrollTo(0, 0); }, [ref]);
+const Document_ = ({ doc }: { doc: Document }) => <p className="doc">{lisible(doc.titre)}</p>;
+const Officiel = ({ doc }: { doc: Document }) => <p><a href={doc.url} rel="noreferrer">{t('Télécharger le document officiel (archive ZIP)', 'Download the official document (ZIP archive, in French)')}</a></p>;
+
+export function Panneau({ pile, clavier, fermer, retour }: { pile: string[]; clavier: boolean; fermer: () => void; retour: () => void }) {
+  const { a } = useFil(), titre = useRef<HTMLHeadingElement>(null), ref = pile[pile.length - 1], d = a.dossier;
+  const constat = (r: string) => (r.startsWith('constat:') ? d.annexes?.constats.find(c => c.id === r.slice(8)) : undefined);
+  const nom = (r: string) => (constat(r) ? t('Extrait', 'Extract') : a.resoudre(r)?.libelle ?? '');
+  const c = constat(ref), v = c ? null : a.resoudre(ref);
+  // À la souris, le regard reste dans le mémo : seul un usage au clavier déplace le focus dans le panneau.
+  useEffect(() => { titre.current?.closest('aside')?.scrollTo(0, 0); if (clavier) titre.current?.focus({ preventScroll: true }); }, [ref, clavier]);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [fermer]);
-  if (!v) return null;
-  const mt = v.montant, doc = mt && a.dossier.documents.find(d => d.id === mt.source.document);
+  if (!v && !c) return null;
+  const mt = v?.montant, doc = mt && d.documents.find(x => x.id === mt.source.document), type = mt?.source.type;
   const pages = mt ? [...new Set(mt.lignes.filter(l => l.rect).map(l => l.page!))] : [];
-  return <aside className="panneau" aria-label="Provenance du chiffre">
+  const echelle = mt?.lignes[0]?.echelle, somme = (mt?.lignes.length ?? 0) > 1;
+  const genre = c || type === 'ixbrl' || type === 'annexe' || type === 'structure' ? 'Source' : type === 'hypothese' ? t('Hypothèse', 'Assumption') : type === 'saisie' ? t('Saisie', 'Input') : t('Calcul', 'Calculation');
+  return <aside className="panneau" aria-label={t('Provenance du chiffre', 'Origin of the figure')}>
     <div className="panneau-tete">
-      {avant ? <button type="button" className="lien" onClick={retour}>← {avant.libelle}</button> : <span className="note">{mt ? 'Source' : 'Calcul'}</span>}
-      <button type="button" className="bouton" onClick={fermer}>Fermer</button>
+      {pile.length > 1 ? <button type="button" className="lien" onClick={retour}>← {nom(pile[pile.length - 2])}</button> : <span className="note">{genre}</span>}
+      <button type="button" className="bouton" onClick={fermer} title={t('Fermer (Échap)', 'Close (Esc)')}>{t('Fermer', 'Close')}</button>
     </div>
-    <h2 ref={titre} tabIndex={-1}>{v.libelle}, {v.exercice}</h2>
-    <p className={`grand ${v.statut}`}>{afficher(v, a.echelle, true)}{marque(v) && <span className="marque">{marque(v)}</span>}</p>
-    {v.raison && <p className="encart">{v.raison}</p>}
 
-    {!mt && v.formule && <>
-      <h3>Formule</h3><p>{v.formule}</p>
-      <h3>Composantes</h3>
-      <ul className="composantes">{v.composantes!.map(r => { const c = a.resoudre(r); return c && <li key={r}><span>{c.libelle}, {c.exercice}</span><span><Chiffre refe={r} complet /></span></li>; })}</ul>
-      {v.pose && <><h3>Calcul</h3><p className="pose">{v.pose}</p></>}
+    {c && <>
+      <h2 ref={titre} tabIndex={-1}>{t('Relevé dans le document', 'From the document')}</h2>
+      <p>{lire(c.texte)}</p>
+      {c.extraits.map((x, i) => { const src = d.documents.find(z => z.pages.some(p => p.id === x.page))!; return <div key={i}>{i === 0 && <Document_ doc={src} />}<Extrait doc={src} page={x.page} rects={x.rects} decrit={x.texte} dossier={d.slug} />{i === c.extraits.length - 1 && <Officiel doc={src} />}</div>; })}
+      <p className="encart">{t("Passage choisi à la préparation du dossier. Le code a vérifié que les nombres du résumé figurent bien dans l'extrait surligné.", 'Passage selected when the file was prepared. The code checked that the figures in the summary appear in the highlighted extract. The document is in French.')}</p>
     </>}
 
-    {mt && doc && !a.dossier.direct && mt.lignes.length > 0 && <>
-      <p className="doc">{lisible(doc.titre)}</p>
-      <ul className="composantes">{mt.lignes.map((l, i) => <li key={i}><span>{l.signe < 0 ? '− ' : mt.lignes.length > 1 && i ? '+ ' : ''}« {l.libelle ?? l.concept} »</span><span className="tab">{l.texte}</span></li>)}</ul>
-      <p className="note">Texte exact du document{mt.lignes[0].echelle ? `, exprimé en ${mt.lignes[0].echelle === 6 ? "millions d'euros" : "milliers d'euros"}` : ''}{mt.lignes.length > 1 ? '. Le montant est la somme de ces lignes.' : '.'}</p>
-      {pages.map(p => <Extrait key={p} doc={doc} page={p} lignes={mt.lignes.filter(l => l.page === p)} dossier={a.dossier.slug} />)}
-      <p><a href={doc.url} rel="noreferrer">Télécharger le document officiel (archive ZIP)</a></p>
-      <details><summary>Détail technique</summary><dl className="technique">
-        <dt>Balise</dt><dd>{mt.lignes.map(l => l.concept).join(', ')}</dd><dt>Fichier</dt><dd>{doc.fichier}</dd>{doc.empreinte && <><dt>Empreinte SHA-256</dt><dd>{doc.empreinte}</dd></>}
-        {mt.publie_avant && <><dt>Publié l'année précédente</dt><dd>{formater(mt.publie_avant.valeur, 'montant', a.echelle, true)}</dd></>}
-      </dl></details>
-    </>}
+    {v && <>
+      <h2 ref={titre} tabIndex={-1}>{v.libelle}, {v.exercice}</h2>
+      <p className={`grand ${v.statut}`}>{afficher(v, a.echelle, true)}{marque(v) && <span className="marque">{marque(v)}</span>}</p>
+      {v.raison && <p className="encart">{v.raison}</p>}
 
-    {mt && doc && a.dossier.direct && <>
-      <p className="doc">{lisible(doc.titre)}</p>
-      <dl className="technique"><dt>Champ de la source</dt><dd>{mt.source.champ}</dd>{mt.source.brut !== undefined && <><dt>Valeur dans la source</dt><dd>{mt.source.brut}</dd></>}{mt.source.formule_liasse && <><dt>Codes de la liasse fiscale</dt><dd>{mt.source.formule_liasse}</dd></>}</dl>
-      <p className="note">Donnée ouverte diffusée par le ministère de l'Économie à partir des comptes déposés. Aucune page de document n'est disponible.</p>
-      <p><a href={doc.url} target="_blank" rel="noreferrer">Ouvrir la réponse de la source</a></p>
-    </>}
+      {!mt && v.formule && <>
+        <h3>{t('Formule', 'Formula')}</h3><p>{v.formule}</p>
+        {v.pose && <><h3>{t('Calcul', 'Calculation')}</h3><p className="pose">{v.pose}</p></>}
+        <h3>{t('Composantes', 'Components')}</h3>
+        <ul className="composantes">{v.composantes!.map(r => { const x = a.resoudre(r); return x && <li key={r}><span>{x.libelle}, {x.exercice}</span><span><Chiffre refe={r} complet /></span></li>; })}</ul>
+      </>}
 
-    {v.note && <p className="encart">{v.note}</p>}
-    {mt && <Correction key={v.ref} v={v} slug={a.dossier.slug} />}
+      {mt && doc && (type === 'ixbrl' || type === 'annexe') && mt.lignes.length > 0 && <>
+        <Document_ doc={doc} />
+        <ul className="composantes">{mt.lignes.map((l, i) => <li key={i}><span>{l.signe < 0 ? '− ' : somme && i ? '+ ' : ''}{l.libelle ? `« ${l.libelle} »` : l.concept}</span><span className="tab">{l.texte}</span></li>)}</ul>
+        <p className="note">{t('Texte exact du document', 'Exact wording of the document, in French')}{echelle ? `, ${t('exprimé en', 'stated in')} ${echelle === 9 ? t("milliards d'euros", 'billions of euros') : echelle === 6 ? t("millions d'euros", 'millions of euros') : t("milliers d'euros", 'thousands of euros')}` : ''}.{somme ? t(' Le montant est la somme de ces lignes.', ' The amount is the sum of these lines.') : ''}</p>
+        {pages.map(p => { const ls = mt.lignes.filter(l => l.page === p); return <Extrait key={p} doc={doc} page={p} rects={ls.map(l => l.rect!)} decrit={ls.map(l => `${l.libelle ?? l.concept}, ${l.texte}`).join(' ; ')} dossier={d.slug} />; })}
+        <Officiel doc={doc} />
+        <details><summary>{t('Détail technique', 'Technical details')}</summary><dl className="technique">
+          <dt>{t('Origine', 'Origin')}</dt><dd>{type === 'annexe' ? t('Passage choisi dans les annexes, relu dans la page', 'Passage selected in the notes, re-read on the page') : `${t('Balise', 'Tag')} ${mt.lignes.map(l => l.concept).join(', ')}`}</dd>
+          <dt>{t('Fichier', 'File')}</dt><dd>{doc.fichier}</dd>{doc.empreinte && <><dt>{t('Empreinte SHA-256', 'SHA-256 checksum')}</dt><dd>{doc.empreinte}</dd></>}
+          {mt.publie_avant && <><dt>{t("Publié l'année précédente", 'Published the previous year')}</dt><dd>{formater(mt.publie_avant.valeur, 'montant', a.echelle, true)}</dd></>}
+        </dl></details>
+      </>}
+
+      {mt && doc && type === 'structure' && <>
+        <Document_ doc={doc} />
+        <dl className="technique"><dt>{t('Champ de la source', 'Source field')}</dt><dd>{mt.source.champ}</dd>{mt.source.brut !== undefined && <><dt>{t('Valeur dans la source', 'Value in the source')}</dt><dd>{mt.source.brut}</dd></>}{mt.source.formule_liasse && <><dt>{t('Codes de la liasse fiscale', 'French tax return codes')}</dt><dd>{mt.source.formule_liasse}</dd></>}</dl>
+        <p className="note">{t("Donnée ouverte diffusée par le ministère de l'Économie à partir des comptes déposés. Aucune page de document n'est disponible.", 'Open data released by the French Ministry of the Economy from filed accounts. No document page is available.')}</p>
+        <p><a href={doc.url} target="_blank" rel="noreferrer">{t('Ouvrir la réponse de la source', 'Open the source response')}</a></p>
+      </>}
+
+      {type === 'hypothese' && <p className="encart">{t("Valeur fixée par la grille d'analyse, pas par la société. Vous pouvez la remplacer pour ce dossier.", 'Value set by the analysis grid, not by the company. You can replace it for this memo.')}</p>}
+      {type === 'saisie' && <p className="encart">{t("Valeur saisie par l'analyste dans la partie Sensibilité et opération envisagée.", 'Value entered by the analyst in the Sensitivity and proposed transaction section.')}</p>}
+
+      {v.note && <p className="encart">{v.note}</p>}
+      {mt && type !== 'saisie' && <Correction key={v.ref} v={v} slug={d.slug} />}
+    </>}
   </aside>;
 }
-export { lisible, nombre };

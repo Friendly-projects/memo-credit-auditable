@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from pipeline.annexes import decouper, lire_nombre, nombres
 from pipeline.construire import nettoyer_libelles
 from pipeline.extraction import POSTES, SOCIETES, Depot, analyser_regle, lire_document, regles_du_poste, relire_nombre, total
 from pipeline.localisation import choisir_pages
@@ -78,3 +79,19 @@ def test_libelles_coupes_repris_de_l_autre_exercice():
     m = [{"lignes": [{"libelle": "Chiff re d'aff aires"}]}, {"lignes": [{"libelle": "Chiffre d’affaires"}]}, {"lignes": [{"libelle": "Stocks"}, {"libelle": None}]}]
     nettoyer_libelles(m)
     assert [l["libelle"] for x in m for l in x["lignes"]] == ["Chiffre d’affaires", "Chiffre d’affaires", "Stocks", None]
+
+
+@pytest.mark.parametrize("texte,attendu", [("1 234,5", "1234.5"), ("1\u00a0288", "1288"), ("4.5", "4.5"), ("-0,26", "-0.26")])
+def test_lire_nombre_des_annexes(texte, attendu):
+    assert lire_nombre(texte) == Decimal(attendu)
+
+
+def test_un_nombre_du_constat_se_compare_dans_les_deux_langues():
+    assert nombres("Covenant à 4,5x, 1 200 millions") == nombres("Covenant at 4.5x, 1,200 million", True)
+
+
+def test_decouper_repere_les_crochets():
+    texte, marques = decouper("Dettes financières [1 288] au total")
+    assert "[" not in texte and len(marques) == 1
+    debut, fin, valeur, _ = marques[0]
+    assert texte[debut:fin] == valeur.replace(" ", "")
