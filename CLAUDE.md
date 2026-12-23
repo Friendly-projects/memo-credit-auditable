@@ -34,6 +34,7 @@ Demander avant d'ajouter une dépendance lourde ou un service payant. Noter tout
 - Une donnée peut toujours manquer : protéger chaque référence d'un texte par `connu(...)`. Le test « données incomplètes » retire des montants au hasard et le contrôle.
 - Un exemple de projet est fictif et doit le dire à l'écran, dans le PDF et dans l'Excel.
 - Une fiche avec projet d'exemple a sa propre clé, `slug~exemple` : corrections, textes et avis sont rangés par clé.
+- Un SIREN dont l'analyste a choisi la grille a aussi sa clé, `siren~metier`, et son propre dossier. Un montant saisi ne passe d'une grille à l'autre que si son libellé est le même (`memeSens`) : changer un libellé de poste change donc ce qui est repris.
 - Banques et assurances n'ont pas de `ca` ni d'`ebe` comparables aux autres : ne jamais mettre deux métiers dans un même tableau.
 - BODACC : une société peut être seulement citée dans l'annonce d'une autre (`citee`). Elle n'est alors visée par aucune procédure. Une annonce peut aussi mettre fin à une procédure : toujours afficher sa nature.
 - Tout texte affiché existe en français et en anglais : `t(fr, en)`, `lire()` ou `champ()` de `src/engine/langue.ts`. Ne pas appeler `t` au chargement d'un module : la langue change ensuite.

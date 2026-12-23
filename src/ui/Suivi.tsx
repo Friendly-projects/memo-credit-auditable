@@ -3,7 +3,7 @@ import { nombre } from '../engine/format';
 import { lire, t } from '../engine/langue';
 import { ETAPES } from '../live/direct';
 import { Icone } from './composants';
-import { useEtat } from './etat';
+import { societeDe, useEtat } from './etat';
 
 export function Suivi() {
   const { lot } = useEtat(), [maintenant, setMaintenant] = useState(Date.now());
@@ -20,6 +20,6 @@ export function Suivi() {
       <span className="tab note">{l.duree !== undefined ? s(l.duree) : ''}</span>
     </li>)}</ul>
     {prets > 0 && lot.fin && n > 1 && <p><a className="bouton principal" href="#/portefeuille">{t('Voir le portefeuille', 'View portfolio')}</a></p>}
-    {lot.lignes.some(l => l.slug !== l.siren) && <p className="note">{t("Pour les sociétés d'exemple, la collecte et l'extraction ont été faites à l'avance : le temps affiché est celui du chargement, des contrôles, des calculs et de la rédaction.", 'For the sample companies, collection and extraction were done in advance: the time shown covers loading, checks, calculations and drafting.')}</p>}
+    {lot.lignes.some(l => societeDe(l.slug) !== l.siren) && <p className="note">{t("Pour les sociétés d'exemple, la collecte et l'extraction ont été faites à l'avance : le temps affiché est celui du chargement, des contrôles, des calculs et de la rédaction.", 'For the sample companies, collection and extraction were done in advance: the time shown covers loading, checks, calculations and drafting.')}</p>}
   </>;
 }

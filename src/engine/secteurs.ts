@@ -1,4 +1,5 @@
 import { t } from './langue';
+import { metier } from './metiers';
 import type { Dossier } from './types';
 
 /**
@@ -16,8 +17,11 @@ export interface Secteur {
 }
 
 export const SECTEURS: Secteur[] = Object.values(import.meta.glob<Secteur>('../../secteurs/*.json', { eager: true, import: 'default' }));
-/** Société d'exemple : secteur choisi en configuration. Autre SIREN : d'après son code NAF, s'il en existe un. */
-export const secteurDe = (d: Dossier): Secteur | null => SECTEURS.find(s => s.societes.includes(d.slug) || (d.direct && s.naf.some(n => d.identite.naf?.startsWith(n)))) ?? null;
+/**
+ * Société d'exemple : secteur choisi en configuration. Autre SIREN : d'après son code NAF, s'il en existe un.
+ * Quand l'analyste a changé la grille, le code NAF est réputé trompeur : l'étude suit le métier choisi.
+ */
+export const secteurDe = (d: Dossier): Secteur | null => SECTEURS.find(s => s.societes.includes(d.slug) || (d.direct && s.naf.some(n => (d.metier_choisi ? metier(d.metier).naf.some(m => n.startsWith(m)) : d.identite.naf?.startsWith(n))))) ?? null;
 export const themeLibelle = (x: ThemeSecteur) => ({
   marche: t('Marché', 'Market'), concurrence: t('Concurrence', 'Competition'), couts: t('Coûts et réglementation', 'Costs and regulation'),
   risque: t('Risques', 'Risks'), perspectives: t('Perspectives', 'Outlook'),

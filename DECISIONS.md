@@ -10,7 +10,9 @@ Ce qui diffère du plan d'origine, et pourquoi.
 
 **Un dossier par métier, un dossier par projet.** Décidé le 23/12/2026. `config/` rassemblait tout dans de grands fichiers ; il est remplacé par `metiers/`, `projets/`, `societes/`, `secteurs/` et `commun/`. Chaque dossier se suffit : une fiche qui dit quoi regarder, les formules, les règles, les phrases. Un agent ou un développeur ne lit que le type de société et le type de projet concernés. Le code charge les dossiers tout seul.
 
-**Cinq métiers.** Entreprise, banque, assurance, foncière et promotion immobilière. L'immobilier est coupé en deux, car une foncière se juge sur la valeur de ses immeubles et un promoteur sur ses ventes. Le code NAF choisit le métier. Une holding ou une société mal codée peut tomber dans le mauvais ; le métier ne se change pas encore à l'écran.
+**Cinq métiers.** Entreprise, banque, assurance, foncière et promotion immobilière. L'immobilier est coupé en deux, car une foncière se juge sur la valeur de ses immeubles et un promoteur sur ses ventes. Le code NAF choisit le métier. Une holding ou une société mal codée peut tomber dans le mauvais : l'analyste change alors la grille dans la fiche.
+
+**Grille choisie par l'analyste.** Le choix fait partie de l'adresse (`#/fiche/<SIREN>~<métier>`), donc un lien envoyé ouvre la même grille. Il est écrit dans la fiche, le PDF et l'Excel, avec la grille que le code NAF désignait. Le projet, l'avis et les montants saisis suivent, sauf un montant qui change de sens : un chiffre d'affaires n'est pas un produit net bancaire. Les textes modifiés restent avec leur grille, car ils citent ses ratios. L'étude sectorielle suit le métier choisi, puisque le code NAF est réputé trompeur.
 
 ## Données
 

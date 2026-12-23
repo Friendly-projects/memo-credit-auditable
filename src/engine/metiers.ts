@@ -36,5 +36,9 @@ export const METIERS: Metier[] = Object.keys(fichiers).filter(f => f.endsWith('/
 export const metier = (id = 'entreprise'): Metier => { const m = METIERS.find(x => x.id === id); if (!m) throw new Error(`Métier inconnu : ${id}`); return m; };
 /** Le code NAF choisit la grille. Une société de tête (64.20Z, 70.10Z) garde la grille entreprise. */
 export const metierPourNaf = (naf: string | null): Metier => METIERS.find(m => m.naf.some(n => naf?.startsWith(n))) ?? metier();
+/** Société de tête : son code NAF dit qu'elle détient des titres, pas ce que fait le groupe. */
+export const societeDeTete = (naf: string | null) => /^(64\.2|70\.10)/.test(naf ?? '');
+/** Un même poste peut changer de sens d'un métier à l'autre : « ca » est un chiffre d'affaires, un produit net bancaire ou des loyers. */
+export const memeSens = (x: Metier, y: Metier, id: string) => { const nom = (m: Metier) => (m.indicateurs.get(id) ?? m.postes.get(id))?.libelle; return nom(x) !== undefined && nom(x) === nom(y); };
 /** Thème d'un ratio affiché : celui de l'indicateur, ou celui donné par la grille à un ratio relevé dans le document. */
 export const ratiosDuTheme = (m: Metier, theme: string) => m.grille.ratios.filter(id => (m.grille.themes_releves?.[id] ?? m.indicateurs.get(id)?.theme) === theme);

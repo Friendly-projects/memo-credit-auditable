@@ -20,7 +20,7 @@ En ligne : https://friendly-projects.github.io/memo-credit-auditable/
 - **Banques et assurances** : aucune source ouverte ne donne leurs ratios réglementaires. Hors des exemples, ils se saisissent.
 - **PME** : la source ouverte ne donne pas la trésorerie. La dette est reconstituée quand c'est possible, et le mémo dit ce qui manque. Les comptes simplifiés ou confidentiels donnent une lecture partielle.
 - **Comptes consolidés en direct** : le jeu de données ouvert ne donne pas d'EBE fiable. Le champ est écarté.
-- **Métier choisi d'après le code NAF** : une société mal codée, souvent une holding, peut recevoir la mauvaise grille. Le choix ne se corrige pas encore à l'écran.
+- **Métier choisi d'après le code NAF** : une société mal codée, souvent une holding, peut recevoir la mauvaise grille. Dans la fiche d'un SIREN, « Changer » à côté de « Grille d'analyse » la remplace. La grille d'un exemple ne change pas.
 - Dans les annexes, seuls des passages choisis à l'avance (`societes/*/annexes.json`) sont lus.
 - **Les études sectorielles vieillissent** : leur date est affichée, rien ne les met à jour automatiquement. Elles décrivent surtout la France et l'Europe.
 - **Les seuils sont des valeurs de démonstration**, à remplacer par la politique de crédit de la banque. Le profil est automatique : ni notation, ni conseil en investissement.

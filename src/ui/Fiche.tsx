@@ -4,14 +4,14 @@ import { seuilTexte, type Alerte, type Analyse, type ResultatRegle } from '../en
 import { nomFichier, remplirClasseur, telecharger } from '../engine/excel';
 import { afficher, dateLue, lisible, NON_DISPONIBLE } from '../engine/format';
 import { champ, lire, t, type Texte } from '../engine/langue';
-import { ratiosDuTheme } from '../engine/metiers';
+import { METIERS, metierPourNaf, ratiosDuTheme, societeDeTete } from '../engine/metiers';
 import { typesPour } from '../engine/projets';
 import { numeroDe, partiesDe, rediger, titreDe, type Partie } from '../engine/redaction';
 import { secteurDe, themeLibelle } from '../engine/secteurs';
 import { verifier } from '../engine/verificateur';
 import { BadgeNiveau, Chiffre, Constats, FilContexte, Icone, marque, secteur, Tableau, useFil, type Fil } from './composants';
 import { Editeur, Rendu, versDocument, versParagraphes } from './Editeur';
-import { analyseDe, charger, cleMemo, enregistrerMemo, exempleProjet, EXEMPLE, messageDe, projetDe, saisirProjet, societeDe, useEtat } from './etat';
+import { analyseDe, changerMetier, charger, cleMemo, dossierDe, enregistrerMemo, exempleProjet, EXEMPLE, messageDe, projetDe, saisirProjet, useEtat } from './etat';
 import { Bareme, Cascade, Echeancier, Environnement, Faits, Marche, Profil, Secteurs, Sensibilite, Suivi, traces, Trajectoire } from './figures';
 import { Panneau } from './Panneau';
 import { PartieAvis, PartieProjet } from './Projet';
@@ -23,14 +23,14 @@ const Duo = ({ texte, figure }: { texte: ReactNode; figure: ReactNode }) => <div
 const phrase = (p: string, i = 0) => <Rendu key={i} doc={versDocument([p])} />;
 
 export function Fiche({ slug, source }: { slug: string; source: string | null }) {
-  const etat = useEtat(), { corrections, memos, projets, avis, ajouts, langue } = etat, dossier = etat.dossiers[societeDe(slug)];
-  const [erreur, setErreur] = useState<Texte>(''), [pile, setPile] = useState<string[]>(source ? [source] : []), [clavier, setClavier] = useState(false), [edition, setEdition] = useState(false), [active, setActive] = useState<string>('synthese'), [retours, setRetours] = useState(0), [saisie, setSaisie] = useState<'projet' | 'comptes' | null>(null);
+  const etat = useEtat(), { corrections, memos, projets, avis, ajouts, langue } = etat, dossier = dossierDe(etat, slug);
+  const [erreur, setErreur] = useState<Texte>(''), [pile, setPile] = useState<string[]>(source ? [source] : []), [clavier, setClavier] = useState(false), [edition, setEdition] = useState(false), [active, setActive] = useState<string>('synthese'), [retours, setRetours] = useState(0), [saisie, setSaisie] = useState<'projet' | 'comptes' | 'metier' | null>(null);
   const origine = useRef<HTMLElement | null>(null), ancre = useRef<{ e: HTMLElement; y: number } | null>(null);
   useEffect(() => { charger(slug).catch(e => setErreur(messageDe(e))); }, [slug]);
   useEffect(() => { if (source) setPile(p => (p.at(-1) === source ? p : [source])); }, [source]);
   const a = useMemo(() => dossier && analyseDe(etat, slug), [dossier, corrections, projets, ajouts, slug, langue]);
   // Sans compte public, la saisie s'ouvre d'elle-même : c'est la seule façon de remplir la fiche.
-  useEffect(() => { if (dossier?.vide && !corrections[slug]) setSaisie('comptes'); }, [!!dossier]);
+  useEffect(() => { if (dossier?.vide && !Object.keys(corrections[slug] ?? {}).length) setSaisie('comptes'); }, [!!dossier]);
   const sections = useMemo(() => a && rediger(a), [a]);
 
   /** Retient où se trouve l'élément lu : ouvrir ou fermer le panneau change la largeur du texte, pas la ligne sous les yeux. */
@@ -161,7 +161,11 @@ export function Fiche({ slug, source }: { slug: string; source: string | null })
         {choisi && !projet && <p className="etat">{t(`Le type de projet saisi ne s'applique pas à ce métier (${champ(a.metier, 'libelle')}). Choisissez-en un autre avec « Ajouter un projet ».`, `The project type entered does not apply to this line of business (${champ(a.metier, 'libelle')}). Choose another with "Add a project".`)}</p>}
 
         <dl className="reperes"><div><dt>{t('Exercice clos le', 'Year ended')}</dt><dd>{cloture}</dd></div><div><dt>{t('Comptes', 'Accounts')}</dt><dd>{d.direct ? d.vide ? t("Saisis par l'analyste", 'Entered by the analyst') : t(`${d.perimetre === 'social' ? 'Sociaux' : 'Consolidés'}, données ouvertes`, `${d.perimetre === 'social' ? 'Stand-alone' : 'Consolidated'}, open data`) : t('Consolidés, IFRS', 'Consolidated, IFRS')}</dd></div>
+          <div><dt>{t("Grille d'analyse", 'Analysis grid')}</dt><dd>{champ(a.metier, 'libelle')}{d.direct && <button type="button" className="lien" aria-expanded={saisie === 'metier'} aria-label={t("Changer la grille d'analyse", 'Change the analysis grid')} onClick={() => setSaisie(saisie === 'metier' ? null : 'metier')}>{t('Changer', 'Change')}</button>}{d.metier_choisi && <small>{t("Choisie par l'analyste", 'Chosen by the analyst')}</small>}</dd></div>
           <div><dt>SIREN</dt><dd className="tab">{d.siren.replace(/(\d{3})(?=\d)/g, '$1\u00a0')}</dd></div><div><dt>{t('Données du', 'Data as of')}</dt><dd>{dateLue(d.collecte)}</dd></div></dl>
+        {/* Sous le bouton « Changer », pour ne pas le déplacer. */}
+        {saisie === 'metier' && <ChoixMetier cle={slug} fermer={() => setSaisie(null)} />}
+        {d.direct && !d.metier_choisi && societeDeTete(d.identite.naf) && <p className="mode-emploi note">{t("Cette société est déclarée comme société de tête : son code d'activité ne dit pas ce que fait le groupe. Si la grille ne convient pas, changez-la ci-dessus.", 'This company is registered as a holding company: its activity code does not say what the group does. If the grid does not fit, change it above.')}</p>}
         {majeures.map((x, i) => <p key={i} className="alerte-dossier"><Icone nom="attention" /><span><Motif x={x} /></span></p>)}
         <p className="mode-emploi note"><span className="surligneur">{t('Chaque chiffre souligné', 'Every underlined figure')}</span> {t('ouvre sa source à côté du texte, sans quitter la lecture.', 'opens its source next to the text, so you can keep reading.')}</p>
 
@@ -182,6 +186,23 @@ function FormulaireProjet({ cle, fermer }: { cle: string; fermer: () => void }) 
     <div className="rang"><button type="submit" className="bouton principal">{t("Adapter l'analyse au projet", 'Adapt the analysis to the project')}</button><button type="button" className="lien" onClick={fermer}>{t('Annuler', 'Cancel')}</button>
       {etat.projets[cle] && <button type="button" className="lien" onClick={() => { saisirProjet(cle, null); fermer(); }}>{exempleProjet(cle) ? t("Rétablir le projet d'exemple", 'Restore the sample project') : t('Retirer le projet', 'Remove the project')}</button>}</div>
     <p className="note">{t('Le projet reste dans ce navigateur. Il n\u2019est envoyé nulle part.', 'The project stays in this browser. It is not sent anywhere.')}</p></form>;
+}
+
+/** Remplace la grille déduite du code NAF. Seulement pour un SIREN : la grille d'un exemple va avec les passages relevés dans son document. */
+function ChoixMetier({ cle, fermer }: { cle: string; fermer: () => void }) {
+  const { a } = useFil(), { memos } = useEtat(), naf = metierPourNaf(a.dossier.identite.naf), [id, setId] = useState(a.metier.id), [erreur, setErreur] = useState<Texte>(''), [attente, setAttente] = useState(false);
+  const envoyer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (id === a.metier.id) return fermer();
+    setErreur(''); setAttente(true);
+    changerMetier(cle, id).then(vers => { location.hash = `#/fiche/${vers}`; }, x => { setErreur(messageDe(x)); setAttente(false); });
+  };
+  return <form className="operation choix-metier" onSubmit={envoyer}><h3>{t("Grille d'analyse", 'Analysis grid')}</h3>
+    <p className="note">{t("La grille décide des ratios, des signaux et du plan du mémo. L'outil la déduit du code d'activité, qui peut être trompeur.", 'The grid determines the ratios, signals and outline of the memo. The tool infers it from the activity code, which can be misleading.')}</p>
+    <fieldset disabled={attente}><legend className="cache">{t('Métier de la société', 'Line of business')}</legend>{METIERS.map(m => <label key={m.id}><input type="radio" name="metier" checked={id === m.id} onChange={() => setId(m.id)} /><span><strong>{champ(m, 'libelle')}</strong>{m === naf && <span className="note"> {t("(d'après le code d'activité)", '(from the activity code)')}</span>}<small>{champ(m, 'resume')}</small></span></label>)}</fieldset>
+    <ErreurSaisie texte={erreur} />
+    <div className="rang"><button type="submit" className="bouton principal" disabled={attente}>{attente ? t('Analyse en cours…', 'Analysing…') : t('Appliquer la grille', 'Apply the grid')}</button><button type="button" className="lien" onClick={fermer}>{t('Annuler', 'Cancel')}</button></div>
+    <p className="note">{t("Le projet, l'avis et les montants saisis qui gardent le même sens suivent la nouvelle grille.", 'The project, the opinion and the amounts entered that keep the same meaning carry over to the new grid.')}{Object.keys(memos[cle] ?? {}).length > 0 && <> {t('Vos textes modifiés citent les ratios de la grille actuelle : ils restent avec elle, et vous les retrouvez en y revenant.', 'Your edited text refers to ratios of the current grid: it stays with it, and you will find it again if you switch back.')}</>}</p></form>;
 }
 
 function Regles({ resultats }: { resultats: ResultatRegle[] }) {

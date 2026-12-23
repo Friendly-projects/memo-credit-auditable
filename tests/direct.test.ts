@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { Analyse } from '../src/engine/analyse';
 import { rediger } from '../src/engine/redaction';
-import { metier } from '../src/engine/metiers';
+import { champ, fixerLangue } from '../src/engine/langue';
+import { memeSens, metier, METIERS, metierPourNaf, societeDeTete } from '../src/engine/metiers';
+import { secteurDe } from '../src/engine/secteurs';
 import type { Dossier } from '../src/engine/types';
 import { verifier } from '../src/engine/verificateur';
 import { choisirLignes, citee, dossierVide, lireSaisie, sirenValide, versMontants } from '../src/live/direct';
@@ -93,4 +95,26 @@ test("une procédure récente s'affiche avec la nature de la dernière annonce",
   const d = dossier([ligne(2025)]); d.procedures = [{ id: 'a', date: '2026-03-25', nature: 'Jugement mettant fin à la procédure', tribunal: null, url: 'https://exemple.test/' }];
   expect(new Analyse(d).alertes().find(x => x.lien)).toMatchObject({ date: '2026-03-25', nature: 'Jugement mettant fin à la procédure' });
   d.procedures[0].citee = true; expect(new Analyse(d).alertes().some(x => x.lien)).toBe(false);
+});
+test("grille choisie par l'analyste : reprise des montants, étude du métier choisi, choix dit dans le mémo, dans toutes les combinaisons", () => {
+  const lignes = [ligne(2024), ligne(2025)];
+  for (const l of ['fr', 'en'] as const) {
+    fixerLangue(l);
+    for (const m of METIERS) for (const vide of [false, true]) for (const naf of ['64.20Z', '68.20B', '46.73A']) {
+      if (metierPourNaf(naf) === m) continue;
+      const d: Dossier = { ...dossier(lignes), metier: m.id, metier_choisi: true, vide, montants: vide ? [] : versMontants(lignes, m) }; d.identite = { ...d.identite, naf };
+      const s = rediger(new Analyse(d)); expect(s.flatMap(x => verifier(x.paragraphes, new Analyse(d))), `${m.id} ${naf} ${l}`).toEqual([]);
+      const limites = s.find(x => x.id === 'limites')!.paragraphes[0]; expect(limites).toContain(champ(m, 'libelle')); expect(limites).toContain(champ(metierPourNaf(naf), 'libelle'));
+      if (vide && ['banque', 'assurance'].includes(m.id)) expect(s.flatMap(x => x.paragraphes).join()).not.toMatch(/Aucun compte public|No public accounts/);
+      expect(s.flatMap(x => x.paragraphes).some(x => /loyers bruts reprennent|Gross rents are taken/.test(x))).toBe(m.id === 'fonciere' && !vide);
+      // Le code NAF est réputé trompeur : l'étude sectorielle suit le métier choisi, ou manque.
+      expect(secteurDe(d)?.id ?? null).toBe({ entreprise: null, banque: 'banque', assurance: 'assurance', fonciere: 'foncieres', promotion: 'promotion' }[m.id]);
+    }
+  }
+  fixerLangue('fr');
+});
+test("changement de grille : seul un montant qui garde son sens est repris", () => {
+  const sens = (id: string) => memeSens(metier('entreprise'), metier('fonciere'), id);
+  expect(['tresorerie', 'capitaux_propres', 'res_net'].every(sens)).toBe(true); expect(['ca', 'dette_ct', 'stocks', 'patrimoine'].some(sens)).toBe(false);
+  expect(['64.20Z', '70.10Z'].every(societeDeTete)).toBe(true); expect(societeDeTete('70.22Z') || societeDeTete(null)).toBe(false);
 });

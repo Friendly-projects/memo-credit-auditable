@@ -1,6 +1,6 @@
 import perimetre from '../../commun/hors-perimetre.json';
 import { Erreur, type Texte } from '../engine/langue';
-import { metierPourNaf, type Metier } from '../engine/metiers';
+import { metier, metierPourNaf, type Metier } from '../engine/metiers';
 import type { Dossier, Identite, Montant, Procedure } from '../engine/types';
 
 /** Analyse en direct d'un SIREN, dans le navigateur, à partir de sources ouvertes sans clé. */
@@ -188,14 +188,15 @@ export function dossierVide(id: Identite, m: Metier, aujourdhui: string): Pick<D
   };
 }
 
-export async function analyserSiren(siren: string, etape: (i: number) => void): Promise<Dossier> {
+/** « choisi » : grille demandée par l'analyste, à la place de celle du code NAF. Elle décide aussi des montants repris de la source. */
+export async function analyserSiren(siren: string, etape: (i: number) => void, choisi?: string): Promise<Dossier> {
   etape(0);
   const id = await identifier(siren);
   if (!id) throw new Erreur({ fr: 'SIREN inconnu du registre des entreprises.', en: 'SIREN not found in the business registry.' });
   const exclu = perimetre.hors_perimetre.find(h => h.naf.some(n => id.naf?.startsWith(n)));
   if (exclu) throw new HorsPerimetre(id, exclu.secteur, exclu.grille);
   const requete = `${RATIOS}/records?where=${encodeURIComponent(`siren="${siren}"`)}&order_by=${encodeURIComponent('date_cloture_exercice desc')}&limit=40`;
-  const m = metierPourNaf(id.naf), financier = m.id === 'banque' || m.id === 'assurance';
+  const m = choisi ? metier(choisi) : metierPourNaf(id.naf), financier = m.id === 'banque' || m.id === 'assurance';
   const [ratios, annonces] = await Promise.all([
     // Les ratios publics sont ceux d'une entreprise : ils n'ont pas de sens pour une banque ou un assureur.
     financier ? { results: [] } : json(requete),
@@ -209,7 +210,7 @@ export async function analyserSiren(siren: string, etape: (i: number) => void): 
     try { j = typeof r.jugement === 'string' ? JSON.parse(r.jugement) : r.jugement ?? {}; } catch { /* annonce sans détail exploitable */ }
     return { id: r.id, date: r.dateparution, nature: j.nature ?? r.familleavis_lib, tribunal: r.tribunal ?? null, url: `https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:${r.id}`, ...(citee(r, siren) ? { citee: true } : {}) };
   });
-  const collecte = new Date().toISOString().slice(0, 10), commun = { version: 3, slug: siren, metier: m.id, nom: id.denomination, siren, collecte, identite: id, procedures, procedures_indisponibles: annonces === null, direct: true };
+  const collecte = new Date().toISOString().slice(0, 10), commun = { version: 3, slug: choisi ? `${siren}~${choisi}` : siren, metier: m.id, ...(m === metierPourNaf(id.naf) ? {} : { metier_choisi: true }), nom: id.denomination, siren, collecte, identite: id, procedures, procedures_indisponibles: annonces === null, direct: true };
   if (!lignes.length) return { ...commun, ...dossierVide(id, m, collecte) };
   const consolide = lignes[0].type_bilan === 'K';
   return {

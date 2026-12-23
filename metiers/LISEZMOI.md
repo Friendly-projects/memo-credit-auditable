@@ -1,6 +1,6 @@
 # Métiers
 
-Un dossier par type de société. Le code NAF de la société choisit le dossier (`metierPourNaf` dans `src/engine/metiers.ts`).
+Un dossier par type de société. Le code NAF de la société choisit le dossier (`metierPourNaf` dans `src/engine/metiers.ts`). L'analyste peut en choisir un autre dans la fiche d'un SIREN (`changerMetier` dans `src/ui/etat.ts`).
 
 | Fichier | Rôle |
 | --- | --- |

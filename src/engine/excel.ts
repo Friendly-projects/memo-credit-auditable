@@ -84,6 +84,7 @@ export function remplirClasseur(wb: Workbook, a: Analyse, adresse: string, secti
   syn.getCell('A2').value = `${t('Profil :', 'Profile:')} ${a.profil().map(x => `${x.libelle.toLowerCase()} ${axeLibelle(x.niveau).toLowerCase()}`).join(', ')}`;
   syn.getCell('A3').value = t(`Comptes ${d.perimetre === 'social' ? 'sociaux' : 'consolidés'}, collectés le ${dateLue(d.collecte)}. Montants en ${monnaie}. Cellules jaunes : valeur modifiée par l'analyste ou calculée à partir d'elle.`,
     `${d.perimetre === 'social' ? 'Stand-alone' : 'Consolidated'} accounts, collected on ${dateLue(d.collecte)}. Amounts in ${monnaie}. Yellow cells: value changed by the analyst, or derived from one.`);
+  syn.getCell('A4').value = `${t("Grille d'analyse :", 'Analysis grid:')} ${champ(a.metier, 'libelle')}${d.metier_choisi ? t(", choisie par l'analyste", ', chosen by the analyst') : ''}`;
   entete(syn, [t('Indicateur', 'Indicator'), ...d.clotures.map(c => c.slice(0, 4))], 5);
   const grille = a.metier.grille;
   for (const th of grille.themes) groupe(syn, champ(th, 'libelle'), [...new Set([...grille.indicateurs.filter(x => x.theme === th.id).map(x => x.id), ...grille.ratios.filter(id => grille.themes_releves?.[id] === th.id)])]);

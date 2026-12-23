@@ -1,5 +1,6 @@
 import type { Analyse } from './analyse';
 import { champ, lire, t } from './langue';
+import { metierPourNaf } from './metiers';
 import { plume, type Phrase, type Plume, type TexteMetier, type TexteProjet } from './plume';
 import { secteurDe } from './secteurs';
 
@@ -38,8 +39,10 @@ export function rediger(a: Analyse): Section[] {
   const plusieurs = (...n: string[]) => profil.filter(x => n.includes(x.niveau)).length > 1;
   // Continuité d'exploitation, procédure collective : ces faits priment sur les ratios.
   const hors = a.alertes().filter(x => x.constat || x.lien).map(x => x.texte), minuscule = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+  // Les ratios publics sont ceux d'une entreprise : pour une banque ou un assureur, ils ne sont pas demandés à la source.
+  const financier = ['banque', 'assurance'].includes(a.metier.id);
   const synthese = S('synthese', projet?.synthese,
-    a.dossier.vide && t("Aucun compte public n'a été trouvé pour cette société. La fiche se remplit avec les chiffres que vous saisissez : ratios, signaux et textes suivent.", 'No public accounts were found for this company. The memo fills in with the figures you enter: ratios, signals and text follow.'),
+    a.dossier.vide && (financier ? t("Les données ouvertes ne donnent pas les comptes d'une banque ou d'un assureur dans un format exploitable ici. La fiche se remplit avec les chiffres que vous saisissez : ratios, signaux et textes suivent.", 'Open data does not provide the accounts of a bank or insurer in a format usable here. The memo fills in with the figures you enter: ratios, signals and text follow.') : t("Aucun compte public n'a été trouvé pour cette société. La fiche se remplit avec les chiffres que vous saisissez : ratios, signaux et textes suivent.", 'No public accounts were found for this company. The memo fills in with the figures you enter: ratios, signals and text follow.')),
     ...texte.synthese,
     phrases(
       hors.length > 0 && t(`Avant toute lecture des ratios : ${minuscule(hors.join(' ; '))}.`, `Before reading any ratio: ${minuscule(hors.join('; '))}.`),
@@ -91,11 +94,13 @@ export function rediger(a: Analyse): Section[] {
     : t("Aucune règle d'alerte n'est déclenchée sur l'exercice analysé. L'analyse ne dispense pas d'un examen des éléments absents des comptes : gouvernance, concurrence, litiges, perspectives.", 'No alert rule is triggered for the year analysed. This does not replace a review of matters not shown in the accounts: governance, competition, litigation, outlook.'));
 
   // --------------------------------------------------------------- limites
+  const naf = metierPourNaf(a.dossier.identite.naf), grille = a.dossier.metier_choisi && t(`La grille d'analyse « ${champ(a.metier, 'libelle')} » a été choisie par l'analyste. D'après le code d'activité de la société, l'outil aurait retenu « ${champ(naf, 'libelle')} ».`, `The "${champ(a.metier, 'libelle')}" analysis grid was chosen by the analyst. Based on the company's activity code, the tool would have used "${champ(naf, 'libelle')}".`);
   const limites = a.dossier.vide
-    ? S('limites', t("Aucun compte public n'est disponible pour cette société. Tous les chiffres de cette fiche sont saisis par l'analyste, sans document relu : ils sont à rapprocher de la liasse fiscale.", 'No public accounts are available for this company. All figures in this memo are entered by the analyst, with no document reviewed: they must be checked against the tax accounts.'),
+    ? S('limites', grille, financier ? t("Aucun document n'a été relu pour cette société. Tous les chiffres de cette fiche sont saisis par l'analyste : ils sont à rapprocher de ses comptes publiés et de ses rapports réglementaires.", 'No document was reviewed for this company. All figures in this memo are entered by the analyst: they must be checked against its published accounts and regulatory reports.') : t("Aucun compte public n'est disponible pour cette société. Tous les chiffres de cette fiche sont saisis par l'analyste, sans document relu : ils sont à rapprocher de la liasse fiscale.", 'No public accounts are available for this company. All figures in this memo are entered by the analyst, with no document reviewed: they must be checked against the tax accounts.'),
       t('Les seuils des signaux sont indicatifs et dépendent du métier de la société.', 'Signal thresholds are indicative and depend on the type of company.'))
     : a.dossier.direct
-    ? S('limites', t("Cette fiche repose sur les ratios et montants calculés par le jeu de données ouvert INPI-BCE. Les montants détaillés du bilan n'y figurent pas, et aucun document n'a été relu.", 'This memo relies on ratios and amounts computed by the INPI-BCE open dataset. Detailed balance sheet amounts are not included, and no document was reviewed.'),
+    ? S('limites', grille, t("Cette fiche repose sur les ratios et montants calculés par le jeu de données ouvert INPI-BCE. Les montants détaillés du bilan n'y figurent pas, et aucun document n'a été relu.", 'This memo relies on ratios and amounts computed by the INPI-BCE open dataset. Detailed balance sheet amounts are not included, and no document was reviewed.'),
+      a.metier.id === 'fonciere' && t("Les loyers bruts reprennent le chiffre d'affaires déposé, qui peut comprendre d'autres produits que des loyers.", 'Gross rents are taken from filed revenue, which may include income other than rents.'),
       a.dossier.perimetre === 'consolidé' && t("Pour des comptes consolidés, le jeu de données ne fournit pas d'EBE fiable : le champ est écarté et l'endettement n'est pas évalué.", 'For consolidated accounts, the dataset does not provide reliable EBITDA: the field is discarded and indebtedness is not assessed.'),
       t("Les comptes couverts par une déclaration de confidentialité n'apparaissent pas.", 'Accounts covered by a confidentiality declaration do not appear.'))
     : S('limites', t('Les montants des états financiers viennent des balises posées par la société dans son document officiel. Les secteurs, l\'échéancier, les lignes de crédit, les covenants et les faits marquants viennent de passages choisis dans ce même document. Chaque chiffre a été relu dans la page affichée.', 'Financial statement amounts come from the tags placed by the company in its official document. Segments, maturity schedule, credit lines, covenants and key facts come from selected passages of the same document. Every figure was re-read on the page displayed.'),

@@ -39,6 +39,8 @@ export interface Dossier {
   version: number; slug: string;
   /** Dossier de `metiers/` qui donne la grille ; entreprise par défaut. */
   metier?: string;
+  /** true quand l'analyste a remplacé la grille que le code NAF désignait. */
+  metier_choisi?: boolean;
   nom: string; siren: string; lei?: string; referentiel: string; perimetre: string; collecte: string;
   clotures: string[]; note?: string | null; note_en?: string | null; identite: Identite; procedures: Procedure[]; documents: Document[]; montants: Montant[]; annexes?: Annexes;
   /** true quand le dossier vient de l'analyse en direct (données ouvertes, sans document). */
