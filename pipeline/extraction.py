@@ -15,11 +15,17 @@ from pathlib import Path
 from lxml import etree
 
 RACINE = Path(__file__).resolve().parent.parent
-POSTES = json.loads((RACINE / "config/postes.json").read_text("utf8"))["postes"]
-SOCIETES = json.loads((RACINE / "config/societes.json").read_text("utf8"))["societes"]
+
+
+def lire(chemin: str) -> dict:
+    return json.loads((RACINE / chemin).read_text("utf8"))
+
+
+# Un dossier par métier et un dossier par société : en ajouter un suffit, rien n'est à déclarer ailleurs.
+METIERS = {p.parent.name: lire(f"metiers/{p.parent.name}/postes.json")["postes"] for p in (RACINE / "metiers").glob("*/postes.json")}
+SOCIETES = sorted((json.loads(p.read_text("utf8")) for p in (RACINE / "societes").glob("*/societe.json")), key=lambda s: s["ordre"])
 
 TERME = re.compile(r"([+-]?)([A-Za-z0-9]+)(\??)")
-VENTES = ("Revenue", "RevenueFromContractsWithCustomers")
 
 
 def analyser_regle(regle: str) -> list[tuple[int, str, bool]]:
@@ -31,6 +37,10 @@ def analyser_regle(regle: str) -> list[tuple[int, str, bool]]:
             raise ValueError(f"Terme illisible dans la règle : {mot!r}")
         termes.append((-1 if m[1] == "-" else 1, m[2], bool(m[3])))
     return termes
+
+
+# Un exercice est couvert quand son bilan et ses revenus le sont. Chaque métier a sa balise de revenus : ventes, PNB, loyers.
+REVENUS = {nom for postes in METIERS.values() for p in postes if p["id"] == "ca" for regle in p["regles"] for _, nom, _ in analyser_regle(regle)}
 
 
 def relire_nombre(texte: str, format_: str | None, echelle: str | None, signe: str | None) -> Decimal | None:
@@ -109,10 +119,9 @@ class Depot:
                 self.illisibles.append(fait)
                 continue
             self.faits.setdefault((el.get("name").split(":")[-1], cloture), []).append(fait)
-        # Un exercice est couvert quand son bilan ET son chiffre d'affaires le sont.
         bilans = {d for (n, d) in self.faits if n == "Assets"}
-        ventes = {d for (n, d) in self.faits if n in VENTES}
-        self.clotures = sorted(bilans & ventes)
+        revenus = {d for (n, d) in self.faits if n in REVENUS}
+        self.clotures = sorted(bilans & revenus)
 
     def poste(self, regles: list[str], cloture: str) -> list[dict] | None:
         """Les lignes signées qui composent un poste, ou None si aucune règle ne s'applique."""

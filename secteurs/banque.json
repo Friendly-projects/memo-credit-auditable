@@ -1,0 +1,110 @@
+{
+  "id": "banque",
+  "nom": { "fr":"Banque","en":"Banking" },
+  "societes": ["bnp-paribas"],
+  "naf": ["64.19","64.11","64.92"],
+  "etudes": [
+    {
+      "id": "bce-supervision-t3-2026",
+      "editeur": "Banque centrale européenne, supervision bancaire",
+      "titre": "La BCE publie des statistiques de supervision bancaire sur les établissements importants pour le troisième trimestre 2026",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.bankingsupervision.europa.eu/press/pr/date/2026/html/ssm.pr261216~71e8e7ca40.fr.pdf",
+      "fichier": "banque-1.pdf"
+    },
+    {
+      "id": "abe-risques-t3-2026",
+      "editeur": "Autorité bancaire européenne (ABE)",
+      "titre": "EBA Risk Dashboard, Q3 2026",
+      "date": "2026-12",
+      "langue": "en",
+      "url": "https://www.eba.europa.eu/sites/default/files/2026-12/1d43ef4a-fbea-4daa-a11a-0e0e85ccfa69/EBA%20Risk%20Dashboard%20Q3%202026.pdf",
+      "fichier": "banque-2.pdf"
+    },
+    {
+      "id": "abe-rapport-2026",
+      "editeur": "Autorité bancaire européenne (ABE)",
+      "titre": "Risk Assessment Report, Autumn 2026",
+      "date": "2026-11",
+      "langue": "en",
+      "url": "https://www.eba.europa.eu/sites/default/files/2026-11/828f300c-6a34-45c0-bbad-82ea626bf8fa/Risk%20Assessment%20Report%20-%20Autumn%202026_0.pdf",
+      "fichier": "banque-3.pdf"
+    },
+    {
+      "id": "bce-stabilite-2026",
+      "editeur": "Banque centrale européenne",
+      "titre": "Financial Stability Review, November 2026",
+      "date": "2026-11",
+      "langue": "en",
+      "url": "https://www.ecb.europa.eu/press/financial-stability-publications/fsr/html/ecb.fsr202611~e03b919d36.en.html",
+      "fichier": "banque-4.html"
+    },
+    {
+      "id": "fbf-2025",
+      "editeur": "Fédération bancaire française, données BCE et Banque de France",
+      "titre": "Le secteur bancaire français en 2025",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://www.fbf.fr/uploads/2026/02/Rapport-FBF-ANNEE-DE-LA-BANQUE-2025-FR-Web-Pages.pdf",
+      "fichier": "banque-5.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, à fin 2025, les encours de crédit progressent de 2,6 % pour les entreprises, à 1 408 milliards d'euros, et de 3,6 % pour la consommation, à 221 milliards. Le crédit immobilier reste presque stable (+0,1 %, à 1 285 milliards).",
+      "en": "In France, at the end of 2025, outstanding loans were up 2.6% for businesses, at €1,408 billion, and 3.6% for consumer credit, at €221 billion. Home loans were almost flat (+0.1%, at €1,285 billion).",
+      "preuves": [
+        { "etude":"fbf-2025","page":19,"extrait":"bancaires accordés en 2025 (encours +2,6%, 1 408 Mds€)" },
+        { "etude":"fbf-2025","page":18,"extrait":"(encours +3,6%, 221 Mds€)" },
+        { "etude":"fbf-2025","page":18,"extrait":"(1 285 Mds€) est légèrement positive (+0,1%)" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "Dans la zone euro, les banques se disputent surtout les dépôts à terme ; les comptes à vue restent peu rémunérés. La BCE estime que la progression des banques en ligne pourrait changer cela. La France garde un réseau dense, avec 6 agences pour 100 km².",
+      "en": "In the euro area, banks compete mainly for term deposits, while overnight deposits still earn little. The ECB considers that the growth of digital banks could change this. France keeps a dense network, with 6 branches per 100 km².",
+      "preuves": [
+        { "etude":"bce-stabilite-2026","page":null,"extrait":"Deposit competition remains limited to term deposits" },
+        { "etude":"bce-stabilite-2026","page":null,"extrait":"growing market share of more aggressive competitors such as digital banks" },
+        { "etude":"fbf-2025","page":24,"extrait":"Avec 6 agences bancaires par 100 km²" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "Le coefficient d'exploitation des grandes banques de la zone euro est descendu à 52,45 % au troisième trimestre 2026, contre 54,05 % un an plus tôt. Le financement de marché renchérit : le rendement de leurs obligations senior non garanties a dépassé 4 % en septembre 2026.",
+      "en": "The cost/income ratio of large euro area banks fell to 52.45% in the third quarter of 2026, from 54.05% a year earlier. Market funding is getting dearer: yields on their senior unsecured bonds passed 4% in September 2026.",
+      "preuves": [
+        { "etude":"bce-supervision-t3-2026","page":1,"extrait":"52,45 % contre 52,97 % le trimestre précédent" },
+        { "etude":"bce-supervision-t3-2026","page":1,"extrait":"et 54,05 % un an auparavant" },
+        { "etude":"bce-stabilite-2026","page":null,"extrait":"yields on senior unsecured bonds surpassing the 4% mark in September" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "Le taux de prêts non performants des grandes banques de la zone euro est stable, à 2,17 % au troisième trimestre 2026. La France est moins bien orientée : l'encours y a augmenté d'environ 9,6 % en un an, à 136 milliards d'euros en juin 2026, et le taux atteint 5,3 % sur les PME en septembre, contre 4,5 % dans l'Union européenne et l'EEE.",
+      "en": "The non-performing loan ratio of large euro area banks is stable, at 2.17% in the third quarter of 2026. France is on a weaker path: the stock rose by about 9.6% in a year, to €136 billion in June 2026, and the ratio stands at 5.3% for SMEs in September, against 4.5% across the EU and EEA.",
+      "preuves": [
+        { "etude":"bce-supervision-t3-2026","page":4,"extrait":"autres dépôts à vue s’est établi à 2,17 % au troisième trimestre 2026" },
+        { "etude":"abe-rapport-2026","page":24,"extrait":"including France, where they rose by around 9.6% YoY to EUR 136 bn" },
+        { "etude":"abe-risques-t3-2026","page":28,"extrait":"1.8% 3.9% 4.0% 4.0% 5.1% 5.2% 5.3% 3.8% 3.9% 4.0% GR" },
+        { "etude":"abe-risques-t3-2026","page":28,"extrait":"3.4% 3.3% 3.3% 4.6% 4.4% 4.5% 4.3% 4.0% 4.0%" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Pour les grandes banques cotées de la zone euro, les analystes attendent une hausse du rendement des fonds propres d'environ 2 points entre 2025 et 2027. Les banques françaises partent de plus bas : 7,8 % en septembre 2026, contre 11,3 % dans l'Union européenne et l'EEE.",
+      "en": "For large listed euro area banks, analysts expect return on equity to rise by around 2 points between 2025 and 2027. French banks start from a lower base: 7.8% in September 2026, against 11.3% across the EU and EEA.",
+      "preuves": [
+        { "etude":"bce-stabilite-2026","page":null,"extrait":"ROE is projected to rise by around 2 percentage points between 2025 and 2027" },
+        { "etude":"abe-risques-t3-2026","page":37,"extrait":"FR 6.9% 7.6% 7.8% 11.7% 12.9% 13.1%" },
+        { "etude":"abe-risques-t3-2026","page":37,"extrait":"EU/EEA 10.7% 11.3% 11.3%" }
+      ]
+    }
+  ],
+  "credit": {
+    "fr": "Une banque ne se lit pas avec les ratios d'une entreprise industrielle : la dette est sa matière première, et la capacité de remboursement dépend des fonds propres, de la liquidité et de la qualité des prêts. L'analyse doit mesurer l'écart entre les ratios et les exigences du superviseur, puis suivre les prêts aux PME et à la consommation. Un prêteur doit aussi vérifier le rang de sa créance, car les règles de résolution font porter les pertes aux créanciers selon leur rang.",
+    "en": "A bank cannot be read with the ratios of an industrial company: debt is its raw material, and repayment capacity depends on capital, liquidity and loan quality. The analysis should measure the gap between ratios and supervisory requirements, then track loans to SMEs and consumers. A lender should also check the ranking of its claim, since resolution rules allocate losses to creditors by rank."
+  }
+}

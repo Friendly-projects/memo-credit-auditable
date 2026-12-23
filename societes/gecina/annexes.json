@@ -1,0 +1,160 @@
+{
+  "activite": {
+    "fr": "Foncière cotée qui détient, développe et loue des immeubles de bureaux, surtout à Paris et à Neuilly-sur-Seine, ainsi que des logements en location. Elle cède des résidences arrivées à maturité pour financer des achats et des rénovations de bureaux.",
+    "en": "Listed property company that owns, develops and lets office buildings, mainly in Paris and Neuilly-sur-Seine, as well as rental housing. It sells mature residential assets to fund office acquisitions and refurbishments."
+  },
+  "segments": {
+    "axe": { "fr":"Type d'immeuble","en":"Property type" },
+    "mesure": { "fr":"Loyers nets","en":"Net rental income" },
+    "liste": [
+      { "id":"bureaux","fr":"Bureaux","en":"Offices" },
+      { "id":"residentiel","fr":"Résidentiel","en":"Residential" }
+    ]
+  },
+  "echeancier": {
+    "fr": "Dette nominale brute, hors obligations locatives et avant lignes de crédit non tirées. Les billets de trésorerie (NEU CP) figurent à moins d'un an.",
+    "en": "Gross nominal debt, excluding lease obligations and before undrawn credit lines. Commercial paper (NEU CP) is shown as due within one year."
+  },
+  "montants": [
+    { "passage":"Revenus locatifs bruts (1) [596 344] [116 269] - 712 614","vers":["seg_bureaux","seg_residentiel"],"echelle":3 },
+    { "passage":"Revenus locatifs bruts (1) [566 701] [127 780] - 694 481","vers":["seg_bureaux@-1","seg_residentiel@-1"],"echelle":3 },
+    { "passage":"Revenus locatifs nets [565 793] [95 116] - 660 908","vers":["segr_bureaux","segr_residentiel"],"echelle":3 },
+    { "passage":"Revenus locatifs nets [536 822] [101 873] - 638 695","vers":["segr_bureaux@-1","segr_residentiel@-1"],"echelle":3 },
+    { "passage":"Total Groupe [17 624] [17 377] + 2,3 % 4,7 % 4,7 %","vers":["patrimoine","patrimoine@-1"],"echelle":6 },
+    { "passage":"Taux de capitalisation net Gecina (1) [4,7] % [4,7] %","vers":["rendement","rendement@-1"],"echelle":-2,"unite":"pct" },
+    {
+      "passage": "LTV – Dette financière nette/valeur du patrimoine réévaluée (bloc, hors droits) Maximum [60] % [38,3] % [37,6] %",
+      "vers": ["cov_ltv_max","ltv_publie","ltv_publie@-1"],
+      "echelle": -2,
+      "unite": "pct"
+    },
+    {
+      "passage": "ICR – Excédent brut d’exploitation/frais financiers nets Minimum [2,0]x [6,3]x [6,3]x",
+      "vers": ["cov_icr_min","icr_publie","icr_publie@-1"],
+      "echelle": 0,
+      "unite": "fois"
+    },
+    { "passage":"Total Groupe [93,4] % 93,6 % 94,0 % 94,0 % [94,1] %","vers":["occupation@-1","occupation"],"echelle":-2,"unite":"pct" },
+    { "passage":"Total revenus locatifs bruts 712,6 694,5 + 2,6% + 18,1 + [3,8]% + 23,5","vers":["loyers_constants"],"echelle":-2,"unite":"pct" },
+    { "passage":"Le coût moyen de la dette tirée s’élève à 1,3 % à fin décembre 2025 (et [1,6] % pour la dette globale)","vers":["cout_moyen_dette"],"echelle":-2,"unite":"pct" },
+    { "passage":"Maturité moyenne de la dette (en années, retraitée des lignes de crédit disponibles) [6,2] [6,7]","vers":["maturite_dette","maturite_dette@-1"],"echelle":0,"unite":"annees" },
+    { "passage":"le taux de couverture s’élève en moyenne à près de [92] % sur les deux prochaines années","vers":["part_couverte"],"echelle":-2,"unite":"pct" },
+    { "passage":"Lignes de crédits non utilisées (en millions d’euros) [4 328] [4 428]","vers":["lignes_dispo","lignes_dispo@-1"],"echelle":6 },
+    { "passage":"Dette NOMINALE brute [1 611 000] [2 137 400] [3 164 006] 6 912 406","vers":["ech_ct","ech_mt","ech_lt"],"echelle":3 },
+    { "passage":"ANR 11 848,0 [10 712,9] 11 022,1","vers":["anr"],"echelle":6 },
+    { "passage":"la durée résiduelle moyenne des baux en cours était de [4,4] ans","vers":["maturite_baux"],"echelle":0,"unite":"annees" }
+  ],
+  "absents": {},
+  "constats": [
+    {
+      "id": "loyers",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Loyers en hausse de 3,8 % à périmètre constant, dont 2,6 % viennent de l'indexation : l'essentiel de la croissance dépend donc de l'indice.",
+      "en": "Like-for-like rents up 3.8%, of which 2.6% comes from indexation: most of the growth therefore depends on the index.",
+      "passages": ["Croissance solide des loyers à périmètre constant (+ 3,8 %, + 23,5 millions d’euros), soutenue par l’indexation (+ 2,6 %"]
+    },
+    {
+      "id": "guidance",
+      "theme": "performance",
+      "sens": "=",
+      "fr": "Pour 2026, la société attend un résultat récurrent par action presque stable, en hausse de 0,2 % à 1,0 %.",
+      "en": "For 2026, the company expects recurrent earnings per share to be almost flat, up 0.2% to 1.0%.",
+      "passages": ["Guidance 2026 : un résultat récurrent net par action attendu", "par action attendu en hausse de + 0,2 % à + 1,0 %"]
+    },
+    {
+      "id": "valeurs",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Les valeurs d'expertise divergent à périmètre constant : 4,6 % de hausse dans les zones centrales, mais 4,8 % de baisse à La Défense et 7,1 % dans les autres localisations.",
+      "en": "Like-for-like appraisal values diverge: up 4.6% in central areas, but down 4.8% in La Défense and 7.1% in other locations.",
+      "passages": [
+        "Zones Centrales 11 841 10 628 + 4,6 %",
+        "La Défense 793 886 – 4,8 %",
+        "1re et 2e couronnes, autres régions) 842 916 – 7,1 %"
+      ]
+    },
+    {
+      "id": "engie",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Engie, premier locataire avec 7 % des loyers, quittera la tour T1 en 2027 : 40 millions d'euros de loyers annuels à remplacer, contre environ 30 millions espérés après relocation.",
+      "en": "Engie, the largest tenant with 7% of rents, will leave the T1 tower in 2027: €40 million of annual rent to replace, against about €30 million expected once relet.",
+      "passages": [
+        "2027 – Se préparer : reprise progressive de l’indexation",
+        "départ d’Engie de la tour T1 (40 millions d’euros de loyers annuels)",
+        "tour T1 (environ 30 millions d’euros de loyers annuels une fois entièrement louée)",
+        "Locataire Groupe Engie 7 %"
+      ]
+    },
+    {
+      "id": "projets",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Projets de bureaux engagés pour 1 522 millions d'euros, dont environ 430 millions restent à investir. Leur location, encore à conclure, conditionne le relais des loyers perdus.",
+      "en": "Committed office projects total €1,522 million, of which about €430 million remains to be spent. Letting them, still to be secured, determines whether lost rents are replaced.",
+      "passages": ["Total pipeline engagé 117 500 1 522 1 095 427 5,8 % –", "Avec environ 430 millions d’euros de capex restant à investir"]
+    },
+    {
+      "id": "abanca",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Litige Abanca perdu en Espagne : 70 millions d'euros versés en février 2025, après de longues procédures. La société a engagé de nouveaux recours.",
+      "en": "Abanca litigation lost in Spain: €70 million paid in February 2025 after lengthy proceedings. The company has launched new legal actions.",
+      "passages": ["condamnant Gecina à verser 70 millions d’euros à Abanca, cette somme a été réglée à Abanca en février 2025"]
+    },
+    {
+      "id": "covenants",
+      "theme": "dette",
+      "sens": "+",
+      "fr": "Covenants bancaires respectés avec une marge large : LTV de 38,3 % pour un plafond de 60 %, couverture des intérêts de 6,3 fois pour un plancher de 2,0.",
+      "en": "Bank covenants met with ample headroom: LTV of 38.3% against a 60% ceiling, interest cover of 6.3 times against a 2.0 floor.",
+      "passages": [
+        "LTV – Dette financière nette/valeur du patrimoine réévaluée (bloc, hors droits) Maximum 60 % 38,3 % 37,6 %",
+        "ICR – Excédent brut d’exploitation/frais financiers nets Minimum 2,0x 6,3x 6,3x"
+      ]
+    },
+    {
+      "id": "sensibilite",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Selon la société, une baisse de 20 % de la valeur des bureaux porterait la LTV hors droits à 46,0 %.",
+      "en": "According to the company, a 20% fall in office values would raise LTV excluding duties to 46.0%.",
+      "passages": ["– 20 % 8,9 46,0 %"]
+    },
+    {
+      "id": "refinancement",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "La dette tirée coûte 1,3 % en moyenne, mais l'obligation émise en juillet 2025 porte un coupon de 3,375 % : refinancer à ces conditions renchérit la dette.",
+      "en": "Drawn debt costs 1.3% on average, but the bond issued in July 2025 carries a 3.375% coupon: refinancing on such terms makes debt more expensive.",
+      "passages": [
+        "Le coût moyen de la dette tirée s’élève à 1,3 % à fin décembre 2025 (et 1,6 % pour la dette globale)",
+        "l’émission en juillet 2025 d’un nouvel emprunt obligataire sous format de 500 millions d’euros avec une durée de dix ans et un coupon de 3,375 %"
+      ]
+    },
+    {
+      "id": "liquidite",
+      "theme": "liquidite",
+      "sens": "+",
+      "fr": "Liquidité de 4,4 milliards d'euros, soit 2,9 milliards une fois déduits les billets de trésorerie. Elle couvre les échéances obligataires jusqu'en 2029.",
+      "en": "Liquidity of €4.4 billion, or €2.9 billion net of commercial paper. It covers bond maturities until 2029.",
+      "passages": [
+        "Gecina disposait d’une liquidité immédiate de 4,4 milliards d’euros, ou 2,9 milliards d’euros nette des NEU CP",
+        "Cette liquidité couvre l’ensemble des échéances obligataires jusqu’en 2029"
+      ]
+    },
+    {
+      "id": "notation",
+      "theme": "dette",
+      "sens": "+",
+      "fr": "Notations maintenues en 2025, avec perspective stable : A- chez S&P et A3 chez Moody's.",
+      "en": "Ratings affirmed in 2025 with a stable outlook: A- at S&P and A3 at Moody's.",
+      "passages": [
+        "qui au premier semestre 2025 ont maintenu :",
+        "perspective stable pour Standard & Poor’s",
+        "la notation A3 perspective stable pour Moody’s"
+      ]
+    }
+  ]
+}

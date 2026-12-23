@@ -83,6 +83,17 @@ export function evaluer(n: Noeud, lire: (id: Id) => number): number {
 const priorite = (n: Noeud) => (n.t === 'op' ? (n.op === '+' || n.op === '-' ? 1 : 2) : n.t === 'neg' ? 1 : 3);
 
 /** Réécrit l'arbre avec le texte voulu pour chaque identifiant : formule en clair, calcul posé ou formule Excel. */
+/** Retire les termes facultatifs que le dossier ne définit pas : une formule commune se lit alors sans terme étranger. */
+export function elaguer(n: Noeud, connu: (id: string) => boolean): Noeud {
+  const vide = (x: Noeud) => x.t === 'id' && x.facultatif && !connu(x.id);
+  if (n.t === 'neg') return { ...n, x: elaguer(n.x, connu) };
+  if (n.t === 'fn') return { ...n, args: n.args.map(x => elaguer(x, connu)) };
+  if (n.t !== 'op') return n;
+  if ((n.op === '+' || n.op === '-') && vide(n.d)) return elaguer(n.g, connu);
+  if (n.op === '+' && vide(n.g)) return elaguer(n.d, connu);
+  return { ...n, g: elaguer(n.g, connu), d: elaguer(n.d, connu) };
+}
+
 export function ecrire(n: Noeud, texte: (id: Id) => string, style: 'clair' | 'excel' = 'clair'): string {
   const signes = style === 'clair' ? { '+': ' + ', '-': ' − ', '*': ' × ', '/': ' / ' } : { '+': '+', '-': '-', '*': '*', '/': '/' };
   const rec = (x: Noeud): string => {

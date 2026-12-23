@@ -1,0 +1,11 @@
+{
+  "ordre": 6,
+  "metier": "assurance",
+  "slug": "axa",
+  "secteur": {"fr":"Dommages, santé et vie","en":"Property, health and life"},
+  "siren": "572093920",
+  "lei": "9695007ZQTEMPGIL5N67",
+  "nom": "AXA",
+  "depots": ["https://fr.ftp.opendatasoft.com/datadila/INFOFI/136/8888/01/FC136619656_20260319.zip","https://fr.ftp.opendatasoft.com/datadila/INFOFI/136/8888/01/FC136574255_20250318.zip"],
+  "regles": {}
+}

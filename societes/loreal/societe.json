@@ -1,0 +1,21 @@
+{
+  "ordre": 10,
+  "metier": "entreprise",
+  "slug": "loreal",
+  "secteur": { "fr":"Cosmétiques","en":"Cosmetics" },
+  "siren": "632012100",
+  "lei": "529900JI1GG6F7RKVI53",
+  "nom": "L'Oréal",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/144/8888/01/FC144619472_20260318.zip",
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/144/8888/01/FC144575211_20250324.zip"
+  ],
+  "absents": { "interets_fin":{"fr":"Intérêts déjà compris dans le flux d'exploitation.","en":"Interest already included in operating cash flow."} },
+  "regles": {
+    "acquisitions": "IncidenceDesVariationsDePerimetre",
+    "rop_courant": "ResultatDexploitation",
+    "dot_amort": "EliminationDeProduitsSansIncidenceSurLaTresorerieOuNonLiesALactiviteAmortissementsProvisionsEtAutresPassifsNonCourants",
+    "cout_dette": "CoutDeLendettementFinancierBrut",
+    "capex": "AcquisitionsDImmobilisationsCorporellesEtIncorporelles"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "activite": {
+    "fr": "Groupe d'assurance et de réassurance présent en dommages, en santé et en vie, auprès des particuliers et des entreprises. Il opère surtout en France, dans le reste de l'Europe et en Asie, ainsi que dans le monde entier pour les grands risques avec AXA XL, et a vendu sa filiale de gestion d'actifs.",
+    "en": "Insurance and reinsurance group active in property and casualty, health and life, for individuals and businesses. It operates mainly in France, the rest of Europe and Asia, and worldwide for large corporate risks through AXA XL; it has sold its asset management subsidiary."
+  },
+  "segments": {
+    "axe": { "fr":"Marché","en":"Market" },
+    "mesure": { "fr":"Résultat opérationnel publié, part du Groupe","en":"Reported underlying earnings, Group share" },
+    "liste": [
+      { "id":"france","fr":"France","en":"France" },
+      { "id":"europe","fr":"Europe hors France","en":"Europe excluding France" },
+      { "id":"xl","fr":"AXA XL (grands risques et réassurance)","en":"AXA XL (large corporate risks and reinsurance)" },
+      { "id":"asie","fr":"Asie, Afrique, Moyen-Orient et Amérique latine","en":"Asia, Africa, Middle East and Latin America" },
+      { "id":"autre","fr":"Transversal et holdings","en":"Transversal and holdings" }
+    ]
+  },
+  "echeancier": {
+    "fr": "Flux contractuels de la dette de financement, dérivés compris et sans tenir compte des remboursements anticipés possibles : leur total dépasse la dette inscrite au bilan. Les dettes à durée indéterminée classées en capitaux propres sont exclues.",
+    "en": "Contractual cash flows on financing debt, including derivatives and ignoring possible early redemptions: their total exceeds the debt carried on the balance sheet. Undated debt classified in equity is excluded."
+  },
+  "montants": [
+    { "passage":"France [23 102] [22 150]","vers":["seg_france","seg_france@-1"],"echelle":6 },
+    { "passage":"Europe [34 418] [32 213]","vers":["seg_europe","seg_europe@-1"],"echelle":6 },
+    { "passage":"AXA XL [18 962] [18 803]","vers":["seg_xl","seg_xl@-1"],"echelle":6 },
+    { "passage":"Asie, Afrique & EME-LATAM [12 776] [12 264]","vers":["seg_asie","seg_asie@-1"],"echelle":6 },
+    { "passage":"Transversal et autre [1 881] [1 873] Total (a) 91 139","vers":["seg_autre","seg_autre@-1"],"echelle":6 },
+    { "passage":"Résultat opérationnel part du Groupe 8 368 [2 224] [3 486] [1 893] [1 493]","vers":["segr_france","segr_europe","segr_xl","segr_asie"],"echelle":6 },
+    { "passage":"Résultat opérationnel part du Groupe [8 078] [2 071] [3 187] [1 820] [1 504]","vers":["res_sousjacent@-1","segr_france@-1","segr_europe@-1","segr_xl@-1","segr_asie@-1"],"echelle":6 },
+    { "passage":"le résultat opérationnel s’élève à [8 368] millions d’euros","vers":["res_sousjacent"],"echelle":6 },
+    { "passage":"Primes brutes émises et autres revenus (b) [115 524] [110 316] 6,5 % Dommages","vers":["primes","primes@-1"],"echelle":6 },
+    { "passage":"le ratio de Solvabilité II s’établit à [224] %, contre 55,9 milliards d’euros et [216] % au 31 décembre 2024","vers":["solvabilite","solvabilite@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"Ratio combiné Dommages [90,6] %","vers":["ratio_combine"],"echelle":-2,"unite":"pct" },
+    { "passage":"Ratio combiné Dommages [91,0] %","vers":["ratio_combine@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"pour atteindre [22,3] % à la fin de l'année 2025, contre [20,6] % à la fin de l'année 2024","vers":["gearing_publie","gearing_publie@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"ROE « opérationnel » [16,0] % [15,2] %","vers":["roe_publie","roe_publie@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"Total des flux de trésorerie contractuels 2025 [534] [4 118] [25 250] 29 902","vers":["ech_ct","ech_mt","ech_lt"],"echelle":6 },
+    { "passage":"Total des flux de trésorerie contractuels 2025 534 4 118 25 250 29 902 2024 [466] [3 043] [24 623] 28 132","vers":["ech_ct@-1","ech_mt@-1","ech_lt@-1"],"echelle":6 }
+  ],
+  "absents": {
+    "couv_interets_publie": {
+      "fr": "Le document ne publie pas de ratio de couverture des charges d'intérêts.",
+      "en": "The document does not disclose an interest coverage ratio."
+    }
+  },
+  "constats": [
+    {
+      "id": "resultat",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Résultat opérationnel de 8 368 millions d'euros, en hausse de 4 % en données publiées et de 6 % à change constant, tiré par l'assurance dommages.",
+      "en": "Underlying earnings of €8,368 million, up 4% as reported and 6% at constant exchange rates, driven by property and casualty.",
+      "passages": [
+        "le résultat opérationnel s’élève à 8 368 millions d’euros, en hausse de 291 millions d’euros (+ 4 %).",
+        "À taux de change constant, le résultat opérationnel augmente de 469 millions d’euros (+ 6 %), porté par la branche dommages"
+      ]
+    },
+    {
+      "id": "cession",
+      "theme": "performance",
+      "sens": "=",
+      "fr": "Le résultat net profite de la vente d'AXA IM, qui dégage une plus-value d'environ 2,2 milliards d'euros mais prive le groupe d'environ 0,4 milliard de résultat opérationnel par an.",
+      "en": "Net profit benefits from the sale of AXA IM, which yields a gain of about €2.2 billion but removes about €0.4 billion of underlying earnings a year.",
+      "passages": [
+        "la transaction se traduit par une plus-value de cession d’environ 2,2 milliards d’euros, ainsi que par une baisse du résultat opérationnel d’environ 0,4 milliard d’euros par an pour le Groupe"
+      ]
+    },
+    {
+      "id": "combine",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Ratio combiné dommages amélioré de 0,3 point à change constant, à 90,6 %, malgré un moindre apport des exercices antérieurs.",
+      "en": "Property and casualty combined ratio improved by 0.3 points at constant exchange rates to 90.6%, despite a smaller contribution from prior years.",
+      "passages": [
+        "le ratio combiné tous exercices sur l’activité dommages s’améliore de 0,3 point à 90,6 %",
+        "a été plus que compensée par la baisse du résultat sur exercices antérieurs"
+      ]
+    },
+    {
+      "id": "endettement",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Ratio d'endettement publié en hausse, de 20,6 % à 22,3 %, après 1,6 milliard d'euros d'émissions nettes de remboursements.",
+      "en": "Reported debt gearing up from 20.6% to 22.3%, after €1.6 billion of issuance net of repayments.",
+      "passages": [
+        "a augmenté de 1,7 points pour atteindre 22,3 % à la fin de l'année 2025, contre 20,6 % à la fin de l'année 2024, en raison de la hausse des émissions nettes de remboursements pour un montant de 1,6 milliard d’euros"
+      ]
+    },
+    {
+      "id": "lignes",
+      "theme": "liquidite",
+      "sens": "+",
+      "fr": "AXA SA dispose de 8,0 milliards d'euros de lignes de crédit non utilisées, sans covenant financier ni clause liée à la notation.",
+      "en": "AXA SA has €8.0 billion of undrawn credit lines, with no financial covenant or rating trigger.",
+      "passages": [
+        "AXA SA disposait également à fin 2025 de 8,0 milliards d'euros de lignes de crédit disponibles et non utilisées",
+        "les lignes de crédit d’AXA SA ne contenaient ni rating trigger ni covenant financier"
+      ]
+    },
+    {
+      "id": "distributions",
+      "theme": "liquidite",
+      "sens": "-",
+      "fr": "Distributions élevées en 2025 : 4 629 millions d'euros de dividendes et 4 708 millions de rachats d'actions, dont une grande part compense la vente d'AXA IM.",
+      "en": "High distributions in 2025: €4,629 million of dividends and €4,708 million of share buybacks, a large part of which offsets the sale of AXA IM.",
+      "passages": [
+        "Les dividendes versés aux actionnaires d'AXA SA en 2025 pour l'exercice 2024 s'élevaient à 4 629 millions d'euros",
+        "en 2025, la Société a racheté pour 4 708 millions d'euros de ses propres actions",
+        "pour éliminer l’impact dilutif de la cession d’AXA Investment Managers, dont 3 508 millions d’euros ont été rachetés en 2025"
+      ]
+    },
+    {
+      "id": "solvabilite",
+      "theme": "risque",
+      "sens": "+",
+      "fr": "Ratio de Solvabilité II de 224 %, contre 216 % un an plus tôt, pour une limite d'appétit au risque fixée par le groupe à 140 %.",
+      "en": "Solvency II ratio of 224%, against 216% a year earlier, compared with a risk appetite limit set by the group at 140%.",
+      "passages": [
+        "le ratio de Solvabilité II s’établit à 224 %, contre 55,9 milliards d’euros et 216 % au 31 décembre 2024",
+        "maintenir le ratio de solvabilité II du Groupe au-dessus de la limite d'appétit au risque de 140 %"
+      ]
+    },
+    {
+      "id": "catnat",
+      "theme": "risque",
+      "sens": "=",
+      "fr": "Les catastrophes naturelles ont coûté 1,8 milliard d'euros nets de réassurance en 2025, contre 2,1 milliards en 2024 : cette charge varie d'une année à l'autre.",
+      "en": "Natural catastrophes cost €1.8 billion net of reinsurance in 2025, against €2.1 billion in 2024: this charge varies from year to year.",
+      "passages": [
+        "la charge courante des catastrophes naturelles, nette de réassurance, représentait 1,8 milliard d’euros au 31 décembre 2025 (2,1 milliards d’euros au 31 décembre 2024)"
+      ]
+    },
+    {
+      "id": "contentieux",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Des entités du groupe, dont AXA XL, assurent des sociétés poursuivies aux États-Unis pour les opioïdes et les PFAS. L'issue de la plupart de ces affaires peut prendre plusieurs années.",
+      "en": "Group entities, including AXA XL, insure companies sued in the United States over opioids and PFAS. Most of these cases may take several years to resolve.",
+      "passages": [
+        "Certains des défendeurs dans ces affaires sont assurés par des entités d’AXA XL et d’autres filiales d’AXA",
+        "la résolution finale pour la plupart d’entre elles, en tenant compte des appels réels ou potentiels, pourrait prendre plusieurs années"
+      ]
+    },
+    {
+      "id": "eligibilite",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Au 1er janvier 2026, 2 283 millions d'euros de dettes anciennes ne comptent plus dans les fonds propres réglementaires ; 410 millions ont été remboursés le même mois.",
+      "en": "On 1 January 2026, €2,283 million of older debt stopped counting towards regulatory own funds; €410 million was repaid that month.",
+      "passages": [
+        "Au 1er janvier 2026, 2 283 millions d'euros de dettes grandfathered ont perdu leur éligibilité, dont 410 millions d'euros ont été remboursées en janvier 2026"
+      ]
+    },
+    {
+      "id": "rachat",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Nouveau programme de rachat d'actions lancé en 2026, pour 1,25 milliard d'euros au plus.",
+      "en": "New share buyback programme launched in 2026, for up to €1.25 billion.",
+      "passages": [
+        "Le 27 février 2026, AXA a conclu une convention de rachat d’actions avec un prestataire de services d’investissement aux termes de laquelle AXA s’engage à racheter ses propres actions pour un montant maximum de 1,25 milliard d’euros"
+      ]
+    }
+  ]
+}

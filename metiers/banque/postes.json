@@ -1,0 +1,44 @@
+{
+  "_lisez_moi": "Schéma pivot du métier. Chaque poste est relié aux balises IFRS du document officiel. Une règle est une somme signée de balises ; '?' signale une balise facultative. La première règle complète est retenue. Une société peut remplacer une règle dans son dossier.",
+  "postes": [
+    {"id":"ca","libelle":"Produit net bancaire (PNB)","libelle_en":"Net banking income","etat":"resultat","regles":["RevenuesFromContinuingActivities"]},
+    {"id":"interets_recus","libelle":"Produits d'intérêts","libelle_en":"Interest income","etat":"resultat","regles":["RevenueFromInterest"]},
+    {"id":"interets_verses","libelle":"Charges d'intérêts","libelle_en":"Interest expense","etat":"resultat","regles":["InterestExpense"]},
+    {"id":"commissions_nettes","libelle":"Commissions nettes","libelle_en":"Net fee and commission income","etat":"resultat","regles":["FeeAndCommissionIncome -FeeAndCommissionExpense"]},
+    {
+      "id": "frais",
+      "libelle": "Frais de gestion",
+      "libelle_en": "Operating expenses",
+      "etat": "resultat",
+      "regles": ["GeneralAndAdministrativeExpense +DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"]
+    },
+    {"id":"rbe","libelle":"Résultat brut d'exploitation","libelle_en":"Gross operating income","etat":"resultat","regles":["GrossOperatingIncomeFromContinuingActivities"]},
+    {"id":"cout_risque","libelle":"Coût du risque","libelle_en":"Cost of risk","etat":"resultat","regles":["ImpairmentLossImpairmentGainAndReversalOfImpairmentLossDeterminedInAccordanceWithIFRS9"]},
+    {"id":"res_op","libelle":"Résultat d'exploitation","libelle_en":"Operating income","etat":"resultat","regles":["ProfitLossFromOperatingActivities"]},
+    {"id":"res_avant_impot","libelle":"Résultat avant impôt","libelle_en":"Pre-tax income","etat":"resultat","regles":["PretaxIncomeFromContinuingActivities","ProfitLossBeforeTax"]},
+    {"id":"res_net","libelle":"Résultat net de l'ensemble","libelle_en":"Net profit, group and minorities","etat":"resultat","regles":["ProfitLoss"]},
+    {"id":"caisse","libelle":"Caisse et banques centrales","libelle_en":"Cash and central banks","etat":"bilan","regles":["CashAndBankBalancesAtCentralBanks"]},
+    {
+      "id": "prets_banques",
+      "libelle": "Prêts aux établissements de crédit",
+      "libelle_en": "Loans to credit institutions",
+      "etat": "bilan",
+      "regles": ["FinancialAssetsAtAmortisedCostLoansAndAdvancesToCreditInstitutionsNoninsuranceActivities"]
+    },
+    {"id":"prets_clients","libelle":"Prêts à la clientèle","libelle_en":"Loans to customers","etat":"bilan","regles":["FinancialAssetsAtAmortisedCostLoansAndAdvancesToCustomersNoninsuranceActivities"]},
+    {"id":"goodwill","libelle":"Écarts d'acquisition","libelle_en":"Goodwill","etat":"bilan","regles":["Goodwill"]},
+    {"id":"total_actif","libelle":"Total actif","libelle_en":"Total assets","etat":"bilan","regles":["Assets"]},
+    {"id":"depots_clients","libelle":"Dépôts de la clientèle","libelle_en":"Customer deposits","etat":"bilan","regles":["FinancialLiabilitiesAtAmortisedCostDepositsFromCustomersNoninsuranceActivities"]},
+    {
+      "id": "dettes_banques",
+      "libelle": "Dettes envers les établissements de crédit",
+      "libelle_en": "Deposits from credit institutions",
+      "etat": "bilan",
+      "regles": ["FinancialLiabilitiesAtAmortisedCostDepositsFromCreditInstitutionsNoninsuranceActivities"]
+    },
+    {"id":"dettes_titres","libelle":"Dettes représentées par un titre","libelle_en":"Debt securities issued","etat":"bilan","regles":["FinancialLiabilitiesAtAmortisedCostDebtSecuritiesNoninsuranceActivities"]},
+    {"id":"dettes_subordonnees","libelle":"Dettes subordonnées","libelle_en":"Subordinated debt","etat":"bilan","regles":["FinancialLiabilitiesAtAmortisedCostSubordinatedDebtNoninsuranceActivities"]},
+    {"id":"capitaux_propres","libelle":"Capitaux propres de l'ensemble","libelle_en":"Total equity","etat":"bilan","regles":["Equity"]},
+    {"id":"total_passif","libelle":"Total passif","libelle_en":"Total equity and liabilities","etat":"bilan","regles":["EquityAndLiabilities"]}
+  ]
+}

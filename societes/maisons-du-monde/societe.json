@@ -1,0 +1,20 @@
+{
+  "ordre": 60,
+  "metier": "entreprise",
+  "slug": "maisons-du-monde",
+  "secteur": { "fr":"Meubles et décoration","en":"Furniture and home decor" },
+  "siren": "793906728",
+  "lei": "9695009DV2698O4ZBU71",
+  "nom": "Maisons du Monde",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/178/8888/01/FC178635858_20260702.zip",
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/178/8888/01/FC178579821_20250425.zip"
+  ],
+  "regles": {
+    "interets_fin": "InterestPaidExcludingLeaseInterest +LeaseInterestPaid",
+    "rop_courant": "ProfitLossFromOrdinaryOperatingActivities",
+    "dot_amort": "DepreciationAmortizationAndAllowanceForProvisions",
+    "cout_dette": "CostOfNetDebt +InterestExpenseOnLeaseLiabilities",
+    "capex": "AcquisitionsOfPropertyPlantAndEquipmentExcludingChangeInDebtsOnFixedAssets +AcquisitionsOfIntangibleAssetsExcludingChangeInDebtsOnFixedAssets"
+  }
+}

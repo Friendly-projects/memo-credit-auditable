@@ -1,0 +1,50 @@
+{
+  "id": "assurance",
+  "ordre": 3,
+  "libelle": "Assurance",
+  "libelle_en": "Insurance",
+  "resume": "Compagnie d'assurance. On juge la marge sur les contrats, la solvabilité réglementaire et la dette au niveau du groupe.",
+  "resume_en": "Insurance company. The focus is underwriting margin, regulatory solvency and group-level debt.",
+  "revenu": {"fr":"revenus","en":"revenues"},
+  "du_revenu": {"fr":"des revenus","en":"of revenues"},
+  "naf": ["65."],
+  "portefeuille": ["ca","res_net"],
+  "saisie": ["ca","revenus_assurance","charges_assurance","res_op","cout_dette","res_net","total_actif","capitaux_propres","dette_fin","placements","passifs_assurance","solvabilite","ratio_combine"],
+  "parties": [
+    {
+      "id": "rentabilite",
+      "libelle": "Résultat technique et financier",
+      "libelle_en": "Underwriting and financial result",
+      "traces": ["res_assurance","res_op"],
+      "tableaux": [{"ids":["ca","revenus_assurance","-charges_assurance","reassurance","res_assurance","poids_charges","res_financier","res_op","marge_op","res_cede","res_net","roe"],"forts":["ca","res_assurance","res_op","res_net"]}],
+      "faits": {"libelle":"Indicateurs publiés par le groupe","libelle_en":"Indicators reported by the group","ids":["ratio_combine","primes","res_sousjacent","roe_publie"]},
+      "constats": {"themes":["performance"],"libelle":"Marche des affaires","libelle_en":"Trading"}
+    },
+    {
+      "id": "solvabilite",
+      "libelle": "Solvabilité et dette",
+      "libelle_en": "Solvency and debt",
+      "traces": ["dette_cp","couv_dette"],
+      "tableaux": [{"ids":["capitaux_propres","cp_tangibles","autonomie","dettes_subordonnees","dette_fin","dette_cp","cout_dette","couv_dette"],"forts":["capitaux_propres","dette_fin"]}],
+      "faits": {"libelle":"Solvabilité et endettement publiés","libelle_en":"Reported solvency and gearing","ids":["solvabilite","gearing_publie","couv_interets_publie"]},
+      "constats": {"themes":["dette"],"libelle":"Capital et financement","libelle_en":"Capital and funding"}
+    },
+    {
+      "id": "engagements",
+      "libelle": "Placements et engagements",
+      "libelle_en": "Investments and liabilities",
+      "traces": ["placements","csm"],
+      "tableaux": [{"ids":["placements","passifs_assurance","placements_passifs","levier_placements","csm","csm_cp","tresorerie"],"forts":["placements","passifs_assurance"]}],
+      "constats": {"themes":["liquidite"],"libelle":"Liquidité et placements","libelle_en":"Liquidity and investments"}
+    }
+  ],
+  "sensibilite": {
+    "libelle": "Si le résultat opérationnel baissait, à dette inchangée",
+    "libelle_en": "If operating income fell, at constant debt",
+    "choc": "Baisse du résultat opérationnel",
+    "choc_en": "Fall in operating income",
+    "signe": "−",
+    "lignes": [["couv_dette","couv"],["roe","roe"]],
+    "faits": {"libelle":"Marge de manœuvre","libelle_en":"Headroom","ids":["marge_solva","marge_charges"]}
+  }
+}

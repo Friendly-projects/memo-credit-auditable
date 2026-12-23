@@ -1,0 +1,110 @@
+{
+  "activite": {
+    "fr": "Maisons de retraite médicalisées, cliniques et services de soins dans six pays européens. Une activité régulée, dont les tarifs dépendent en partie des autorités publiques.",
+    "en": "Nursing homes, specialist clinics and care services in six European countries. A regulated business whose tariffs partly depend on public authorities."
+  },
+  "segments": {
+    "axe": { "fr":"Pays","en":"Country" },
+    "mesure": { "fr":"EBITDAR","en":"EBITDAR" },
+    "liste": [
+      { "id":"a","fr":"France","en":"France" },
+      { "id":"b","fr":"Allemagne","en":"Germany" },
+      { "id":"c","fr":"Benelux","en":"Benelux" },
+      { "id":"d","fr":"Italie","en":"Italy" },
+      { "id":"e","fr":"Espagne","en":"Spain" }
+    ]
+  },
+  "echeancier": { "fr":"Dette financière, dette de location comprise.","en":"Financial debt, lease liabilities included." },
+  "montants": [
+    {
+      "passage": "Chiffre d’affaires et autres produits 5 310 300 [2 264 034] [1 316 003] [845 570] [617 899] [266 794] EBITDAR 1 146 509 [456 415] [315 475] [186 700] [134 882] [53 037]",
+      "vers": ["seg_a","seg_b","seg_c","seg_d","seg_e","segr_a","segr_b","segr_c","segr_d","segr_e"],
+      "echelle": 3
+    },
+    {
+      "passage": "Chiffre d'affaires 5 310 5 282 2 264 [2 332] 1 316 [1 253] 846 [805] 618 [626] 267 [266]",
+      "vers": ["seg_a@-1","seg_b@-1","seg_c@-1","seg_d@-1","seg_e@-1"],
+      "echelle": 6
+    },
+    {
+      "passage": "Dette financière incluant la dette locative par échéance En milliers d’euros 31.12.2025 31.12.2024 Moins d’un an [1 031 825] 1 394 492 Dettes financières court terme 1 031 825 1 394 492 1 à 5 ans [3 976 585] 3 617 053 Au-delà de 5 ans [2 798 444]",
+      "vers": ["ech_ct","ech_mt","ech_lt"],
+      "echelle": 3
+    },
+    { "passage":"[402] millions d’euros de Revolving Credit Facility (RCF) non tirée","vers":["lignes_dispo"],"echelle":6 },
+    { "passage":"Taux variable 31 % [1 175 178]","vers":["dette_variable"],"echelle":3 },
+    {
+      "passage": "le niveau du covenant financier du Groupe est de [6,5]x au 31 décembre 2025 et au 30 juin 2026 , 6,0x au 31 décembre 2026 et au 30 juin 2027, 5,5x au 31 décembre 2027 et au 30 juin 2028, puis 5,0x à partir du 31 décembre 2028. Au 31 décembre 2025, le levier est de [5,1]x.",
+      "vers": ["cov_max","cov_constate"],
+      "echelle": 0,
+      "unite": "fois"
+    }
+  ],
+  "constats": [
+    {
+      "id": "croissance",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Croissance de 4,5 % en base organique, limitée à 0,5 % en publié par les cessions.",
+      "en": "Organic growth of 4.5%, reduced to 0.5% as reported by disposals.",
+      "passages": ["soit une croissance de + 0,5 % en base publiée et de + 4,5 % en base organique ."]
+    },
+    {
+      "id": "occupation",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Taux d'occupation des maisons de retraite de 91 %, contre 90,6 % en 2024.",
+      "en": "Nursing home occupancy of 91%, against 90.6% in 2024.",
+      "passages": ["le taux d'occupation dans les maisons de retraites atteint 91% contre 90,6% en 2024."]
+    },
+    {
+      "id": "covenant",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Le plafond du covenant baisse par paliers : 6,5x aujourd'hui, 6,0x fin 2026, 5,5x fin 2027, puis 5,0x à partir de fin 2028. Le levier contractuel est de 5,1x : au niveau actuel, le dernier palier ne serait pas respecté.",
+      "en": "The covenant ceiling steps down: 6.5x today, 6.0x at end-2026, 5.5x at end-2027, then 5.0x from end-2028. Contractual leverage is 5.1x: at the current level, the final step would be breached.",
+      "passages": [
+        "le niveau du covenant financier du Groupe est de 6,5x au 31 décembre 2025 et au 30 juin 2026 , 6,0x au 31 décembre 2026 et au 30 juin 2027, 5,5x au 31 décembre 2027 et au 30 juin 2028, puis 5,0x à partir du 31 décembre 2028. Au 31 décembre 2025, le levier est de 5,1x."
+      ]
+    },
+    {
+      "id": "notation",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Notation B+ stable chez S&P et B2 stable chez Moody's, attribuées en février 2026.",
+      "en": "Rated B+ stable by S&P and B2 stable by Moody's, assigned in February 2026.",
+      "passages": [
+        "Le 25 fevrier 2026, S&P Global Ratings a attribué les notations suivantes : • notation corporate de B+/Stable à Clariane SE",
+        "notation corporate de B2/ Stable à Clariane SE"
+      ]
+    },
+    {
+      "id": "liquidite",
+      "theme": "liquidite",
+      "sens": "=",
+      "fr": "Liquidité de 1 187 millions d'euros. La ligne non tirée est ramenée de 402 à 325 millions d'euros en mai 2026.",
+      "en": "Liquidity of €1,187 million. The undrawn facility is reduced from €402 million to €325 million in May 2026.",
+      "passages": [
+        "le groupe dispose d’une liquidité de 1 187 millions d’euros composée de 784.8 millions d’euros de trésorerie disponible et 402 millions d’euros de Revolving Credit Facility (RCF) non tirée (qui seront automatiquement ramenés à 325 millions d’euros au 31 mai 2026, comme prévu contractuellement)."
+      ]
+    },
+    {
+      "id": "plancher",
+      "theme": "liquidite",
+      "sens": "-",
+      "fr": "Le groupe doit disposer de 300 millions d'euros de liquidités à chaque clôture semestrielle.",
+      "en": "The group must hold €300 million of liquidity at each half-year end.",
+      "passages": ["le Groupe doit s’assurer de disposer de 300 millions d’euros de liquidités à chaque clôture semestrielle"]
+    },
+    {
+      "id": "pse",
+      "theme": "evenement",
+      "sens": "=",
+      "fr": "Projet de plan de sauvegarde de l'emploi présenté en février 2026 pour les fonctions support en France, après près d'un milliard d'euros de cessions.",
+      "en": "Redundancy plan for French support functions presented in February 2026, following nearly one billion euros of disposals.",
+      "passages": [
+        "Clariane a présenté un projet de plan de sauvegarde de l'emploi le 3 février 2026 visant l’adaptation de ses fonctions support en France, à la suite de la réalisation de près d’1 Md€ de cessions d’actifs"
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ export function decouper(paragraphe: string): Morceau[] {
 }
 
 /** Seuls nombres admis hors référence : ils font partie d'un nom, pas d'une mesure. */
-const NOMS = /IFRS \d+/g;
+const NOMS = /IFRS \d+|CET1/g;
 
 /** Vérifie qu'aucun nombre n'est écrit sans provenance et que chaque référence existe. Liste vide = texte valide. */
 export function verifier(paragraphes: string[], a: Analyse): string[] {

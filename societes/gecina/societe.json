@@ -1,0 +1,11 @@
+{
+  "ordre": 7,
+  "metier": "fonciere",
+  "slug": "gecina",
+  "secteur": {"fr":"Foncière de bureaux et de logements","en":"Office and residential property company"},
+  "siren": "592014476",
+  "lei": "9695003E4MMA10IBTR26",
+  "nom": "Gecina",
+  "depots": ["https://fr.ftp.opendatasoft.com/datadila/INFOFI/302/8888/01/FC302614537_20260216.zip","https://fr.ftp.opendatasoft.com/datadila/INFOFI/302/8888/01/FC302570872_20250221.zip"],
+  "regles": {}
+}

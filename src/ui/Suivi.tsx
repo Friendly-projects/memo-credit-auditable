@@ -19,7 +19,7 @@ export function Suivi() {
         : <ol className="etapes">{ETAPES.map((e, i) => <li key={i} className={i < l.etape ? 'fait' : i === l.etape ? 'encours' : ''}>{i < l.etape && <Icone nom="ok" />}{lire(e)}<span className="cache">{i < l.etape ? t(' : terminé', ': done') : i === l.etape ? t(' : en cours', ': in progress') : t(' : à venir', ': pending')}</span></li>)}</ol>}
       <span className="tab note">{l.duree !== undefined ? s(l.duree) : ''}</span>
     </li>)}</ul>
-    {prets > 0 && lot.fin && <p><a className="bouton principal" href="#/portefeuille">{t('Voir le portefeuille', 'View portfolio')}</a></p>}
+    {prets > 0 && lot.fin && n > 1 && <p><a className="bouton principal" href="#/portefeuille">{t('Voir le portefeuille', 'View portfolio')}</a></p>}
     {lot.lignes.some(l => l.slug !== l.siren) && <p className="note">{t("Pour les sociétés d'exemple, la collecte et l'extraction ont été faites à l'avance : le temps affiché est celui du chargement, des contrôles, des calculs et de la rédaction.", 'For the sample companies, collection and extraction were done in advance: the time shown covers loading, checks, calculations and drafting.')}</p>}
   </>;
 }

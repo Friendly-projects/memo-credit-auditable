@@ -1,0 +1,70 @@
+{
+  "id": "fonciere",
+  "ordre": 4,
+  "libelle": "Foncière",
+  "libelle_en": "Property company",
+  "resume": "Société qui détient des immeubles et vit de leurs loyers. On compare la dette à la valeur du patrimoine et les loyers aux intérêts.",
+  "resume_en": "Company that owns buildings and lives off rents. Debt is compared with portfolio value, and rents with interest.",
+  "revenu": {"fr":"loyers bruts","en":"gross rents"},
+  "du_revenu": {"fr":"des loyers bruts","en":"of gross rents"},
+  "naf": ["68.2"],
+  "repere": "ebe",
+  "portefeuille": ["ca","dette_nette"],
+  "saisie": ["ca","loyers_nets","ebe","cout_dette","res_net","patrimoine","total_actif","capitaux_propres","dette_lt","dette_ct","tresorerie","lignes_dispo","occupation"],
+  "parties": [
+    {
+      "id": "rentabilite",
+      "libelle": "Loyers et exploitation",
+      "libelle_en": "Rents and operations",
+      "traces": ["ca","marge_ebe"],
+      "tableaux": [{"ids":["ca","loyers_nets","frais","ebe","marge_ebe","ratio_frais","res_recurrent","juste_valeur","res_op","res_net"],"forts":["ca","ebe","res_recurrent"]}],
+      "faits": {"libelle":"Occupation et baux","libelle_en":"Occupancy and leases","ids":["occupation","loyers_constants","maturite_baux","rendement"]},
+      "constats": {"themes":["performance"],"libelle":"Marché locatif","libelle_en":"Letting activity"}
+    },
+    {
+      "id": "structure",
+      "libelle": "Patrimoine et endettement",
+      "libelle_en": "Portfolio and debt",
+      "traces": ["dette_nette","autonomie"],
+      "tableaux": [{"ids":["patrimoine","immeubles_exploites","immeubles_chantier","immeubles_cession","capitaux_propres","autonomie","dette_lt","dette_ct","dette_fin","tresorerie","dette_nette","ltv","levier"],"forts":["patrimoine","dette_nette","ltv"]}],
+      "faits": {"libelle":"Endettement publié et covenants","libelle_en":"Reported leverage and covenants","ids":["ltv_publie","cov_ltv_max","marge_ltv","anr","cout_moyen_dette","maturite_dette","part_couverte"]},
+      "constats": {"themes":["dette"],"libelle":"Financement","libelle_en":"Funding"}
+    },
+    {
+      "id": "flux",
+      "libelle": "Couverture des intérêts et flux",
+      "libelle_en": "Interest cover and cash flow",
+      "cascade": ["ebe","-var_bfr","-impots_payes","-autres_flux","flux_exploitation","-interets_fin","-capex_net","flux_libre"],
+      "tableaux": [
+        {
+          "libelle": "De l'EBITDA au flux après investissements",
+          "libelle_en": "From EBITDA to cash flow after investment",
+          "detail": true,
+          "ids": ["ebe","-var_bfr","-impots_payes","-autres_flux","flux_exploitation","-interets_fin","-capex_net","flux_libre","-dividendes","flux_final"],
+          "forts": ["ebe","flux_exploitation","flux_libre","flux_final"]
+        },
+        {"libelle":"Ratios de couverture","libelle_en":"Cover ratios","ids":["couv_interets","cout_apparent","dette_caf","capex","cessions"],"forts":[]}
+      ],
+      "faits": {"libelle":"Couverture publiée et covenant","libelle_en":"Reported cover and covenant","ids":["icr_publie","cov_icr_min","marge_icr"]}
+    },
+    {
+      "id": "liquidite",
+      "libelle": "Liquidité et échéances",
+      "libelle_en": "Liquidity and maturities",
+      "traces": ["tresorerie","dette_ct"],
+      "tableaux": [{"ids":["tresorerie","lignes_dispo","liquidite_dispo","dette_ct","couv_echeances"],"forts":["liquidite_dispo"]}],
+      "echeancier": true,
+      "constats": {"themes":["liquidite"],"libelle":"Liquidité","libelle_en":"Liquidity"}
+    }
+  ],
+  "sensibilite": {
+    "libelle": "Si la valeur du patrimoine ou les loyers baissaient, à dette inchangée",
+    "libelle_en": "If portfolio value or rents fell, at constant debt",
+    "choc": "Baisse des valeurs et des loyers",
+    "choc_en": "Fall in values and rents",
+    "signe": "−",
+    "lignes": [["ltv","ltv"],["couv_interets","couv"]],
+    "seuil": ["ltv","seuil_ltv"],
+    "faits": {"libelle":"Marge de manœuvre et taux","libelle_en":"Headroom and interest rates","ids":["marge_valeur","cout_hausse_taux","couv_combine"]}
+  }
+}

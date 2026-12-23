@@ -1,29 +1,36 @@
 import type { JSONContent } from '@tiptap/core';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Analyse, GRILLE, seuilTexte, type Alerte, type ResultatRegle } from '../engine/analyse';
+import { seuilTexte, type Alerte, type Analyse, type ResultatRegle } from '../engine/analyse';
 import { nomFichier, remplirClasseur, telecharger } from '../engine/excel';
 import { afficher, dateLue, lisible, NON_DISPONIBLE } from '../engine/format';
 import { champ, lire, t, type Texte } from '../engine/langue';
-import { numeroDe, PARTIES, rediger, titres, type Partie } from '../engine/redaction';
+import { ratiosDuTheme } from '../engine/metiers';
+import { typesPour } from '../engine/projets';
+import { numeroDe, partiesDe, rediger, titreDe, type Partie } from '../engine/redaction';
 import { secteurDe, themeLibelle } from '../engine/secteurs';
 import { verifier } from '../engine/verificateur';
 import { BadgeNiveau, Chiffre, Constats, FilContexte, Icone, marque, secteur, Tableau, useFil, type Fil } from './composants';
 import { Editeur, Rendu, versDocument, versParagraphes } from './Editeur';
-import { charger, cleMemo, enregistrerMemo, EXEMPLE, messageDe, useEtat } from './etat';
-import { Bareme, Cascade, Echeancier, Environnement, Faits, Marche, Operation, Profil, Secteurs, Sensibilite, Suivi, traces, Trajectoire } from './figures';
+import { analyseDe, charger, cleMemo, enregistrerMemo, exempleProjet, EXEMPLE, messageDe, projetDe, saisirProjet, societeDe, useEtat } from './etat';
+import { Bareme, Cascade, Echeancier, Environnement, Faits, Marche, Profil, Secteurs, Sensibilite, Suivi, traces, Trajectoire } from './figures';
 import { Panneau } from './Panneau';
+import { PartieAvis, PartieProjet } from './Projet';
+import { SaisieComptes } from './SaisieComptes';
+import { brouillonDe, ErreurSaisie, lireProjet, SaisieProjet } from './SaisieProjet';
 
 /** Texte à gauche, figure à droite quand la largeur le permet. */
 const Duo = ({ texte, figure }: { texte: ReactNode; figure: ReactNode }) => <div className="duo"><div>{texte}</div><div className="duo-figure">{figure}</div></div>;
 const phrase = (p: string, i = 0) => <Rendu key={i} doc={versDocument([p])} />;
 
 export function Fiche({ slug, source }: { slug: string; source: string | null }) {
-  const { dossiers, corrections, memos, operations, langue } = useEtat(), dossier = dossiers[slug];
-  const [erreur, setErreur] = useState<Texte>(''), [pile, setPile] = useState<string[]>(source ? [source] : []), [clavier, setClavier] = useState(false), [edition, setEdition] = useState(false), [active, setActive] = useState<string>(PARTIES[0]), [retours, setRetours] = useState(0);
+  const etat = useEtat(), { corrections, memos, projets, avis, ajouts, langue } = etat, dossier = etat.dossiers[societeDe(slug)];
+  const [erreur, setErreur] = useState<Texte>(''), [pile, setPile] = useState<string[]>(source ? [source] : []), [clavier, setClavier] = useState(false), [edition, setEdition] = useState(false), [active, setActive] = useState<string>('synthese'), [retours, setRetours] = useState(0), [saisie, setSaisie] = useState<'projet' | 'comptes' | null>(null);
   const origine = useRef<HTMLElement | null>(null), ancre = useRef<{ e: HTMLElement; y: number } | null>(null);
   useEffect(() => { charger(slug).catch(e => setErreur(messageDe(e))); }, [slug]);
   useEffect(() => { if (source) setPile(p => (p.at(-1) === source ? p : [source])); }, [source]);
-  const a = useMemo(() => dossier && new Analyse(dossier, corrections[slug], operations[slug]), [dossier, corrections, operations, slug, langue]);
+  const a = useMemo(() => dossier && analyseDe(etat, slug), [dossier, corrections, projets, ajouts, slug, langue]);
+  // Sans compte public, la saisie s'ouvre d'elle-même : c'est la seule façon de remplir la fiche.
+  useEffect(() => { if (dossier?.vide && !corrections[slug]) setSaisie('comptes'); }, [!!dossier]);
   const sections = useMemo(() => a && rediger(a), [a]);
 
   /** Retient où se trouve l'élément lu : ouvrir ou fermer le panneau change la largeur du texte, pas la ligne sous les yeux. */
@@ -57,11 +64,13 @@ export function Fiche({ slug, source }: { slug: string; source: string | null })
   // Renvois numérotés de l'annexe imprimée : un numéro par donnée affichée, dans l'ordre du mémo.
   const renvois = useMemo(() => {
     if (!a) return new Map<string, number>();
-    const ids = [...GRILLE.indicateurs.map(i => i.id), ...Object.values(GRILLE.sections).flat().map(x => x.replace(/^-/, '')), ...a.donnees().map(m => m.poste)];
-    return new Map([...new Set(ids)].filter(id => !(id.startsWith('op_') && !a.operation) && a.exercices.some(ex => a.valeur(id, ex).statut !== 'indisponible')).map((id, i) => [id, i + 1]));
+    // La dette brute ne sert que si la dette nette manque : sinon elle n'est affichée nulle part.
+    const brut = a.avantApres().some(x => x[1] === 'op_levier') ? ['op_levier_brut_avant', 'op_dette_brute', 'op_levier_brut', 'op_levier_brut_b'] : [];
+    const ids = [...a.metier.grille.indicateurs.map(i => i.id), ...a.metier.parties.flatMap(p => p.tableaux.flatMap(x => x.ids ?? [])).map(x => x.replace(/^-/, '')), ...(a.typeProjet?.indicateurs ?? []).map(i => i.id).filter(id => !brut.includes(id)), ...a.donnees().map(m => m.poste)];
+    return new Map([...new Set(ids)].filter(id => a.exercices.some(ex => a.valeur(id, ex).statut !== 'indisponible')).map((id, i) => [id, i + 1]));
   }, [a]);
   const actif = pile[0] ?? null;
-  const fil = useMemo(() => a && { a, ouvrir, actif, renvoi: (id: string) => renvois.get(id) ?? 0 }, [a, ouvrir, actif, renvois]);
+  const fil = useMemo(() => a && { a, cle: slug, ouvrir, actif, renvoi: (id: string) => renvois.get(id) ?? 0 }, [a, slug, ouvrir, actif, renvois]);
 
   useEffect(() => {
     if (!a) return;
@@ -76,9 +85,9 @@ export function Fiche({ slug, source }: { slug: string; source: string | null })
   if (erreur) return <div className="vide"><h1>{t('Fiche indisponible', 'Memo unavailable')}</h1><p>{lire(erreur)}</p><p><a className="bouton principal" href="#/">{t('Lancer une analyse', 'Start an analysis')}</a></p></div>;
   if (!a || !sections || !fil) return <p className="vide" role="status">{t('Chargement de la fiche…', 'Loading memo…')}</p>;
 
-  const T = titres(), d = a.dossier, alertes = a.alertes(), forces = a.forces(), memo = memos[slug] ?? {}, cloture = dateLue(d.clotures.at(-1)!);
+  const PARTIES = partiesDe(a), T = (n: Partie) => titreDe(a, n), num = (n: Partie) => numeroDe(a, n), d = a.dossier, projet = a.typeProjet, choisi = projetDe(etat, slug), alertes = a.alertes(), aJustifier = a.reglesProjet().filter(r => r.niveau !== 'conforme' && r.niveau !== 'non_evalue'), forces = a.forces(), memo = memos[slug] ?? {}, cloture = dateLue(d.clotures.at(-1)!);
   // Un fait hors ratios (continuité d'exploitation, procédure collective) passe avant toute lecture des chiffres.
-  const majeures = alertes.filter(x => x.constat || x.lien), metier = lire(EXEMPLE.find(e => e.slug === slug)?.secteur) || secteur(d.identite.naf);
+  const majeures = alertes.filter(x => x.constat || x.lien), metier = lire(EXEMPLE.find(e => e.slug === d.slug)?.secteur) || secteur(d.identite.naf);
   const modifiees = PARTIES.filter(n => memo[cleMemo(n)]), nbModifs = Object.keys(corrections[slug] ?? {}).length + modifiees.length, autre = langue === 'en' ? 'fr' as const : 'en' as const;
 
   const texte = (n: Partie) => {
@@ -93,30 +102,33 @@ export function Fiche({ slug, source }: { slug: string; source: string | null })
       {!modifie && memo[cleMemo(n, autre)] && <p className="note">{t('Cette partie a été modifiée dans la version anglaise. Le texte français reste celui généré.', 'This section was edited in the French version. The English text is still the generated one.')}</p>}
     </div>;
   };
-  const Motif = ({ x }: { x: Alerte }) => <>{x.texte}{x.ref && <>{t(' : ', ': ')}<Chiffre refe={x.ref} complet renvoi /></>}{x.lien && <>{t(' : ', ': ')}<a href={x.lien} target="_blank" rel="noreferrer">{x.date ? t(`annonce du ${dateLue(x.date)}`, `notice of ${dateLue(x.date)}`) : t("voir l'annonce", 'view notice')}</a></>}{x.constat && <>{t(' : ', ': ')}<button type="button" className="voir" data-ref={`constat:${x.constat}`} onClick={e => ouvrir(`constat:${x.constat}`, e)}>{t("voir l'extrait", 'view extract')}</button></>}</>;
+  const Motif = ({ x }: { x: Alerte }) => <>{x.texte}{x.ref && <>{t(' : ', ': ')}<Chiffre refe={x.ref} complet renvoi /></>}{x.lien && <>{t(' : ', ': ')}<a href={x.lien} target="_blank" rel="noreferrer">{x.date ? t(`dernière annonce, le ${dateLue(x.date)}`, `latest notice, ${dateLue(x.date)}`) + (x.nature ? t(` : « ${x.nature} »`, `: “${x.nature}”`) : '') : t("voir l'annonce", 'view notice')}</a></>}{x.constat && <>{t(' : ', ': ')}<button type="button" className="voir" data-ref={`constat:${x.constat}`} onClick={e => ouvrir(`constat:${x.constat}`, e)}>{t("voir l'extrait", 'view extract')}</button></>}</>;
+
+  // Les données ouvertes ne donnent pas le passage détaillé des flux : ce tableau serait vide.
+  const partieMetier = (p: typeof a.metier.parties[number]) => { const tableaux = p.tableaux.filter(x => !(x.detail && d.direct)); return <><Duo texte={texte(p.id)} figure={p.cascade ? <Cascade ids={p.cascade} /> : p.traces ? <Trajectoire ids={p.traces} /> : null} />
+    {tableaux.map((x, i) => <div key={i}>{x.libelle && tableaux.length > 1 && <h3>{champ(x, 'libelle')}</h3>}<Tableau titre={champ(x, 'libelle') || T(p.id)} ids={x.ids} forts={x.forts} /></div>)}
+    {p.echeancier && <Echeancier />}{p.faits && <Faits titre={champ(p.faits, 'libelle')} ids={p.faits.ids} />}{p.constats && <Constats themes={p.constats.themes} titre={champ(p.constats, 'libelle')} />}{a.metier.bareme && p.id === 'structure' && <Bareme />}</>; };
 
   const contenu: Record<Partie, ReactNode> = {
-    synthese: <><Duo texte={<>{texte('synthese')}{(forces.length > 0 || alertes.length > 0) && <div className="balance">
-        <div><h3>{t('Forces', 'Strengths')}</h3>{forces.length ? <ul>{forces.map(f => <li key={f.ref}><Icone nom="plus" /><span>{f.texte}{t(' : ', ': ')}<Chiffre refe={f.ref} complet renvoi /></span></li>)}</ul> : <p className="note">{t('Aucun ratio ne dépasse les seuils de force de la grille.', 'No ratio exceeds the strength thresholds of the grid.')}</p>}</div>
-        <div className="risques"><h3>{t('Risques', 'Risks')}</h3>{alertes.length ? <ul>{alertes.slice(0, 6).map((x, i) => <li key={i}><Icone nom="moins" /><span><Motif x={x} /></span></li>)}</ul> : <p className="note">{t("Aucune règle d'alerte n'est déclenchée.", 'No alert rule is triggered.')}</p>}
-          {alertes.length > 6 && <p className="note">{t(`La liste complète figure en partie ${numeroDe('risques')}.`, `The full list is in section ${numeroDe('risques')}.`)}</p>}</div></div>}</>} figure={<Profil />} /><Trajectoire ids={traces(a)} titre={t('Trajectoire', 'Track record')} />
+    ...Object.fromEntries(a.metier.parties.map(p => [p.id, partieMetier(p)])),
+    projet: projet && <PartieProjet texte={texte('projet')} />,
+    avis: projet && <PartieAvis />,
+    synthese: <><Duo texte={<>{texte('synthese')}{(forces.length > 0 || alertes.length > 0 || projet) && <div className="balance">
+        <div><h3>{projet ? t('Forces de la société', 'Company strengths') : t('Forces', 'Strengths')}</h3>{forces.length ? <ul>{forces.map(f => <li key={f.ref}><Icone nom="plus" /><span>{f.texte}{t(' : ', ': ')}<Chiffre refe={f.ref} complet renvoi /></span></li>)}</ul> : <p className="note">{t('Aucun ratio ne dépasse les seuils de force de la grille.', 'No ratio exceeds the strength thresholds of the grid.')}</p>}</div>
+        <div className="risques"><h3>{projet ? t('Risques de la société', 'Company risks') : t('Risques', 'Risks')}</h3>{alertes.length ? <ul>{alertes.slice(0, 6).map((x, i) => <li key={i}><Icone nom="moins" /><span><Motif x={x} /></span></li>)}</ul> : <p className="note">{t("Aucune règle d'alerte n'est déclenchée.", 'No alert rule is triggered.')}</p>}
+          {alertes.length > 6 && <p className="note">{t(`La liste complète figure en partie ${num('risques')}.`, `The full list is in section ${num('risques')}.`)}</p>}</div>
+        {projet && aJustifier.length > 0 && <div className="justifier"><h3>{t('Points du projet à justifier', 'Project points to justify')}</h3><ul>{aJustifier.map(r => <li key={r.regle.id}><Icone nom="attention" /><span>{champ(r.regle, 'sujet')}{t(' : ', ': ')}<Chiffre refe={r.valeur.ref} complet renvoi /></span></li>)}</ul></div>}</div>}</>} figure={<Profil />} /><Trajectoire ids={traces(a)} titre={t('Trajectoire', 'Track record')} />
       <Constats themes={['continuite', 'evenement']} titre={t('Événements récents', 'Recent events')} /></>,
     contrepartie: <><Duo texte={texte('contrepartie')} figure={<dl className="identite">
       <dt>{t('Raison sociale', 'Company name')}</dt><dd>{d.identite.denomination}</dd><dt>SIREN</dt><dd className="tab">{d.siren}</dd><dt>{t('Secteur (NAF)', 'Sector (NAF code)')}</dt><dd>{d.identite.naf ? `${secteur(d.identite.naf)} (${d.identite.naf})` : NON_DISPONIBLE()}</dd>
       <dt>{t('Création', 'Founded')}</dt><dd>{d.identite.creation ? dateLue(d.identite.creation) : NON_DISPONIBLE()}</dd><dt>{t('Siège', 'Registered office')}</dt><dd>{d.identite.adresse ?? NON_DISPONIBLE()}</dd>
       <dt>{t('Dirigeants', 'Executives')}</dt><dd>{d.identite.dirigeants.length ? d.identite.dirigeants.map(x => `${x.nom}${x.qualite ? ` (${x.qualite.toLowerCase()})` : ''}`).join(', ') : NON_DISPONIBLE()}</dd></dl>} />
       <Secteurs />
-      {d.procedures.length > 0 && <><h3>{t('Annonces au BODACC', 'BODACC notices')}</h3><ul className="liste">{d.procedures.map(p => <li key={p.id}><a href={p.url} target="_blank" rel="noreferrer">{dateLue(p.date)}{t(' : ', ': ')}{p.nature}</a>{p.tribunal ? `, ${p.tribunal}` : ''}</li>)}</ul></>}
+      {d.procedures.length > 0 && <><h3>{t('Annonces au BODACC', 'BODACC notices')}</h3><ul className="liste">{d.procedures.map(p => <li key={p.id}>{p.citee && <span className="note">{t('Société seulement citée : ', 'Company only mentioned: ')}</span>}<a href={p.url} target="_blank" rel="noreferrer">{dateLue(p.date)}{t(' : ', ': ')}{p.nature}</a>{p.tribunal ? `, ${p.tribunal}` : ''}</li>)}</ul></>}
       <p className="note">{t('Identité :', 'Identity:')} <a href={d.identite.source} target="_blank" rel="noreferrer">{t('registre des entreprises', 'French business registry')}</a>, {t('consulté le', 'accessed on')} {dateLue(d.collecte)}.</p></>,
     secteur: <><Duo texte={texte('secteur')} figure={<Marche />} /><Environnement /></>,
-    ratios: <Tableau titre={T.ratios} groupes={d.direct ? GRILLE.themes.map(x => ({ libelle: champ(x, 'libelle'), ids: GRILLE.indicateurs.filter(i => i.theme === x.id).map(i => i.id) })) : GRILLE.themes.map(x => ({ libelle: champ(x, 'libelle'), ids: GRILLE.sections.ratios.filter(id => GRILLE.indicateurs.find(i => i.id === id)?.theme === x.id) }))} />,
-    rentabilite: <><Duo texte={texte('rentabilite')} figure={<Trajectoire ids={['marge_ebe', 'res_net']} />} /><Tableau titre={T.rentabilite} ids={GRILLE.sections.rentabilite} forts={['ca', 'ebe', 'res_net']} /><Constats themes={['performance']} titre={t('Marche des affaires', 'Trading')} /></>,
-    structure: <><Duo texte={texte('structure')} figure={<Trajectoire ids={['levier', 'autonomie']} />} /><Tableau titre={T.structure} ids={GRILLE.sections.structure} forts={['dette_nette']} /><Echeancier />
-      <Faits titre={t('Lignes de crédit et covenants', 'Credit lines and covenants')} ids={['lignes_dispo', 'dette_variable', 'deconsolide', 'levier_ajuste', 'cov_max', 'cov_constate', 'marge_covenant', 'evenements', 'levier_evt']} />
-      <Constats themes={['dette']} titre={t('Financement', 'Funding')} /><Bareme /></>,
-    flux: <><Duo texte={texte('flux')} figure={<Cascade />} />{!d.direct && <><Tableau titre={t("Passage de l'EBE au flux libre", 'Bridge from EBITDA to free cash flow')} ids={GRILLE.sections.flux} forts={['ebe', 'flux_exploitation', 'flux_libre', 'flux_final']} /><h3>{t('Ratios de remboursement', 'Debt service ratios')}</h3></>}<Tableau titre={T.flux} ids={GRILLE.sections.remboursement} /></>,
-    liquidite: <><Duo texte={texte('liquidite')} figure={<Trajectoire ids={['tresorerie', 'bfr_jours']} />} /><Tableau titre={T.liquidite} ids={GRILLE.sections.liquidite} forts={['liquidite_dispo', 'bfr']} /><Constats themes={['liquidite']} titre={t('Liquidité', 'Liquidity')} /></>,
-    sensibilite: <>{texte('sensibilite')}<Sensibilite /><Operation slug={slug} /></>,
+    ratios: <Tableau titre={T('ratios')} groupes={a.metier.grille.themes.map(x => ({ libelle: champ(x, 'libelle'), ids: ratiosDuTheme(a.metier, x.id) }))} />,
+    sensibilite: <>{texte('sensibilite')}<Sensibilite /></>,
     risques: <>{texte('risques')}
       {alertes.length > 0 && <ul className="alertes">{alertes.map((x, i) => <li key={i}><BadgeNiveau niveau={x.niveau} /><div><p><strong><Motif x={x} /></strong></p>
         {x.attenuants.length > 0 && <div className="attenuant"><span>{t('Atténuation', 'Mitigants')}</span><div>{x.attenuants.map(phrase)}</div></div>}
@@ -125,7 +137,7 @@ export function Fiche({ slug, source }: { slug: string; source: string | null })
       <Suivi />
       <details className="regles"><summary>{t('Toutes les règles et leurs seuils', 'All rules and thresholds')}</summary><Regles resultats={a.regles()} /></details></>,
     limites: <>{texte('limites')}
-      <h3>{t('Documents utilisés', 'Documents used')}</h3><ul className="liste">{d.documents.map(x => <li key={x.id}><a href={x.url} rel="noreferrer">{lisible(x.titre)}</a></li>)}</ul>{d.note && <p className="note">{lire(d.note)}</p>}
+      <h3>{t('Documents utilisés', 'Documents used')}</h3><ul className="liste">{d.documents.map(x => <li key={x.id}><a href={x.url} rel="noreferrer">{lisible(x.titre)}</a></li>)}</ul>{d.note && <p className="note">{champ(d, 'note')}</p>}
       <h3>{t('Contrôles automatiques', 'Automatic checks')}</h3><ul className="controles">{a.controles().map((c, i) => <li key={i} className={c.statut}><Icone nom={c.statut === 'ok' ? 'ok' : 'attention'} /><span>{c.libelle}<span className="cache">{c.statut === 'ok' ? t(' : conforme', ': pass') : t(' : écart à examiner', ': difference to review')}</span></span><span className="note">{c.detail}</span></li>)}</ul></>,
   };
   // Le classeur reprend le mémo tel qu'il est lu, modifications comprises.
@@ -135,25 +147,41 @@ export function Fiche({ slug, source }: { slug: string; source: string | null })
   return <FilContexte.Provider value={fil}>
     <style>{`@page { @top-left { content: ${css(`${d.nom} · SIREN ${d.siren}`)}; } @top-right { content: ${css(`${t('Édité le', 'Printed on')} ${dateLue(new Date().toISOString().slice(0, 10))}`)}; } @bottom-left { content: ${css(t('Document préparé automatiquement, à valider par un analyste.', 'Prepared automatically, to be validated by an analyst.'))}; } @bottom-right { content: "Page " counter(page) ${css(t(' sur ', ' of '))} counter(pages); } }`}</style>
     <div className={`fiche${ouvert ? ' avec-panneau' : ''}`}>
-      <nav className="sommaire" aria-label={t('Sommaire de la fiche', 'Memo contents')}><ol>{PARTIES.map(n => <li key={n}><button type="button" aria-current={active === n ? 'true' : undefined} onClick={() => { const s = document.getElementById(`partie-${n}`)!; s.scrollIntoView(); s.focus({ preventScroll: true }); setActive(n); }}><span>{numeroDe(n)}</span>{T[n]}</button></li>)}</ol></nav>
+      <nav className="sommaire" aria-label={t('Sommaire de la fiche', 'Memo contents')}><ol>{PARTIES.map(n => <li key={n}><button type="button" aria-current={active === n ? 'true' : undefined} onClick={() => { const s = document.getElementById(`partie-${n}`)!; s.scrollIntoView(); s.focus({ preventScroll: true }); setActive(n); }}><span>{num(n)}</span>{T(n)}</button></li>)}</ol></nav>
       <article>
-        <header className="entete"><div><h1>{d.nom}</h1><p>{metier || t('Secteur non renseigné', 'Sector not provided')}</p></div>
-          <div className="actions"><button type="button" className={`bouton${edition ? ' principal' : ''}`} aria-pressed={edition} onClick={() => setEdition(!edition)}>{edition ? t('Terminer', 'Done') : t('Modifier', 'Edit')}</button>
+        <header className="entete"><div><h1>{d.nom}</h1><p>{metier || t('Secteur non renseigné', 'Sector not provided')}{projet && <> · <strong>{champ(projet, 'libelle')}</strong>{a.projet!.objet && ` · ${a.projet!.objet}`}</>}</p></div>
+          <div className="actions">{typesPour(a.metier.id).length > 0 && <button type="button" className={`bouton${projet ? '' : ' accent'}`} aria-expanded={saisie === 'projet'} onClick={() => setSaisie(saisie === 'projet' ? null : 'projet')}>{projet ? t('Modifier le projet', 'Edit project') : t('Ajouter un projet', 'Add a project')}</button>}
+            {d.direct && <button type="button" className="bouton" aria-expanded={saisie === 'comptes'} onClick={() => setSaisie(saisie === 'comptes' ? null : 'comptes')}>{t('Compléter les comptes', 'Complete the accounts')}</button>}
+            <button type="button" className={`bouton${edition ? ' principal' : ''}`} aria-pressed={edition} onClick={() => setEdition(!edition)}>{edition ? t('Terminer', 'Done') : t('Modifier le texte', 'Edit text')}</button>
             <button type="button" className="bouton" title={t("Ouvre l'impression : choisissez « Enregistrer au format PDF »", 'Opens the print dialog: choose "Save as PDF"')} onClick={() => { setEdition(false); setTimeout(print, 60); }}>PDF</button>
-            <button type="button" className="bouton" onClick={() => telecharger(nomFichier(`memo-${slug}`), wb => remplirClasseur(wb, a, location.origin + location.pathname, lues))}>Excel</button></div></header>
+            <button type="button" className="bouton" onClick={() => telecharger(nomFichier(`memo-${slug}`), wb => remplirClasseur(wb, a, location.origin + location.pathname, lues, slug, avis[slug]))}>Excel</button></div></header>
         {(edition || nbModifs > 0) && <p className="etat" role="status">{edition ? t("Mode édition. Les changements s'enregistrent au fil de la frappe, dans ce navigateur.", 'Edit mode. Changes are saved as you type, in this browser.') : t(`Fiche modifiée par l'analyste : ${nbModifs} changement${nbModifs > 1 ? 's' : ''}.`, `Memo changed by the analyst: ${nbModifs} change${nbModifs > 1 ? 's' : ''}.`)}</p>}
 
-        <dl className="reperes"><div><dt>{t('Exercice clos le', 'Year ended')}</dt><dd>{cloture}</dd></div><div><dt>{t('Comptes', 'Accounts')}</dt><dd>{d.direct ? t(`${d.perimetre === 'social' ? 'Sociaux' : 'Consolidés'}, données ouvertes`, `${d.perimetre === 'social' ? 'Stand-alone' : 'Consolidated'}, open data`) : t('Consolidés, IFRS', 'Consolidated, IFRS')}</dd></div>
+        {saisie === 'projet' && <FormulaireProjet cle={slug} fermer={() => setSaisie(null)} />}{saisie === 'comptes' && <SaisieComptes key={`${a.dernier}${langue}`} fermer={() => setSaisie(null)} />}
+        {choisi && !projet && <p className="etat">{t(`Le type de projet saisi ne s'applique pas à ce métier (${champ(a.metier, 'libelle')}). Choisissez-en un autre avec « Ajouter un projet ».`, `The project type entered does not apply to this line of business (${champ(a.metier, 'libelle')}). Choose another with "Add a project".`)}</p>}
+
+        <dl className="reperes"><div><dt>{t('Exercice clos le', 'Year ended')}</dt><dd>{cloture}</dd></div><div><dt>{t('Comptes', 'Accounts')}</dt><dd>{d.direct ? d.vide ? t("Saisis par l'analyste", 'Entered by the analyst') : t(`${d.perimetre === 'social' ? 'Sociaux' : 'Consolidés'}, données ouvertes`, `${d.perimetre === 'social' ? 'Stand-alone' : 'Consolidated'}, open data`) : t('Consolidés, IFRS', 'Consolidated, IFRS')}</dd></div>
           <div><dt>SIREN</dt><dd className="tab">{d.siren.replace(/(\d{3})(?=\d)/g, '$1\u00a0')}</dd></div><div><dt>{t('Données du', 'Data as of')}</dt><dd>{dateLue(d.collecte)}</dd></div></dl>
         {majeures.map((x, i) => <p key={i} className="alerte-dossier"><Icone nom="attention" /><span><Motif x={x} /></span></p>)}
         <p className="mode-emploi note"><span className="surligneur">{t('Chaque chiffre souligné', 'Every underlined figure')}</span> {t('ouvre sa source à côté du texte, sans quitter la lecture.', 'opens its source next to the text, so you can keep reading.')}</p>
 
-        {PARTIES.map(n => <section key={n} id={`partie-${n}`} className="partie" tabIndex={-1} aria-labelledby={`titre-${n}`}><h2 id={`titre-${n}`}><span>{numeroDe(n)}</span>{T[n]}</h2>{contenu[n]}</section>)}
+        {PARTIES.map(n => <section key={n} id={`partie-${n}`} className="partie" tabIndex={-1} aria-labelledby={`titre-${n}`}><h2 id={`titre-${n}`}><span>{num(n)}</span>{T(n)}</h2>{contenu[n]}</section>)}
         <Annexe renvois={renvois} a={a} />
       </article>
       {ouvert && <Panneau pile={pile} clavier={clavier} fermer={fermer} retour={retour} />}
     </div>
   </FilContexte.Provider>;
+}
+
+/** Projet saisi ou modifié depuis la fiche. Celui d'un exemple peut être changé, puis rétabli. */
+function FormulaireProjet({ cle, fermer }: { cle: string; fermer: () => void }) {
+  const { a } = useFil(), etat = useEtat(), [b, setB] = useState(() => brouillonDe(a.projet && a.typeProjet ? a.projet : null, a.echelle.prefixe === 'k' ? 'k' : 'M')), [faute, setFaute] = useState<ReturnType<typeof lireProjet> | null>(null);
+  const envoyer = (e: React.FormEvent) => { e.preventDefault(); const r = lireProjet(b); if (r.erreur) return setFaute(r); if (!r.projet) return setFaute({ projet: null, erreur: { fr: 'Choisissez un type de projet.', en: 'Choose a type of project.' } }); saisirProjet(cle, r.projet); fermer(); setTimeout(() => document.getElementById('partie-projet')?.scrollIntoView(), 80); };
+  return <form className="operation" onSubmit={envoyer} noValidate><h3>{t('Projet à financer', 'Project to be financed')}</h3>
+    <SaisieProjet b={b} changer={x => { setB(x); setFaute(null); }} metier={a.metier.id} fautifs={faute?.champs} prefixe="fiche" /><ErreurSaisie texte={faute?.erreur} />
+    <div className="rang"><button type="submit" className="bouton principal">{t("Adapter l'analyse au projet", 'Adapt the analysis to the project')}</button><button type="button" className="lien" onClick={fermer}>{t('Annuler', 'Cancel')}</button>
+      {etat.projets[cle] && <button type="button" className="lien" onClick={() => { saisirProjet(cle, null); fermer(); }}>{exempleProjet(cle) ? t("Rétablir le projet d'exemple", 'Restore the sample project') : t('Retirer le projet', 'Remove the project')}</button>}</div>
+    <p className="note">{t('Le projet reste dans ce navigateur. Il n\u2019est envoyé nulle part.', 'The project stays in this browser. It is not sent anywhere.')}</p></form>;
 }
 
 function Regles({ resultats }: { resultats: ResultatRegle[] }) {
@@ -177,7 +205,7 @@ function Annexe({ renvois, a }: { renvois: Map<string, number>; a: Analyse }) {
       const x = a.valeur(id, ex), m = x.montant, doc = d.documents.find(z => z.id === m?.source.document);
       if (!m || x.valeur === null) return `${ex}${dp}${NON_DISPONIBLE()}`;
       const lieux = [...new Set(m.lignes.map(l => lieu(doc, l.page)))].filter(Boolean).join(', '), an = doc?.cloture.slice(0, 4) ?? '';
-      const modif = marque(x) ? ` (${t("modifié par l'analyste, valeur d'origine", 'changed by the analyst, original value')} ${x.origine == null ? NON_DISPONIBLE() : afficher({ ...x, valeur: x.origine }, a.echelle, true)})` : '';
+      const modif = marque(x, a) ? ` (${t("modifié par l'analyste, valeur d'origine", 'changed by the analyst, original value')} ${x.origine == null ? NON_DISPONIBLE() : afficher({ ...x, valeur: x.origine }, a.echelle, true)})` : '';
       return `${ex}${dp}${afficher(x, a.echelle, true)}${modif}, ${an === String(ex) ? t('document', 'document') : t('comparatif du document', 'comparative in document')} ${an}${lieux ? `, ${lieux}` : ''}${m.source.champ ? `, ${t('champ', 'field')} ${m.source.champ}` : m.lignes[0]?.libelle ? `, « ${m.lignes.map(l => l.libelle).join(' » + « ')} »` : ''}`;
     }).join('\n');
   };

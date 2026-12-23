@@ -1,0 +1,191 @@
+{
+  "id": "investissement",
+  "ordre": 3,
+  "_lisez_moi": "Voir PROJET.md. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement.",
+  "libelle": "Investissement : machines, usine, équipement",
+  "libelle_en": "Capital expenditure: machinery, plant, equipment",
+  "resume": "Crédit à moyen terme adossé à un équipement. On compare ce que l'investissement rapporte à ce qu'il coûte chaque année.",
+  "resume_en": "Medium-term loan backed by equipment. What the investment earns is compared with its annual cost.",
+  "metiers": ["entreprise","promotion","fonciere"],
+  "champs": [
+    {"id":"op_cout","libelle":"Coût de l'investissement, hors taxes","libelle_en":"Cost of the investment, excluding VAT","unite":"montant","requis":true},
+    {"id":"op_montant","libelle":"Crédit demandé","libelle_en":"Loan requested","unite":"montant","requis":true},
+    {"id":"op_duree","libelle":"Durée du crédit","libelle_en":"Loan term","unite":"annees","requis":true},
+    {"id":"op_taux","libelle":"Taux d'intérêt annuel","libelle_en":"Annual interest rate","unite":"pct","requis":true},
+    {"id":"op_apport","libelle":"Autofinancement","libelle_en":"Self-funding","unite":"montant","aide":"Pris sur la trésorerie","aide_en":"Taken from cash"},
+    {"id":"op_subvention","libelle":"Subventions et avances","libelle_en":"Grants and advances","unite":"montant"},
+    {"id":"op_ebe_plus","libelle":"EBE annuel supplémentaire attendu","libelle_en":"Expected additional annual EBITDA","unite":"montant","aide":"Vide si le projet remplace un équipement","aide_en":"Leave empty for a replacement"}
+  ],
+  "indicateurs": [
+    {"id":"op_emplois","theme":"operation","libelle":"Total des emplois","libelle_en":"Total uses","unite":"montant","formule":"op_cout"},
+    {"id":"op_ressources","theme":"operation","libelle":"Total des ressources","libelle_en":"Total sources","unite":"montant","formule":"op_montant + op_apport? + op_subvention?"},
+    {"id":"op_defaut","theme":"operation","libelle":"Écart entre emplois et ressources","libelle_en":"Gap between uses and sources","unite":"pct","formule":"max(op_emplois - op_ressources, op_ressources - op_emplois) / op_emplois"},
+    {"id":"op_part_apport","theme":"operation","libelle":"Apport / coût total","libelle_en":"Contribution / total cost","unite":"pct","formule":"op_apport / op_cout"},
+    {"id":"op_part_dette","theme":"operation","libelle":"Crédit / coût total","libelle_en":"Loan / total cost","unite":"pct","formule":"op_montant / op_cout"},
+    {
+      "id": "op_ebe",
+      "theme": "operation",
+      "libelle": "EBE après projet",
+      "libelle_en": "Pro forma EBITDA",
+      "unite": "montant",
+      "formule": "ebe + op_ebe_plus?",
+      "note": "L'EBE supplémentaire saisi est repris en année pleine. Sans saisie, l'EBE reste inchangé.",
+      "note_en": "The additional EBITDA entered is included on a full-year basis. If left empty, EBITDA is unchanged."
+    },
+    {"id":"op_retour","theme":"operation","libelle":"Durée de retour de l'investissement","libelle_en":"Payback period","unite":"annees","formule":"op_cout / op_ebe_plus"},
+    {"id":"op_dscr","theme":"operation","libelle":"EBE supplémentaire / service du crédit","libelle_en":"Additional EBITDA / debt service","unite":"fois","formule":"op_ebe_plus / op_service"},
+    {"id":"op_taille","theme":"operation","libelle":"Coût / investissements annuels habituels","libelle_en":"Cost / usual annual capital expenditure","unite":"fois","formule":"op_cout / capex"},
+    {"id":"op_levier_sans","theme":"operation","libelle":"Dette nette / EBE après projet, sans l'EBE attendu","libelle_en":"Pro forma net debt / EBITDA, without expected EBITDA","unite":"fois","formule":"op_dette_nette / ebe"}
+  ],
+  "tableaux": [
+    {"libelle":"Emplois et ressources","libelle_en":"Uses and sources","ids":["op_cout","op_montant","op_apport","op_subvention","op_ressources"],"forts":["op_cout","op_ressources"]},
+    {"libelle":"Rentabilité du projet","libelle_en":"Project return","ids":["op_ebe_plus","op_retour","op_amortissement","op_interets","op_service","op_dscr","op_taille","op_levier_sans"],"forts":["op_service"]}
+  ],
+  "avant_apres": [["dette_nette","op_dette_nette","",""],["ltv","op_ltv","","ltv"],["levier","op_levier","op_levier_b","levier"],["couv_interets","op_couv_interets","op_couv_b","couverture"],["couv_service","op_couv_service","",""]],
+  "regles": [
+    {
+      "id": "equilibre",
+      "sujet": "Équilibre du plan de financement",
+      "sujet_en": "Balance of the funding plan",
+      "libelle": "Écart entre emplois et ressources",
+      "libelle_en": "Gap between uses and sources",
+      "mesure": "op_defaut",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.1],"vigilance":[">",0.01]},
+      "preuve": {"fr":"Les ressources saisies s'élèvent à {{op_ressources}} pour des emplois de {{op_emplois}}.","en":"Sources entered amount to {{op_ressources}} against uses of {{op_emplois}}."},
+      "alerte": "Emplois et ressources ne s'équilibrent pas",
+      "alerte_en": "Uses and sources do not balance",
+      "question": "Quelle ressource complète le plan de financement, ou quel emploi manque ?",
+      "question_en": "Which source completes the funding plan, or which use is missing?"
+    },
+    {
+      "id": "service",
+      "sujet": "Capacité du groupe à rembourser",
+      "sujet_en": "Group's ability to repay",
+      "libelle": "Couverture du service de la dette après projet",
+      "libelle_en": "Pro forma debt service cover",
+      "mesure": "op_couv_service",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1],"vigilance":["<",1.2]},
+      "preuve": {"fr":"Après impôts, l'EBE du groupe couvre {{op_couv_service}} les échéances de l'année, projet compris.","en":"After tax, group EBITDA covers the year's maturities, project included, {{op_couv_service}}."},
+      "alerte": "Service de la dette du groupe mal couvert après projet",
+      "alerte_en": "Weak group debt service cover after the project",
+      "question": "Quelles échéances existantes seront refinancées, et avec quelle banque ?",
+      "question_en": "Which existing maturities will be refinanced, and with which bank?"
+    },
+    {
+      "id": "rentabilite",
+      "sujet": "Rentabilité propre du projet",
+      "sujet_en": "Stand-alone return of the project",
+      "libelle": "EBE supplémentaire / service du crédit",
+      "libelle_en": "Additional EBITDA / debt service",
+      "mesure": "op_dscr",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1],"vigilance":["<",1.2]},
+      "preuve": {"fr":"L'EBE attendu ({{op_ebe_plus}}) couvre {{op_dscr}} le service du crédit, pour un retour en {{op_retour}}.","en":"Expected EBITDA ({{op_ebe_plus}}) covers debt service {{op_dscr}}, with payback in {{op_retour}}."},
+      "alerte": "Le projet ne couvre pas, ou à peine, son propre crédit",
+      "alerte_en": "The project does not cover, or barely covers, its own loan",
+      "question": "Quelles commandes ou quels contrats soutiennent l'EBE attendu ?",
+      "question_en": "Which orders or contracts support the expected EBITDA?"
+    },
+    {
+      "id": "duree",
+      "sujet": "Durée du crédit et durée de vie du bien",
+      "sujet_en": "Loan term and useful life",
+      "libelle": "Durée du crédit",
+      "libelle_en": "Loan term",
+      "mesure": "op_duree",
+      "unite": "annees",
+      "niveaux": {"vigilance":[">",10]},
+      "preuve": {"fr":"Le crédit est demandé sur {{op_duree}}.","en":"The loan is requested over {{op_duree}}."},
+      "alerte": "Durée longue pour un équipement",
+      "alerte_en": "Long term for equipment",
+      "question": "Sur quelle durée le bien est-il amorti ?",
+      "question_en": "Over what period is the asset depreciated?"
+    },
+    {
+      "id": "taille",
+      "sujet": "Taille du projet",
+      "sujet_en": "Size of the project",
+      "libelle": "Coût / investissements annuels habituels",
+      "libelle_en": "Cost / usual annual capital expenditure",
+      "mesure": "op_taille",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",5],"vigilance":[">",2]},
+      "preuve": {"fr":"Le projet représente {{op_taille}} les investissements d'une année habituelle.","en":"The project represents {{op_taille}} a usual year's capital expenditure."},
+      "alerte": "Projet de grande taille pour l'entreprise",
+      "alerte_en": "Large project for the company",
+      "question": "Qui pilote le projet, et quelle marge est prévue pour les dépassements ?",
+      "question_en": "Who runs the project, and what allowance is made for overruns?"
+    },
+    {
+      "id": "liquidite",
+      "sujet": "Trésorerie restante",
+      "sujet_en": "Remaining cash",
+      "libelle": "Liquidité après apport / échéances de l'année",
+      "libelle_en": "Liquidity after contribution / maturities within the year",
+      "mesure": "op_couv_echeances",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",0.6],"vigilance":["<",1]},
+      "preuve": {
+        "fr": "Une fois l'apport versé, il reste {{op_treso_apres}} de liquidité, soit {{op_couv_echeances}} les échéances de l'année.",
+        "en": "Once the contribution is paid, {{op_treso_apres}} of liquidity remains, or {{op_couv_echeances}} maturities within the year."
+      },
+      "alerte": "Liquidité tendue une fois l'apport versé",
+      "alerte_en": "Tight liquidity once the contribution is paid",
+      "question": "Quel niveau de trésorerie la direction juge-t-elle nécessaire en cours d'année ?",
+      "question_en": "What minimum cash level does management consider necessary during the year?"
+    },
+    {
+      "id": "groupe_levier",
+      "sujet": "Endettement du groupe après projet",
+      "sujet_en": "Group debt after the project",
+      "libelle": "Dette nette / EBE après projet",
+      "libelle_en": "Pro forma net debt / EBITDA",
+      "mesure": "op_levier",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",4.5],"vigilance":[">",3.5]},
+      "preuve": {"fr":"La dette nette du groupe passe de {{levier}} à {{op_levier}} l'EBE.","en":"Group net debt moves from {{levier}} to {{op_levier}} EBITDA."},
+      "alerte": "Endettement du groupe élevé après projet",
+      "alerte_en": "High group leverage after the project",
+      "question": "Quel endettement la direction accepte-t-elle, et à quelle date compte-t-elle revenir au niveau actuel ?",
+      "question_en": "What level of debt does management accept, and by when does it expect to return to the current level?"
+    },
+    {
+      "id": "groupe_interets",
+      "sujet": "Charge d'intérêts après projet",
+      "sujet_en": "Interest burden after the project",
+      "libelle": "EBE / intérêts après projet",
+      "libelle_en": "Pro forma interest cover",
+      "mesure": "op_couv_interets",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1.5],"vigilance":["<",3]},
+      "preuve": {"fr":"L'EBE couvre les intérêts {{op_couv_interets}} après projet, contre {{couv_interets}} avant.","en":"EBITDA covers interest {{op_couv_interets}} after the project, against {{couv_interets}} before."},
+      "alerte": "Couverture des intérêts du groupe étroite après projet",
+      "alerte_en": "Thin group interest cover after the project",
+      "question": "Une couverture de taux est-elle prévue sur le nouveau crédit ?",
+      "question_en": "Is a rate hedge planned on the new loan?"
+    }
+  ],
+  "documenter": [
+    {"fr":"Nature du projet : capacité, productivité, remplacement ou mise aux normes","en":"Nature of the project: capacity, productivity, replacement or compliance","demander":{"fr":"Note technique et devis signés","en":"Technical note and signed quotes"}},
+    {"fr":"Calendrier : date de mise en service et montée en charge","en":"Timetable: commissioning date and ramp-up","demander":{"fr":"Planning, différé de remboursement souhaité","en":"Schedule, requested grace period"}},
+    {"fr":"Débouchés : la capacité ajoutée trouve-t-elle preneur ?","en":"Market: is there demand for the added capacity?","demander":{"fr":"Carnet de commandes, lettres de clients","en":"Order book, customer letters"}},
+    {"fr":"BFR supplémentaire lié à la croissance","en":"Additional working capital from growth","demander":{"fr":"Prévision de stocks et de créances après mise en service","en":"Inventory and receivables forecast after commissioning"}}
+  ],
+  "pieces": [
+    {"fr":"Devis et bons de commande","en":"Quotes and purchase orders"},
+    {"fr":"Compte de résultat prévisionnel avec et sans le projet","en":"Forecast income statement with and without the project"},
+    {"fr":"Accords de subvention ou d'avance remboursable","en":"Grant or repayable advance agreements"}
+  ],
+  "garanties": [
+    {"fr":"Gage sans dépossession ou privilège du prêteur sur l'équipement","en":"Non-possessory pledge or lender's lien on the equipment"},
+    {"fr":"Crédit-bail en variante : la banque reste propriétaire du bien","en":"Finance lease as an alternative: the bank keeps ownership"},
+    {"fr":"Garantie Bpifrance, si la société est éligible","en":"Bpifrance guarantee, if the company is eligible"}
+  ],
+  "covenants": [
+    {"fr":"Dette nette / EBE","en":"Net debt / EBITDA","ref":"op_levier"},
+    {"fr":"Capitaux propres / total bilan","en":"Equity / total assets","ref":"autonomie"},
+    {"fr":"Affectation du crédit : déblocage sur factures","en":"Use of proceeds: drawdown against invoices"}
+  ]
+}

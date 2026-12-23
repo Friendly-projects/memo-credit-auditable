@@ -1,0 +1,111 @@
+{
+  "id": "electromenager",
+  "nom": { "fr":"Petit équipement domestique","en":"Small domestic appliances" },
+  "societes": [],
+  "naf": ["27.5"],
+  "etudes": [
+    {
+      "id": "gifam-2025",
+      "editeur": "Gifam",
+      "titre": "Bilan 2025 de l'électroménager : l'innovation, principal moteur de croissance",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://www.gifam.fr/2026/02/12/bilan-2025-de-lelectromenager-linnovation-principal-moteur-de-croissance/",
+      "fichier": "electromenager-1.html"
+    },
+    {
+      "id": "niq-tendances-2027",
+      "editeur": "NIQ (GfK)",
+      "titre": "Consumer Tech Trends 2027: How to win when every purchase must be justified",
+      "date": "2026-08",
+      "langue": "en",
+      "url": "https://nielseniq.com/wp-content/uploads/sites/4/2026/08/Consumer-Tech-Trends-2027.pdf",
+      "fichier": "electromenager-2.pdf"
+    },
+    {
+      "id": "coface-distribution",
+      "editeur": "Coface",
+      "titre": "Retail: sector risk analysis",
+      "date": "2026-12",
+      "langue": "en",
+      "url": "https://www.coface.com/news-economy-and-insights/business-risk-dashboard/sector-risk-files/retail",
+      "fichier": "electromenager-3.html"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, le petit électroménager a atteint un record de 4,41 milliards d'euros de ventes en 2025, en hausse de 2,9 %. La progression vient notamment de l'entretien des sols (+9,2 %), tandis que les appareils de préparation culinaire reculent de 6,9 %.",
+      "en": "In France, sales of small domestic appliances reached a record €4.41 billion in 2025, up 2.9%. Growth came notably from floor care (+9.2%), while food preparation appliances fell 6.9%.",
+      "preuves": [
+        { "etude":"gifam-2025","page":null,"extrait":"un chiffre d’affaires global de 4,41 milliards d’euros" },
+        { "etude":"gifam-2025","page":null,"extrait":"une croissance de +2,9% en 2025 (vs 2024)" },
+        { "etude":"gifam-2025","page":null,"extrait":"une croissance de +9,2% en valeur" },
+        { "etude":"gifam-2025","page":null,"extrait":"(8% de la valeur du PEM) est en repli (-6,9% en valeur)" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "Les marques chinoises gagnent du terrain hors de leur marché national : dans les biens techniques et durables, téléphonie exclue, leur part des ventes est passée de 7,8 % au premier trimestre 2022 à 12,5 % au premier trimestre 2026. Ce périmètre mondial, plus large que le petit électroménager, exclut la Chine, l'Amérique du Nord et la Russie.",
+      "en": "Chinese brands are gaining ground outside their home market: in consumer technology and durable goods, excluding telecoms, their share of sales rose from 7.8% in the first quarter of 2022 to 12.5% in the first quarter of 2026. This global scope, wider than small appliances, excludes China, North America and Russia.",
+      "preuves": [
+        { "etude":"niq-tendances-2027","page":29,"extrait":"7.8 8.1 9.2 10.7 12.5" },
+        { "etude":"niq-tendances-2027","page":29,"extrait":"Share of all brands, Q1 2022–Q1 2026" },
+        { "etude":"niq-tendances-2027","page":29,"extrait":"Chinese brands' share of total T&D (without Telecom)" },
+        { "etude":"niq-tendances-2027","page":29,"extrait":"Global (excl. China, North America, and Russia) Tech & Durables sales value" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "En 2026, les fabricants de biens techniques et durables subissent la hausse de l'énergie, des carburants et des composants, et relèvent leurs prix plus vite que l'inflation. L'activité est aussi rythmée par les promotions : sept grandes opérations commerciales, étalées sur 15 semaines en 2025, concentrent 35 % des ventes annuelles de ces biens dans les pays étudiés.",
+      "en": "In 2026, makers of consumer technology and durable goods face higher energy, fuel and component costs, and are raising prices faster than inflation. Trading is also shaped by promotions: seven major sales events, spread over 15 weeks in 2025, account for 35% of annual sales of these goods in the countries studied.",
+      "preuves": [
+        { "etude":"niq-tendances-2027","page":5,"extrait":"Tech & Durables sales growth rate, Q1 2026 vs. Q1 2025" },
+        { "etude":"niq-tendances-2027","page":5,"extrait":"costs due to the soaring price of energy, fuel, and component parts" },
+        { "etude":"niq-tendances-2027","page":5,"extrait":"an increase in product prices above the rate of inflation" },
+        { "etude":"niq-tendances-2027","page":18,"extrait":"35% annual revenue (+4 points vs. 2021) Top 7 promotional events* covered 15 weeks" },
+        { "etude":"niq-tendances-2027","page":18,"extrait":"covered 15 weeks in 2025" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "En Chine, les primes à la reprise ont avancé des achats en 2025, ce qui devait freiner le marché du petit électroménager au premier semestre 2026. Côté clients, Coface juge élevé le risque de la distribution en Europe de l'Ouest et relève que ses défaillances sont proches ou au-dessus de leur niveau d'avant la pandémie dans la plupart des pays.",
+      "en": "In China, trade-in subsidies brought purchases forward into 2025, which was expected to hold back the small appliance market in the first half of 2026. On the customer side, Coface rates retail risk in Western Europe as high and notes that retail insolvencies are close to or above pre-pandemic levels in most countries.",
+      "preuves": [
+        { "etude":"niq-tendances-2027","page":11,"extrait":"China’s market is expected to see some" },
+        { "etude":"niq-tendances-2027","page":11,"extrait":"term drag in the first half of the year due to trade-in policies" },
+        { "etude":"niq-tendances-2027","page":10,"extrait":"Forecasting date: May 15, 2026" },
+        { "etude":"niq-tendances-2027","page":11,"extrait":"trade-in policies pulling demand forward into 2025" },
+        { "etude":"coface-distribution","page":null,"extrait":"Western Europe High risk" },
+        {
+          "etude": "coface-distribution",
+          "page": null,
+          "extrait": "retail insolvencies are oscillating close to or are above their already high pre-pandemic levels"
+        }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Pour 2026, NIQ prévoyait en mai une hausse de 7 % des ventes mondiales de petit électroménager, portée par l'innovation et par des prix élevés. Cette prévision, exprimée en dollars, est toutefois fortement influencée par les effets de change.",
+      "en": "In May, NIQ forecast 7% growth in global small appliance sales for 2026, driven by innovation and high prices. The forecast is expressed in US dollars, however, and is strongly influenced by currency effects.",
+      "preuves": [
+        { "etude":"niq-tendances-2027","page":11,"extrait":"with sales expected to grow by 7%" },
+        { "etude":"niq-tendances-2027","page":11,"extrait":"pricing is expected to remain elevated" },
+        { "etude":"niq-tendances-2027","page":10,"extrait":"Forecasting date: May 15, 2026" },
+        { "etude":"niq-tendances-2027","page":10,"extrait":"is heavily influenced by current currency impacts" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": 0.029,
+    "perimetre": { "fr":"marché français du petit électroménager, en valeur","en":"French small domestic appliance market, by value" },
+    "etude": "gifam-2025",
+    "page": null,
+    "extrait": "une croissance de +2,9% en 2025 (vs 2024)"
+  },
+  "credit": {
+    "fr": "Les ventes dépendent de quelques produits à succès, de la météo et des temps forts commerciaux, ce qui rend l'EBE variable et crée une pointe saisonnière de stocks et de BFR. La concurrence chinoise et la fragilité des distributeurs invitent à examiner la tenue des prix, la rotation des stocks et la qualité des créances clients.",
+    "en": "Sales depend on a few successful products, the weather and major sales events, which makes EBITDA variable and creates a seasonal peak in inventory and working capital. Chinese competition and fragile retailers call for a close look at pricing, inventory turnover and the quality of trade receivables."
+  }
+}

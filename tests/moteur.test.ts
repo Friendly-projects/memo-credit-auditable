@@ -1,12 +1,14 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
-import { Analyse, GRILLE, REGLES } from '../src/engine/analyse';
+import { Analyse } from '../src/engine/analyse';
 import { analyser, ecrire, evaluer, NonSignificatif } from '../src/engine/formule';
 import { formater, lisible, nombre } from '../src/engine/format';
 import { fixerLangue } from '../src/engine/langue';
-import { PARTIES, rediger } from '../src/engine/redaction';
+import { metier, METIERS, metierPourNaf } from '../src/engine/metiers';
+import { EXEMPLES_PROJET, PROJETS } from '../src/engine/projets';
+import { partiesDe, rediger } from '../src/engine/redaction';
 import { SECTEURS, secteurDe } from '../src/engine/secteurs';
-import type { Dossier } from '../src/engine/types';
+import type { Dossier, Projet } from '../src/engine/types';
 import { verifier } from '../src/engine/verificateur';
 
 afterEach(() => fixerLangue('fr'));
@@ -32,8 +34,8 @@ describe('formules', () => {
   });
   test('formule mal écrite refusée', () => { for (const f of ['a +', '(a', 'a b', 'a $ b']) expect(() => analyser(f)).toThrow(); });
   test('toutes les formules de configuration se lisent', () => {
-    for (const i of GRILLE.indicateurs) if (i.formule) analyser(i.formule);
-    for (const r of REGLES) analyser(r.mesure);
+    for (const m of METIERS) { for (const i of m.grille.indicateurs) if (i.formule) analyser(i.formule); for (const r of m.signaux.regles) analyser(r.mesure); }
+    for (const p of PROJETS) { for (const i of p.indicateurs) analyser(i.formule!); for (const r of p.regles) analyser(r.mesure); }
   });
   test('affichage français', () => { expect(nombre(-1234567.89, 1)).toBe('−1\u00a0234\u00a0567,9'); expect(nombre(-0.04, 1)).toBe('0,0'); });
   test('affichage anglais', () => {
@@ -60,6 +62,14 @@ describe('ratios de référence', () => {
     ['atos', 'levier_2025', (2263 + 315 + 22 + 162 - 1245) / 795],
     ['atos', 'dette_caf_2025', 2762 / 148],
     ['atos', 'marge_nette_2025', -1404 / 8001],
+    ['bnp-paribas', 'rbe_2025', 19849e6],
+    ['bnp-paribas', 'coef_exploitation_2025', (51223 - 19849) / 51223],
+    ['bnp-paribas', 'roe_2025', 12858 / 132173],
+    ['bnp-paribas', 'cout_risque_rel_2025', 3350 / 897358],
+    ['bnp-paribas', 'credits_depots_2025', 897358 / 1075564],
+    ['axa', 'dette_cp_2025', 15789 / (15789 + new Analyse(lire('axa')).valeur('capitaux_propres', 2025).valeur! / 1e6)],
+    ['gecina', 'marge_ebe_2025', 587588 / 712614],
+    ['nexity', 'marge_op_2025', 15038 / 2821010],
   ];
   test.each(cas)('%s %s', (slug, ref, attendu) => { expect(new Analyse(lire(slug)).resoudre(ref)!.valeur! / attendu).toBeCloseTo(1, 6); });
   test('Atos : rentabilité des capitaux propres négatifs non significative', () => {
@@ -93,7 +103,7 @@ describe.each(SLUGS)('dossier %s', slug => {
       expect(existsSync(`public/data/${slug}/${e.page}.webp`)).toBe(true); expect(d.documents.some(x => x.pages.some(p => p.id === e.page))).toBe(true);
     }
   });
-  test("le passage de l'EBE au flux libre tombe juste", () => {
+  test.runIf(a.metier.id === 'entreprise')("le passage de l'EBE au flux libre tombe juste", () => {
     for (const ex of a.exercices) {
       const v = (id: string) => a.valeur(id, ex).valeur ?? 0; if (a.valeur('autres_flux', ex).valeur === null) continue;
       expect(v('ebe') - v('var_bfr') - v('impots_payes') - v('autres_flux') - v('capex') - v('interets_fin')).toBeCloseTo(v('flux_libre'), 0);
@@ -103,11 +113,11 @@ describe.each(SLUGS)('dossier %s', slug => {
     fixerLangue(l); const a = new Analyse(d);
     const sections = rediger(a);
     // Les ratios et leurs commentaires sont un tableau : la partie n'a pas de texte.
-    expect(sections.map(s => s.id)).toEqual(PARTIES.filter(x => x !== 'ratios'));
+    expect(sections.map(s => s.id)).toEqual(partiesDe(a).filter(x => x !== 'ratios'));
     // Aucun reste de français dans le mémo anglais (les noms propres des secteurs sont traduits en configuration).
     if (l === 'en') expect(sections.map(s => s.titre + s.paragraphes.join(' ')).join(' ').replaceAll(d.nom, '')).not.toMatch(/ (le|les|du|est|avec|une?|sur) /);
     expect(sections.flatMap(s => verifier(s.paragraphes, a))).toEqual([]);
-    for (const s of sections.filter(x => ['rentabilite', 'structure', 'flux', 'liquidite'].includes(x.id))) {
+    for (const s of sections.filter(x => a.metier.parties.some(p => p.id === x.id))) {
       const phrases = s.paragraphes.join(' ').split(/\.(?=\s|$)/).filter(x => x.trim()).length;
       expect(phrases).toBeGreaterThanOrEqual(3); expect(phrases).toBeLessThanOrEqual(14);
     }
@@ -142,12 +152,6 @@ describe('profil et corrections', () => {
     expect(rediger(new Analyse(lire('maisons-du-monde')))[0].paragraphes.join(' ')).toContain("continuité d'exploitation");
   });
   test("une incertitude de continuité d'exploitation est rédhibitoire", () => expect(new Analyse(lire('maisons-du-monde')).alertes()[0].niveau).toBe('redhibitoire'));
-  test('opération envisagée : le levier après opération suit la saisie', () => {
-    const a = new Analyse(lire('legrand'), {}, { objet: 'test synthétique', montant: 1e9, duree: 5, taux: 0.04, refinance: 4e8 }), v = (id: string) => a.valeur(id, a.dernier).valeur!;
-    const ids = GRILLE.indicateurs.filter(i => i.theme === 'operation').map(i => i.id);
-    expect(ids.map(i => a.valeur(i, a.dernier).valeur)).toContain((v('dette_nette') + 6e8) / v('ebe'));
-    expect(rediger(a).flatMap(s => verifier(s.paragraphes, a))).toEqual([]);
-  });
   test("une correction se propage aux ratios et garde la valeur d'origine", () => {
     const d = lire('loreal'), avant = new Analyse(d), apres = new Analyse(d, { tresorerie_2025: 0 });
     const t = apres.valeur('tresorerie', 2025);
@@ -179,5 +183,81 @@ describe('études sectorielles', () => {
     for (const e of s.etudes) { expect(e.date).toMatch(/^20\d\d-\d\d$/); expect(e.url).toMatch(/^https:/); expect(preuves.some(p => p.etude === e.id)).toBe(true); }
     for (const p of [...s.points, s.credit]) { expect(p.fr.length).toBeGreaterThan(80); expect(p.en).not.toMatch(/ (le|les|du|est|avec|une?|sur) /); }
     expect(s.credit.fr + s.credit.en).not.toMatch(/\d/);
+  });
+});
+
+describe('métiers', () => {
+  test('le code NAF choisit la grille', () => {
+    for (const [naf, id] of [['64.19Z', 'banque'], ['65.12Z', 'assurance'], ['68.20B', 'fonciere'], ['41.10A', 'promotion'], ['70.10Z', 'entreprise'], ['64.20Z', 'entreprise'], [null, 'entreprise']] as const) expect(metierPourNaf(naf).id).toBe(id);
+  });
+  test('un métier connu ailleurs que dans son dossier est refusé', () => expect(() => metier('inconnu')).toThrow());
+  test.each(METIERS.map(m => [m.id, m] as const))('%s : chaque identifiant cité par la configuration existe', (_, m) => {
+    const existe = (id: string) => m.indicateurs.has(id) || m.postes.has(id), nu = (id: string) => id.replace(/^-/, '');
+    const cites = [...m.grille.trajectoire, ...m.grille.ratios, ...m.portefeuille, ...m.saisie, ...m.signaux.indispensables, ...m.signaux.axes.map(x => x.cle), ...m.parties.flatMap(p => [...(p.traces ?? []), ...(p.cascade ?? []), ...(p.faits?.ids ?? []), ...p.tableaux.flatMap(x => x.ids ?? [])]), ...m.sensibilite.faits.ids, ...m.sensibilite.lignes.flatMap(([a, b]) => [a, ...['a', 'b', 'c'].map(c => `${b}_${c}`)])].map(nu);
+    expect(cites.filter(id => !existe(id))).toEqual([]);
+    const regles = m.signaux.regles.map(r => r.id); expect([...m.signaux.suivi, ...m.signaux.axes.flatMap(x => [...x.regles, x.force])].filter(r => !regles.includes(r))).toEqual([]);
+    for (const i of m.grille.indicateurs) if (i.formule) for (const n of i.formule.match(/[a-z_]{2,}/g)!) if (!['max', 'min'].includes(n)) expect([i.id, n, existe(n)]).toEqual([i.id, n, true]);
+  });
+  test('une société sans compte public reçoit une fiche à compléter, dans chaque métier', () => {
+    const d = lire('vicat');
+    for (const m of METIERS) for (const l of ['fr', 'en'] as const) {
+      fixerLangue(l);
+      const vide: Dossier = { ...d, slug: 'x', metier: m.id, direct: true, vide: true, clotures: ['2024-12-31', '2025-12-31'], montants: [], documents: [], annexes: undefined, procedures: [] };
+      const a = new Analyse(vide); expect(rediger(a).flatMap(s => verifier(s.paragraphes, a))).toEqual([]);
+      const b = new Analyse(vide, Object.fromEntries(m.saisie.map(id => [`${id}_2025`, ['pct', 'fois'].includes(m.indicateurs.get(id)?.unite ?? '') ? 0.5 : 1e6]))); expect(rediger(b).flatMap(s => verifier(s.paragraphes, b))).toEqual([]);
+    }
+  });
+});
+
+// Montants synthétiques : ils ne décrivent aucun projet réel.
+describe('projets', () => {
+  const valeurs = (p: (typeof PROJETS)[number], echelle = 1e7) => Object.fromEntries(p.champs.map(c => [c.id, c.unite === 'montant' ? echelle : c.unite === 'annees' ? 7 : c.unite === 'pct' ? (c.id.includes('taux') ? 0.05 : 0.4) : 1]));
+  const societe: Record<string, string> = { entreprise: 'thermador', banque: 'bnp-paribas', assurance: 'axa', fonciere: 'gecina', promotion: 'nexity' };
+  test.each(PROJETS.map(p => [p.id, p] as const))('%s : identifiants connus, textes dans les deux langues, aucun nombre sans provenance', (_, p) => {
+    const ids = new Set([...p.champs, ...p.indicateurs].map(x => x.id));
+    for (const x of [...p.tableaux.flatMap(t => t.ids), ...p.avant_apres.flatMap(l => [l[1], l[2]]), ...p.covenants.map(c => c.ref ?? '')]) if (x.startsWith('op_')) expect([x, ids.has(x)]).toEqual([x, true]);
+    for (const m of p.metiers) for (const l of ['fr', 'en'] as const) for (const requis of [true, false]) {
+      fixerLangue(l);
+      const v = valeurs(p), projet: Projet = { type: p.id, objet: '', valeurs: requis ? Object.fromEntries(Object.entries(v).filter(([k]) => p.champs.find(c => c.id === k)!.requis)) : v }, a = new Analyse(lire(societe[m]), {}, projet), s = rediger(a);
+      expect(s[1].id).toBe('projet'); expect(s.flatMap(x => verifier(x.paragraphes, a))).toEqual([]);
+      const textes = [s[1].paragraphes.join(' '), ...a.reglesProjet().map(r => a.preuve(r.regle)).filter(x => x !== null) as string[]];
+      expect(textes.slice(1).flatMap(x => verifier([x], a))).toEqual([]);
+      if (l === 'en') expect(textes.join(' ')).not.toMatch(/ (le|les|du|est|avec|une?|sur) /);
+      for (const i of p.indicateurs) { const x = a.valeur(i.id, a.dernier); if (x.valeur !== null) expect([i.id, x.formule]).not.toEqual([i.id, expect.stringMatching(/[a-z]_[a-z]/)]); }
+      expect(textes.join(' ')).not.toMatch(/avis (favorable|défavorable)|nous recommandons|we recommend/i);
+    }
+  });
+  test("un type de projet qui ne convient pas au métier n'est pas calculé", () => {
+    const a = new Analyse(lire('bnp-paribas'), {}, { type: 'lbo', objet: '', valeurs: {} }); expect(a.typeProjet).toBeUndefined(); expect(rediger(a).some(s => s.id === 'projet')).toBe(false);
+  });
+  test("exemple de LBO : montants recalculés à la main, présenté comme fictif", () => {
+    const x = EXEMPLES_PROJET.find(e => e.cle === 'thermador~lbo')!, p = x.projet.valeurs, a = new Analyse(lire('thermador'), {}, x.projet), v = (id: string) => a.valeur(id, 2025).valeur!;
+    expect(x.avertissement).toMatchObject({ fr: expect.stringContaining('fictif'), en: expect.stringContaining('Fictitious') });
+    expect(v('op_emplois')).toBe(134e6); expect(v('op_ressources')).toBe(134e6);
+    expect(v('op_service')).toBeCloseTo(70e6 / 7 + 70e6 * 0.05, 2);
+    expect(v('op_dscr')).toBeCloseTo((20 - 3.5 - 2) / 13.5, 6);
+    expect(v('op_dscr_b')).toBeCloseTo((16 - 5.5) / 13.5, 6);
+    expect(v('op_dette_nette')).toBeCloseTo((40.182 + 11.477 - 96.963) * 1e6 + 70e6 + 10e6 + 54e6 + 10e6, 0);
+    expect(v('op_levier')).toBeCloseTo((v('dette_nette') + 144e6) / (71.224e6 + 20e6), 6);
+    expect(p.op_apport).toBeLessThan(v('tresorerie'));
+  });
+});
+
+// Une source incomplète est le cas courant : le mémo doit se lire quel que soit ce qui manque.
+describe('données incomplètes', () => {
+  /** Suite pseudo-aléatoire fixe : les mêmes postes manquent à chaque passage. */
+  const suite = (graine: number) => () => ((graine = (graine * 16807) % 2147483647) - 1) / 2147483646;
+  const slugs = readdirSync('societes');
+  test.each(slugs)('%s : aucune référence sans valeur, avec et sans projet', slug => {
+    const d = lire(slug), m = d.metier ?? 'entreprise', manques = new Set<string>(), types = PROJETS.filter(p => p.metiers.includes(m));
+    for (let i = 0; i < 24; i++) {
+      const alea = suite(i * 7919 + 13), garde = 0.2 + 0.6 * alea(), choisis = new Set([...new Set(d.montants.map(x => x.poste))].filter(() => alea() < garde)), p = i % 3 && types.length ? types[i % types.length] : null;
+      const troue: Dossier = { ...d, direct: i % 2 === 0, annexes: i % 4 === 0 ? undefined : d.annexes, montants: d.montants.filter(x => choisis.has(x.poste) && (alea() < 0.85 || x.exercice === 2025)) };
+      fixerLangue(i % 5 ? 'fr' : 'en');
+      const a = new Analyse(troue, {}, p && { type: p.id, objet: '', valeurs: Object.fromEntries(p.champs.filter(c => c.requis || alea() < 0.5).map(c => [c.id, c.unite === 'montant' ? 1e6 : c.unite === 'annees' ? 5 : 0.05])) });
+      for (const s of rediger(a)) for (const e of verifier(s.paragraphes, a)) manques.add(`${s.id}, essai ${i} : ${e}`);
+      for (const r of a.reglesProjet()) { const s = a.preuve(r.regle); if (s) for (const e of verifier([s], a)) manques.add(`${r.regle.id}, essai ${i} : ${e}`); }
+    }
+    expect([...manques]).toEqual([]);
   });
 });

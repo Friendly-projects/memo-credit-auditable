@@ -1,0 +1,347 @@
+{
+  "id": "lbo",
+  "ordre": 1,
+  "_lisez_moi": "Voir PROJET.md. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement.",
+  "libelle": "LBO : achat d'une société par une holding",
+  "libelle_en": "LBO: acquisition through a holding company",
+  "resume": "La dette est logée dans une holding et remboursée par les flux de la cible. On regarde d'abord si la cible peut porter cette dette seule.",
+  "resume_en": "Debt sits in a holding company and is repaid by the target's cash flow. The first question is whether the target can carry this debt alone.",
+  "metiers": ["entreprise","promotion","fonciere"],
+  "champs": [
+    {"id":"op_prix","libelle":"Prix des titres","libelle_en":"Purchase price of the shares","unite":"montant","requis":true},
+    {"id":"op_frais","libelle":"Frais d'acquisition","libelle_en":"Transaction costs","unite":"montant"},
+    {"id":"op_montant","libelle":"Crédit demandé","libelle_en":"Loan requested","unite":"montant","requis":true},
+    {"id":"op_duree","libelle":"Durée du crédit","libelle_en":"Loan term","unite":"annees","requis":true},
+    {"id":"op_taux","libelle":"Taux d'intérêt annuel","libelle_en":"Annual interest rate","unite":"pct","requis":true},
+    {"id":"op_vendeur","libelle":"Crédit vendeur ou dette mezzanine","libelle_en":"Vendor loan or mezzanine debt","unite":"montant","aide":"Remboursé après le crédit bancaire","aide_en":"Repaid after the bank loan"},
+    {"id":"op_apport","libelle":"Apport du groupe à la holding","libelle_en":"Group contribution to the holding","unite":"montant","requis":true,"aide":"Supposé pris sur sa trésorerie","aide_en":"Assumed to come from its cash"},
+    {"id":"op_cible_ca","libelle":"Chiffre d'affaires de la cible","libelle_en":"Target revenue","unite":"montant"},
+    {"id":"op_cible_ebe","libelle":"EBE de la cible","libelle_en":"Target EBITDA","unite":"montant","requis":true,"aide":"Normatif, retraité de la rémunération des dirigeants","aide_en":"Normalised, adjusted for owner compensation"},
+    {"id":"op_cible_dette","libelle":"Dette nette de la cible conservée","libelle_en":"Target net debt kept in place","unite":"montant","aide":"Vide si elle est remboursée ou nulle","aide_en":"Leave empty if repaid or nil"},
+    {"id":"op_cible_impots","libelle":"Impôt annuel de la cible","libelle_en":"Target annual tax","unite":"montant"},
+    {"id":"op_cible_capex","libelle":"Investissements annuels de la cible","libelle_en":"Target annual capital expenditure","unite":"montant"}
+  ],
+  "indicateurs": [
+    {"id":"op_dette_brute","theme":"operation","libelle":"Dette brute après projet","libelle_en":"Pro forma gross debt","unite":"montant","formule":"dette_fin + op_montant + op_vendeur? + op_cible_dette?","note":"Utilisée quand la trésorerie n'est pas connue. L'apport n'y figure pas.","note_en":"Used when cash is not known. The contribution is not included."},
+    {
+      "id": "op_ve",
+      "theme": "operation",
+      "libelle": "Valeur d'entreprise de la cible",
+      "libelle_en": "Enterprise value of the target",
+      "unite": "montant",
+      "formule": "op_prix + op_cible_dette?",
+      "note": "Prix des titres et dette nette conservée.",
+      "note_en": "Purchase price plus net debt kept in place."
+    },
+    {"id":"op_multiple","theme":"operation","libelle":"Valeur d'entreprise / EBE de la cible","libelle_en":"Enterprise value / target EBITDA","unite":"fois","formule":"op_ve / op_cible_ebe"},
+    {"id":"op_marge_cible","theme":"operation","libelle":"Marge d'EBE de la cible","libelle_en":"Target EBITDA margin","unite":"pct","formule":"op_cible_ebe / op_cible_ca"},
+    {"id":"op_emplois","theme":"operation","libelle":"Total des emplois","libelle_en":"Total uses","unite":"montant","formule":"op_prix + op_frais?"},
+    {"id":"op_ressources","theme":"operation","libelle":"Total des ressources","libelle_en":"Total sources","unite":"montant","formule":"op_montant + op_vendeur? + op_apport?"},
+    {"id":"op_defaut","theme":"operation","libelle":"Écart entre emplois et ressources","libelle_en":"Gap between uses and sources","unite":"pct","formule":"max(op_emplois - op_ressources, op_ressources - op_emplois) / op_emplois"},
+    {"id":"op_part_apport","theme":"operation","libelle":"Apport / total des emplois","libelle_en":"Contribution / total uses","unite":"pct","formule":"op_apport / op_emplois"},
+    {"id":"op_poids_ebe","theme":"operation","libelle":"Poids de la cible dans l'EBE réuni","libelle_en":"Target share of combined EBITDA","unite":"pct","formule":"op_cible_ebe / op_ebe"},
+    {"id":"op_poids_ca","theme":"operation","libelle":"Chiffre d'affaires de la cible / acquéreur","libelle_en":"Target revenue / acquirer revenue","unite":"pct","formule":"op_cible_ca / ca"},
+    {
+      "id": "op_flux_cible",
+      "theme": "operation",
+      "libelle": "Flux de la cible disponible pour la dette",
+      "libelle_en": "Target cash flow available for debt service",
+      "unite": "montant",
+      "formule": "op_cible_ebe - op_cible_impots? - op_cible_capex?",
+      "note": "EBE moins impôt et investissements de la cible. Avant variation du BFR et intérêts de la dette qu'elle conserve.",
+      "note_en": "EBITDA less target tax and capital expenditure. Before working capital changes and interest on debt it keeps."
+    },
+    {
+      "id": "op_dette_nette",
+      "theme": "operation",
+      "libelle": "Dette nette après projet, cible comprise",
+      "libelle_en": "Pro forma net debt, target included",
+      "unite": "montant",
+      "formule": "dette_nette + op_montant + op_vendeur? + op_apport? + op_cible_dette?",
+      "note": "Dette d'acquisition, crédit vendeur, apport prélevé sur la trésorerie et dette de la cible. L'apport est supposé pris sur la trésorerie du groupe.",
+      "note_en": "Acquisition debt, vendor loan, contribution taken from cash and target debt. The contribution is assumed to come from group cash."
+    },
+    {
+      "id": "op_ebe",
+      "theme": "operation",
+      "libelle": "EBE après projet, cible comprise",
+      "libelle_en": "Pro forma EBITDA, target included",
+      "unite": "montant",
+      "formule": "ebe + op_cible_ebe",
+      "note": "Somme des deux EBE, sans synergie.",
+      "note_en": "Sum of both EBITDAs, without synergies."
+    },
+    {"id":"op_levier_acq","theme":"operation","libelle":"Dette d'acquisition et de la cible / EBE de la cible","libelle_en":"Acquisition and target debt / target EBITDA","unite":"fois","formule":"(op_montant + op_vendeur? + op_cible_dette?) / op_cible_ebe"},
+    {
+      "id": "op_dscr",
+      "theme": "operation",
+      "libelle": "Couverture du service de la dette par la cible (DSCR)",
+      "libelle_en": "Debt service cover by the target (DSCR)",
+      "unite": "fois",
+      "formule": "op_flux_cible / op_service",
+      "note": "Hors crédit vendeur, supposé remboursé in fine.",
+      "note_en": "Excluding the vendor loan, assumed to be repaid at maturity."
+    },
+    {
+      "id": "op_dscr_b",
+      "theme": "operation",
+      "libelle": "DSCR, EBE de la cible en baisse marquée",
+      "libelle_en": "DSCR, marked fall in target EBITDA",
+      "unite": "fois",
+      "formule": "(op_cible_ebe * (1 - choc_b) - op_cible_impots? - op_cible_capex?) / op_service",
+      "note": "Impôt et investissements inchangés, par prudence.",
+      "note_en": "Tax and capital expenditure unchanged, as a conservative view."
+    },
+    {
+      "id": "op_marge_dscr",
+      "theme": "operation",
+      "libelle": "Baisse d'EBE de la cible possible avant un DSCR de 1",
+      "libelle_en": "Fall in target EBITDA before DSCR reaches 1",
+      "unite": "pct",
+      "formule": "1 - (op_service + op_cible_impots? + op_cible_capex?) / op_cible_ebe"
+    }
+  ],
+  "tableaux": [
+    {"libelle":"Emplois et ressources","libelle_en":"Uses and sources","ids":["op_prix","op_frais","op_emplois","op_montant","op_vendeur","op_apport","op_ressources"],"forts":["op_emplois","op_ressources"]},
+    {"libelle":"La cible et son prix","libelle_en":"Target and price","ids":["op_cible_ca","op_cible_ebe","op_marge_cible","op_cible_dette","op_ve","op_multiple","op_poids_ca","op_poids_ebe"],"forts":["op_ve"]},
+    {
+      "libelle": "Remboursement de la dette d'acquisition par la cible",
+      "libelle_en": "Repayment of acquisition debt by the target",
+      "ids": ["op_cible_ebe","op_cible_impots","op_cible_capex","op_flux_cible","op_amortissement","op_interets","op_service","op_dscr","op_dscr_b","op_marge_dscr"],
+      "forts": ["op_flux_cible","op_service","op_dscr"]
+    }
+  ],
+  "avant_apres": [["dette_nette","op_dette_nette","",""],["ltv","op_ltv","","ltv"],["levier","op_levier","op_levier_b","levier"],["couv_interets","op_couv_interets","op_couv_b","couverture"],["couv_service","op_couv_service","",""]],
+  "regles": [
+    {
+      "id": "equilibre",
+      "sujet": "Équilibre du plan de financement",
+      "sujet_en": "Balance of the funding plan",
+      "libelle": "Écart entre emplois et ressources",
+      "libelle_en": "Gap between uses and sources",
+      "mesure": "op_defaut",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.1],"vigilance":[">",0.01]},
+      "preuve": {"fr":"Les ressources saisies s'élèvent à {{op_ressources}} pour des emplois de {{op_emplois}}.","en":"Sources entered amount to {{op_ressources}} against uses of {{op_emplois}}."},
+      "alerte": "Emplois et ressources ne s'équilibrent pas",
+      "alerte_en": "Uses and sources do not balance",
+      "question": "Quelle ressource complète le plan de financement, ou quel emploi manque ?",
+      "question_en": "Which source completes the funding plan, or which use is missing?"
+    },
+    {
+      "id": "dscr",
+      "sujet": "Capacité de la cible à rembourser seule",
+      "sujet_en": "Target's ability to repay alone",
+      "libelle": "DSCR de la cible",
+      "libelle_en": "Target DSCR",
+      "mesure": "op_dscr",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1],"vigilance":["<",1.2]},
+      "preuve": {"fr":"La cible dégage {{op_flux_cible}} par an face à {{op_service}} de service, soit un DSCR de {{op_dscr}}.","en":"The target generates {{op_flux_cible}} a year against debt service of {{op_service}}, a DSCR of {{op_dscr}}."},
+      "alerte": "La cible couvre à peine, ou ne couvre pas, le service de la dette d'acquisition",
+      "alerte_en": "The target barely covers, or does not cover, acquisition debt service",
+      "question": "Le groupe s'engage-t-il à compléter les remboursements, et par quel mécanisme ?",
+      "question_en": "Does the group commit to topping up repayments, and through what mechanism?"
+    },
+    {
+      "id": "dscr_degrade",
+      "sujet": "Résistance à une baisse d'activité de la cible",
+      "sujet_en": "Resilience to a downturn at the target",
+      "libelle": "Baisse d'EBE possible avant un DSCR de 1",
+      "libelle_en": "Fall in EBITDA before DSCR reaches 1",
+      "mesure": "op_marge_dscr",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0.05],"vigilance":["<",0.2]},
+      "preuve": {
+        "fr": "L'EBE de la cible peut baisser de {{op_marge_dscr}} avant de ne plus couvrir la dette. S'il baisse de {{choc_b}}, le DSCR tombe à {{op_dscr_b}}.",
+        "en": "Target EBITDA can fall by {{op_marge_dscr}} before it no longer covers debt. If it falls by {{choc_b}}, DSCR drops to {{op_dscr_b}}."
+      },
+      "alerte": "Marge réduite avant un défaut de couverture",
+      "alerte_en": "Limited headroom before cover falls short",
+      "question": "Quel a été l'EBE de la cible au plus bas des dix dernières années ?",
+      "question_en": "What was the target's lowest EBITDA over the last ten years?"
+    },
+    {
+      "id": "levier_acq",
+      "sujet": "Dette portée par la cible",
+      "sujet_en": "Debt carried by the target",
+      "libelle": "Dette d'acquisition et de la cible / EBE de la cible",
+      "libelle_en": "Acquisition and target debt / target EBITDA",
+      "mesure": "op_levier_acq",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",6],"vigilance":[">",4]},
+      "preuve": {"fr":"Dette bancaire, crédit vendeur et dette conservée représentent {{op_levier_acq}} l'EBE de la cible.","en":"Bank debt, vendor loan and retained debt represent {{op_levier_acq}} target EBITDA."},
+      "alerte": "Dette d'acquisition élevée au regard de l'EBE de la cible",
+      "alerte_en": "High acquisition debt relative to target EBITDA",
+      "question": "Quelle part de la dette peut être remboursée in fine ou différée ?",
+      "question_en": "How much of the debt can be repaid at maturity or deferred?"
+    },
+    {
+      "id": "prix",
+      "sujet": "Prix payé",
+      "sujet_en": "Price paid",
+      "libelle": "Valeur d'entreprise / EBE de la cible",
+      "libelle_en": "Enterprise value / target EBITDA",
+      "mesure": "op_multiple",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",12],"vigilance":[">",8]},
+      "preuve": {"fr":"La cible est valorisée {{op_ve}}, soit {{op_multiple}} son EBE.","en":"The target is valued at {{op_ve}}, or {{op_multiple}} its EBITDA."},
+      "alerte": "Multiple d'acquisition élevé",
+      "alerte_en": "High acquisition multiple",
+      "question": "Sur quelles transactions comparables le prix s'appuie-t-il, et quel EBE retient-il ?",
+      "question_en": "Which comparable transactions support the price, and which EBITDA does it use?"
+    },
+    {
+      "id": "apport",
+      "sujet": "Effort de l'emprunteur",
+      "sujet_en": "Borrower contribution",
+      "libelle": "Apport / coût total",
+      "libelle_en": "Equity contribution / total cost",
+      "mesure": "op_part_apport",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0.2],"vigilance":["<",0.3]},
+      "preuve": {"fr":"L'apport représente {{op_part_apport}} du coût total, soit {{op_apport}}.","en":"The equity contribution is {{op_part_apport}} of total cost, or {{op_apport}}."},
+      "alerte": "Apport faible au regard du coût du projet",
+      "alerte_en": "Low equity contribution relative to project cost",
+      "question": "D'où vient l'apport, et est-il disponible à la signature ?",
+      "question_en": "Where does the equity contribution come from, and is it available at signing?"
+    },
+    {
+      "id": "duree",
+      "sujet": "Durée de la dette",
+      "sujet_en": "Term of the debt",
+      "libelle": "Durée du crédit",
+      "libelle_en": "Loan term",
+      "mesure": "op_duree",
+      "unite": "annees",
+      "niveaux": {"vigilance":[">",7]},
+      "preuve": {"fr":"Le crédit est demandé sur {{op_duree}}, pour un remboursement de {{op_amortissement}} par an.","en":"The loan is requested over {{op_duree}}, with repayments of {{op_amortissement}} a year."},
+      "alerte": "Durée longue pour une dette d'acquisition amortissable",
+      "alerte_en": "Long term for amortising acquisition debt",
+      "question": "Le plan d'affaires de la cible couvre-t-il toute la durée du crédit ?",
+      "question_en": "Does the target's business plan cover the full term of the loan?"
+    },
+    {
+      "id": "taille",
+      "sujet": "Taille de la cible",
+      "sujet_en": "Size of the target",
+      "libelle": "Poids de la cible dans l'EBE réuni",
+      "libelle_en": "Target share of combined EBITDA",
+      "mesure": "op_poids_ebe",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.5],"vigilance":[">",0.3]},
+      "preuve": {"fr":"La cible apporterait {{op_poids_ebe}} de l'EBE réuni.","en":"The target would contribute {{op_poids_ebe}} of combined EBITDA."},
+      "alerte": "Cible de grande taille pour l'acquéreur",
+      "alerte_en": "Large target for the acquirer",
+      "question": "Qui dirige l'intégration, et quelles acquisitions comparables le groupe a-t-il déjà menées ?",
+      "question_en": "Who leads the integration, and what comparable acquisitions has the group completed?"
+    },
+    {
+      "id": "liquidite",
+      "sujet": "Trésorerie restante",
+      "sujet_en": "Remaining cash",
+      "libelle": "Liquidité après apport / échéances de l'année",
+      "libelle_en": "Liquidity after contribution / maturities within the year",
+      "mesure": "op_couv_echeances",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",0.6],"vigilance":["<",1]},
+      "preuve": {
+        "fr": "Une fois l'apport versé, il reste {{op_treso_apres}} de liquidité, soit {{op_couv_echeances}} les échéances de l'année.",
+        "en": "Once the contribution is paid, {{op_treso_apres}} of liquidity remains, or {{op_couv_echeances}} maturities within the year."
+      },
+      "alerte": "Liquidité tendue une fois l'apport versé",
+      "alerte_en": "Tight liquidity once the contribution is paid",
+      "question": "Quel niveau de trésorerie la direction juge-t-elle nécessaire en cours d'année ?",
+      "question_en": "What minimum cash level does management consider necessary during the year?"
+    },
+    {
+      "id": "groupe_levier",
+      "sujet": "Endettement du groupe après projet",
+      "sujet_en": "Group debt after the project",
+      "libelle": "Dette nette / EBE après projet",
+      "libelle_en": "Pro forma net debt / EBITDA",
+      "mesure": "op_levier",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",4.5],"vigilance":[">",3.5]},
+      "preuve": {"fr":"La dette nette du groupe passe de {{levier}} à {{op_levier}} l'EBE.","en":"Group net debt moves from {{levier}} to {{op_levier}} EBITDA."},
+      "alerte": "Endettement du groupe élevé après projet",
+      "alerte_en": "High group leverage after the project",
+      "question": "Quel endettement la direction accepte-t-elle, et à quelle date compte-t-elle revenir au niveau actuel ?",
+      "question_en": "What level of debt does management accept, and by when does it expect to return to the current level?"
+    },
+    {
+      "id": "groupe_interets",
+      "sujet": "Charge d'intérêts après projet",
+      "sujet_en": "Interest burden after the project",
+      "libelle": "EBE / intérêts après projet",
+      "libelle_en": "Pro forma interest cover",
+      "mesure": "op_couv_interets",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1.5],"vigilance":["<",3]},
+      "preuve": {"fr":"L'EBE couvre les intérêts {{op_couv_interets}} après projet, contre {{couv_interets}} avant.","en":"EBITDA covers interest {{op_couv_interets}} after the project, against {{couv_interets}} before."},
+      "alerte": "Couverture des intérêts du groupe étroite après projet",
+      "alerte_en": "Thin group interest cover after the project",
+      "question": "Une couverture de taux est-elle prévue sur le nouveau crédit ?",
+      "question_en": "Is a rate hedge planned on the new loan?"
+    }
+  ],
+  "documenter": [
+    {
+      "fr": "Raison industrielle : ce que la cible apporte que le groupe ne peut pas développer seul",
+      "en": "Industrial rationale: what the target brings that the group cannot build alone",
+      "demander": {"fr":"Note de présentation du projet, recouvrement des clients, des gammes et des sites","en":"Project presentation, overlap of customers, product ranges and sites"}
+    },
+    {
+      "fr": "Concurrence : le rachat d'un concurrent peut relever du contrôle des concentrations",
+      "en": "Competition: buying a competitor may fall under merger control",
+      "demander": {"fr":"Analyse de l'avocat sur les seuils de notification et le calendrier","en":"Counsel's analysis of notification thresholds and timetable"}
+    },
+    {
+      "fr": "Qualité de l'EBE : part récurrente, clients qui pourraient partir au changement de propriétaire",
+      "en": "Quality of EBITDA: recurring share, customers who could leave on a change of owner",
+      "demander": {"fr":"Audit financier d'acquisition, poids des dix premiers clients, clauses de changement de contrôle","en":"Financial due diligence, weight of the top ten customers, change-of-control clauses"}
+    },
+    {
+      "fr": "Hommes clés de la cible et sort du cédant",
+      "en": "Key people at the target and role of the seller",
+      "demander": {"fr":"Contrats des dirigeants, durée d'accompagnement, clause de non-concurrence","en":"Management contracts, handover period, non-compete clause"}
+    },
+    {
+      "fr": "Remontée des dividendes de la cible vers la holding",
+      "en": "Upstreaming of dividends from the target to the holding",
+      "demander": {"fr":"Report à nouveau de la cible, autres associés, régime d'intégration fiscale prévu","en":"Target retained earnings, minority shareholders, planned tax consolidation"}
+    },
+    {
+      "fr": "Assistance financière : la cible ne peut pas garantir l'achat de ses propres titres (article L. 225-216 du Code de commerce)",
+      "en": "Financial assistance: the target may not secure the purchase of its own shares (article L. 225-216 of the French Commercial Code)",
+      "demander": {"fr":"Schéma des garanties validé par l'avocat","en":"Security package validated by counsel"}
+    },
+    {
+      "fr": "Synergies : elles ne figurent dans aucun calcul de cette fiche",
+      "en": "Synergies: they are not included in any calculation in this memo",
+      "demander": {"fr":"Chiffrage, coût de mise en œuvre et calendrier des synergies","en":"Quantification, implementation cost and timetable of synergies"}
+    }
+  ],
+  "pieces": [
+    {"fr":"Lettre d'intention ou protocole de cession signé","en":"Signed letter of intent or share purchase agreement"},
+    {"fr":"Trois derniers exercices et situation récente de la cible","en":"Last three years and recent interim accounts of the target"},
+    {"fr":"Rapports d'audit d'acquisition : financier, fiscal, social, juridique","en":"Due diligence reports: financial, tax, employment, legal"},
+    {"fr":"Plan d'affaires de la cible sur la durée du crédit, avec un scénario dégradé","en":"Target business plan over the term of the loan, with a downside case"},
+    {"fr":"Organigramme avant et après, statuts de la holding","en":"Group chart before and after, holding company articles"},
+    {"fr":"Convention de crédit vendeur et de subordination, s'il y a lieu","en":"Vendor loan and subordination agreements, if any"}
+  ],
+  "garanties": [
+    {"fr":"Nantissement des titres de la cible","en":"Pledge over the target's shares"},
+    {"fr":"Garantie d'actif et de passif reçue du cédant, déléguée à la banque","en":"Seller's warranties, assigned to the bank"},
+    {"fr":"Assurance décès et invalidité sur les hommes clés","en":"Key person life and disability insurance"},
+    {"fr":"Caution ou lettre de confort du groupe acquéreur","en":"Guarantee or comfort letter from the acquiring group"},
+    {"fr":"Garantie Bpifrance de la transmission, si la société est éligible","en":"Bpifrance transfer guarantee, if the company is eligible"}
+  ],
+  "covenants": [
+    {"fr":"Dette nette / EBE du groupe, testée chaque année","en":"Group net debt / EBITDA, tested annually","ref":"op_levier"},
+    {"fr":"Couverture du service de la dette par les flux de la cible","en":"Debt service cover by target cash flow","ref":"op_dscr"},
+    {"fr":"Dette d'acquisition / EBE de la cible, en palier décroissant","en":"Acquisition debt / target EBITDA, stepping down","ref":"op_levier_acq"},
+    {"fr":"Plafond de distribution tant que le crédit court, plafond d'investissement","en":"Cap on distributions while the loan is outstanding, cap on capital expenditure"},
+    {"fr":"Remboursement anticipé en cas de changement de contrôle ou de cession d'actifs","en":"Mandatory prepayment on change of control or asset disposals"}
+  ]
+}

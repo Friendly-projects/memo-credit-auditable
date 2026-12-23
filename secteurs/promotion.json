@@ -1,0 +1,99 @@
+{
+  "id": "promotion",
+  "nom": { "fr":"Promotion immobilière","en":"Property development" },
+  "societes": ["nexity"],
+  "naf": ["41.10","68.10"],
+  "etudes": [
+    {
+      "id": "fpi-t3-2026",
+      "editeur": "Fédération des promoteurs immobiliers (FPI)",
+      "titre": "Les chiffres du logement neuf, 3e trimestre 2026, dossier de presse",
+      "date": "2026-11",
+      "langue": "fr",
+      "url": "https://fpifranceprodcellar.cellar-c2.services.clever-cloud.com/public/media/file/20261112_DOSSIER%20PRESSE%20FPI_Chiffres%20T3%202026_DP_rapport.pdf",
+      "fichier": "promotion-1.pdf"
+    },
+    {
+      "id": "insee-ir258",
+      "editeur": "Insee",
+      "titre": "Informations Rapides n° 258 : enquête trimestrielle dans la promotion immobilière, octobre 2026",
+      "date": "2026-10",
+      "langue": "fr",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/version-html/9096575/IR258_TrimPromoImmo_oct26.pdf",
+      "fichier": "promotion-2.pdf"
+    },
+    {
+      "id": "sdes-ecln-t3-2026",
+      "editeur": "SDES, service statistique du ministère chargé du logement",
+      "titre": "Commercialisation des logements neufs, vente aux particuliers au 3e trimestre 2026",
+      "date": "2026-11",
+      "langue": "fr",
+      "url": "https://www.statistiques.developpement-durable.gouv.fr/commercialisation-des-logements-neufs-vente-aux-particuliers-au-3e-trimestre-2026",
+      "fichier": "promotion-3.html"
+    },
+    {
+      "id": "ffb-2027",
+      "editeur": "Fédération française du bâtiment (FFB)",
+      "titre": "Re-chute du bâtiment en 2027",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.ffbatiment.fr/actualites-batiment/presse/rechute-batiment-2027",
+      "fichier": "promotion-4.html"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, la FPI compte 97 270 ventes de logements neufs en 2025, contre 103 481 en 2024. Le recul s'accélère : 16,6 % sur les neuf premiers mois de 2026 par rapport à la même période de 2025, et 24,4 % au seul troisième trimestre. Les ventes en bloc aux bailleurs et aux institutionnels y chutent de 39,6 %.",
+      "en": "In France, the developers' federation FPI counts 97,270 new-home sales in 2025, against 103,481 in 2024. The decline is accelerating: 16.6% over the first nine months of 2026 compared with the same period of 2025, and 24.4% in the third quarter alone. Bulk sales to landlords and institutions fell 39.6% in that quarter.",
+      "preuves": [
+        { "etude":"fpi-t3-2026","page":9,"extrait":"Total des ventes de logements neufs 103 481 22 255" },
+        { "etude":"fpi-t3-2026","page":9,"extrait":"19 975 30 132 97 270 20 329 20 533 15 102 -24,4% -16,6%" },
+        { "etude":"fpi-t3-2026","page":9,"extrait":"Les ventes en bloc reculent de -39,6 % au T3 2026" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "Les promoteurs se disputent une demande réduite : fin septembre 2026, 90 267 logements neufs sont à la vente en France, soit 22 mois de ventes au détail selon la FPI. La pression se voit sur les prix : dans l'enquête de l'Insee d'octobre 2026, le solde d'opinion sur le prix moyen des logements mis en vente tombe à -24, pour une moyenne de longue période de 6.",
+      "en": "Developers compete for shrinking demand: at the end of September 2026, 90,267 new homes were on sale in France, or 22 months of retail sales according to the FPI. Prices show the pressure: in Insee's October 2026 survey, the balance of opinion on the average price of homes put on sale falls to -24, against a long-run average of 6.",
+      "preuves": [
+        { "etude":"fpi-t3-2026","page":12,"extrait":"86 437 92 947 90 267 +3,7%" },
+        { "etude":"fpi-t3-2026","page":12,"extrait":"18,9 20,3 20,1 21,9 22" },
+        { "etude":"insee-ir258","page":2,"extrait":"Prix moyen des logements mis en vente 6 -10 -12 -15 -24" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "En France, la part « matériaux » de l'index de coût du bâtiment augmente de 4,6 % entre février et octobre 2026, soit 1,4 fois plus vite que l'inflation, selon la FFB. Le crédit renchérit aussi l'achat : la FPI relève un taux moyen des prêts à l'habitat de 3,32 % au troisième trimestre 2026.",
+      "en": "In France, the materials component of the building cost index rose 4.6% between February and October 2026, 1.4 times faster than inflation, according to the FFB. Credit also makes buying dearer: the FPI reports an average home loan rate of 3.32% in the third quarter of 2026.",
+      "preuves": [
+        { "etude":"ffb-2027","page":null,"extrait":"en hausse de 4,6 % entre février et octobre 2026, 1,4 fois plus vite" },
+        { "etude":"fpi-t3-2026","page":7,"extrait":"Taux d'intérêt moyen à l'habitat (hors renégociations) 3,32 %" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "Le premier risque est commercial : au troisième trimestre 2026, les réservations par des particuliers en France baissent de 3,5 % sur un trimestre, après 3,6 % au précédent, selon le ministère. Le second porte sur les chantiers : les défaillances d'entreprises de bâtiment de 20 salariés et plus augmentent de 21 % en 2026, selon la FFB, alors qu'elles reculent dans l'ensemble du secteur.",
+      "en": "The first risk is commercial: in the third quarter of 2026, reservations by individuals in France fell 3.5% quarter on quarter, after 3.6% in the previous one, according to the ministry. The second concerns building sites: insolvencies of construction firms with 20 or more employees rise 21% in 2026, according to the FFB, while they decline across the sector as a whole.",
+      "preuves": [
+        { "etude":"sdes-ecln-t3-2026","page":null,"extrait":"diminuent par rapport au trimestre précédent (- 3,5 %" },
+        { "etude":"sdes-ecln-t3-2026","page":null,"extrait":"pour le second trimestre consécutif (- 3,6 %)" },
+        { "etude":"ffb-2027","page":null,"extrait":"hausse de 21 % pour les PME de 20 salariés et plus" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Pour la France, la FFB prévoit en 2027 une baisse de 13,4 % des logements autorisés et de 10,1 % des mises en chantier. Les promoteurs interrogés par l'Insee en octobre 2026 vont dans le même sens : le solde sur les mises en chantier de logements destinés à la vente est de -41, pour une moyenne de -18.",
+      "en": "For France, the FFB forecasts a 13.4% fall in homes authorised and a 10.1% fall in housing starts in 2027. Developers surveyed by Insee in October 2026 point the same way: the balance of opinion on starts of homes for sale stands at -41, against an average of -18.",
+      "preuves": [
+        { "etude":"ffb-2027","page":null,"extrait":"un nouveau plus bas historique à 320.000 unités, en chute de 13,4 %" },
+        { "etude":"ffb-2027","page":null,"extrait":"retomberont à 275.000 unités , soit un recul de 10,1 % en 2027" },
+        { "etude":"insee-ir258","page":2,"extrait":"destinés à la vente -18 -27 -20 -35 -41" }
+      ]
+    }
+  ],
+  "credit": {
+    "fr": "Le chiffre d'affaires d'un promoteur suit l'avancement des chantiers déjà vendus : il réagit avec retard à la baisse des réservations, qu'il faut donc lire avant les comptes. Le risque se loge dans le besoin en fonds de roulement, entre terrains achetés, travaux engagés et logements invendus. L'analyse doit porter sur le taux de prévente, la part des ventes en bloc et la marge de manœuvre sur les covenants.",
+    "en": "A developer's revenue follows progress on sites already sold: it reacts late to falling reservations, which should therefore be read before the accounts. The risk sits in working capital, between land bought, works under way and unsold homes. The analysis should focus on the pre-sale rate, the share of bulk sales and covenant headroom."
+  }
+}

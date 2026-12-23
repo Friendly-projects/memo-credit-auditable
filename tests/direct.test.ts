@@ -2,15 +2,16 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { Analyse } from '../src/engine/analyse';
 import { rediger } from '../src/engine/redaction';
+import { metier } from '../src/engine/metiers';
 import type { Dossier } from '../src/engine/types';
 import { verifier } from '../src/engine/verificateur';
-import { choisirLignes, lireSaisie, sirenValide, versMontants } from '../src/live/direct';
+import { choisirLignes, citee, dossierVide, lireSaisie, sirenValide, versMontants } from '../src/live/direct';
 
 // Réponses réelles de data.economie.gouv.fr, enregistrées le 22/12/2026.
 const danone = JSON.parse(readFileSync('tests/fixtures/ratios-danone.json', 'utf8')).results;
 const simplifies = JSON.parse(readFileSync('tests/fixtures/ratios-simplifies.json', 'utf8')).results;
 const dossier = (lignes: any[]): Dossier => ({
-  version: 2, slug: 'x', nom: 'Société test', siren: '000000000', referentiel: '', perimetre: 'social', collecte: '2026-12-22', clotures: lignes.map(l => l.date_cloture_exercice), procedures: [], documents: [], direct: true, montants: versMontants(lignes),
+  version: 3, metier: 'entreprise', slug: 'x', nom: 'Société test', siren: '000000000', referentiel: '', perimetre: 'social', collecte: '2026-12-22', clotures: lignes.map(l => l.date_cloture_exercice), procedures: [], documents: [], direct: true, montants: versMontants(lignes),
   identite: { siren: '000000000', denomination: '', naf: null, categorie: null, creation: null, active: true, adresse: null, dirigeants: [], finances: {}, source: '' },
 });
 
@@ -60,4 +61,36 @@ test("bilan simplifié : l'autonomie financière, mal définie par la source, es
 });
 test('mémos en direct sans nombre orphelin', () => {
   for (const l of [choisirLignes(danone), ...simplifies.map((s: any) => [s])]) { const a = new Analyse(dossier(l)); expect(rediger(a).flatMap(s => verifier(s.paragraphes, a))).toEqual([]); }
+});
+// Ligne synthétique dont la dette, les capitaux propres et les intérêts se vérifient à la main.
+test('montants reconstitués à partir des formules publiées', () => {
+  const l = ligne(2025, { chiffre_d_affaires: 10e6, ebe: 1e6, caf_sur_ca: 8, capacite_de_remboursement: 2.5, taux_d_endettement: 50, couverture_des_interets: 5 });
+  const a = new Analyse(dossier([l])), v = (id: string) => a.valeur(id, 2025).valeur;
+  expect(v('caf')).toBe(800000); expect(v('dette_fin')).toBe(2e6); expect(v('capitaux_propres')).toBe(4e6); expect(v('cout_dette')).toBe(50000);
+  expect(a.valeur('dette_fin', 2025).montant!.source.reconstitue).toBeTruthy(); expect(v('levier')).toBeNull();
+  const sans = (x: object) => versMontants([{ ...l, ...x }]).map(m => m.poste);
+  expect(sans({ caf_sur_ca: -3 })).not.toContain('dette_fin'); expect(sans({ taux_d_endettement: 0 })).not.toContain('capitaux_propres'); expect(sans({ capacite_de_remboursement: 0.01 })).not.toContain('dette_fin'); expect(sans({ type_bilan: 'S' })).not.toContain('dette_fin');
+});
+test('un projet se mesure sur la dette brute quand la trésorerie est inconnue, puis sur la dette nette une fois saisie', () => {
+  const l = ligne(2025, { chiffre_d_affaires: 10e6, ebe: 1e6, caf_sur_ca: 8, capacite_de_remboursement: 2.5 }), projet = { type: 'investissement', objet: '', valeurs: { op_cout: 1e6, op_montant: 1e6, op_duree: 5, op_taux: 0.05 } };
+  const a = new Analyse(dossier([l]), {}, projet); expect(a.avantApres().map(x => x[1])).toContain('op_levier_brut'); expect(a.valeur('op_levier_brut', 2025).valeur).toBeCloseTo(3, 6);
+  const b = new Analyse(dossier([l]), { tresorerie_2025: 5e5 }, projet); expect(b.avantApres().map(x => x[1])).toContain('op_levier'); expect(b.valeur('op_levier', 2025).valeur).toBeCloseTo(2.5, 6);
+});
+test('une saisie remplace le ratio repris de la source', () => {
+  const d = dossier([ligne(2025)]); expect(new Analyse(d).valeur('autonomie', 2025).valeur).toBeCloseTo(0.4, 6);
+  expect(new Analyse(d, { capitaux_propres_2025: 3e5, total_actif_2025: 1e6 }).valeur('autonomie', 2025).valeur).toBeCloseTo(0.3, 6);
+});
+test("BODACC : une société citée dans l'annonce d'une autre n'est pas visée", () => {
+  const p = (...s: string[]) => ({ listepersonnes: JSON.stringify({ personne: s.map(x => ({ numeroImmatriculation: { numeroIdentification: x } })) }) });
+  expect(citee(p('111 111 111', '222 222 222'), '222222222')).toBe(true); expect(citee(p('222 222 222', '111 111 111'), '222222222')).toBe(false); expect(citee({ listepersonnes: null }, '222222222')).toBe(false);
+});
+test("sans comptes publics : deux exercices ouverts, et le chiffre d'affaires du registre jamais pris pour un produit net bancaire", () => {
+  const id = { siren: '000000000', denomination: '', naf: null, categorie: null, creation: null, active: true, adresse: null, dirigeants: [], finances: { 2025: { ca: 5e6, resultat_net: 1e5 } }, source: '' } as any;
+  expect(dossierVide(id, metier('entreprise'), '2026-12-23')).toMatchObject({ clotures: ['2024-12-31', '2025-12-31'], vide: true, montants: [{ poste: 'ca' }, { poste: 'res_net' }] });
+  expect(dossierVide(id, metier('banque'), '2026-12-23').montants).toEqual([]);
+});
+test("une procédure récente s'affiche avec la nature de la dernière annonce", () => {
+  const d = dossier([ligne(2025)]); d.procedures = [{ id: 'a', date: '2026-03-25', nature: 'Jugement mettant fin à la procédure', tribunal: null, url: 'https://exemple.test/' }];
+  expect(new Analyse(d).alertes().find(x => x.lien)).toMatchObject({ date: '2026-03-25', nature: 'Jugement mettant fin à la procédure' });
+  d.procedures[0].citee = true; expect(new Analyse(d).alertes().some(x => x.lien)).toBe(false);
 });

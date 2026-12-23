@@ -1,0 +1,24 @@
+{
+  "ordre": 20,
+  "metier": "entreprise",
+  "slug": "thermador",
+  "secteur": { "fr":"Distribution pour le bâtiment","en":"Building supplies distribution" },
+  "siren": "339159402",
+  "lei": "969500SSIGMAGT008F11",
+  "nom": "Thermador Groupe",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/192/8888/01/FC192616561_20260302.zip",
+    "https://filings.xbrl.org/969500SSIGMAGT008F11/2024-12-31/ESEF/FR/0/thermador-2024-12-31-fr/reports/thermador-2024-12-31-fr.xhtml"
+  ],
+  "absents": {
+    "interets_fin": { "fr":"Intérêts compris dans les remboursements d'emprunts, non isolés.","en":"Interest included in loan repayments, not shown separately." }
+  },
+  "regles": {
+    "dot_amort": "DepreciationAndAmortisationExcludingIfrs16 +DepreciationAndAmortisationIfrs16Impacts",
+    "cout_dette": "GrossCostOfDebt +InterestExpenseOnLeaseLiabilities",
+    "dette_ct": "CurrentPortionOfLongtermBorrowings +CurrentLeaseLiabilities +BankOverdraftsClassifiedAsCashEquivalents?",
+    "capex": "-OutflowsForTheAcquisitionOfTangibleAndIntangibleFixedAssets"
+  },
+  "note_depots": "Le paquet 2024 diffusé par info-financiere.gouv.fr (FC192571876_20250303.zip) est tronqué à la source ; la copie complète du même document vient de filings.xbrl.org.",
+  "note_depots_en": "The 2024 package released by info-financiere.gouv.fr (FC192571876_20250303.zip) is truncated at source; the full copy of the same document comes from filings.xbrl.org."
+}

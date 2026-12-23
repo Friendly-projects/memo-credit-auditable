@@ -1,0 +1,405 @@
+{
+  "_lisez_moi": "Règles de lecture du risque. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement. Pour chaque règle, le premier niveau atteint est retenu, du plus grave au moins grave. Elles décrivent la société, elles ne proposent pas de décision : celle-ci dépend d'une opération. Les facteurs d'atténuation ne sont affichés que si leur condition est vérifiée ; dans leur texte, {{levier}} désigne l'indicateur du dernier exercice. Un axe du profil prend le niveau le plus grave de ses règles, et « solide » si son ratio clé dépasse le seuil de force.",
+  "axes": [
+    {
+      "id": "rentabilite",
+      "libelle": "Rentabilité",
+      "libelle_en": "Profitability",
+      "cle": "marge_ebe",
+      "force": "marge",
+      "regles": ["ebe_positif","marge","recul_ca","recul_ebe","pertes","resultat"]
+    },
+    {
+      "id": "endettement",
+      "libelle": "Endettement",
+      "libelle_en": "Indebtedness",
+      "cle": "levier",
+      "force": "levier",
+      "regles": ["levier","remboursement","covenant"]
+    },
+    {
+      "id": "couverture",
+      "libelle": "Couverture et flux",
+      "libelle_en": "Coverage and cash flow",
+      "cle": "couv_interets",
+      "force": "couverture",
+      "regles": ["couverture","caf_positive","flux_libre"]
+    },
+    { "id":"liquidite","libelle":"Liquidité","libelle_en":"Liquidity","cle":"couv_echeances","force":"echeances","regles":["echeances","liquidite"] },
+    {
+      "id": "bilan",
+      "libelle": "Solidité du bilan",
+      "libelle_en": "Balance sheet strength",
+      "cle": "autonomie",
+      "force": "autonomie",
+      "regles": ["fonds_propres","autonomie"]
+    }
+  ],
+  "indispensables": ["ebe","autonomie"],
+  "regles": [
+    {
+      "id": "fonds_propres",
+      "libelle": "Capitaux propres positifs",
+      "libelle_en": "Positive equity",
+      "mesure": "capitaux_propres",
+      "unite": "montant",
+      "niveaux": { "redhibitoire":["<",0] },
+      "alerte": "Capitaux propres négatifs",
+      "alerte_en": "Negative equity",
+      "question": "Quel est le calendrier de reconstitution des capitaux propres, et quel soutien des actionnaires est engagé ?",
+      "question_en": "What is the timetable for restoring equity, and what shareholder support is committed?",
+      "attenuants": [
+        {
+          "mesure": "couv_echeances",
+          "seuil": [">",2],
+          "fr": "La liquidité disponible couvre {{couv_echeances}} les dettes à moins d'un an.",
+          "en": "Available liquidity covers debt due within one year {{couv_echeances}}."
+        }
+      ]
+    },
+    {
+      "id": "ebe_positif",
+      "libelle": "EBE positif",
+      "libelle_en": "Positive EBITDA",
+      "mesure": "ebe",
+      "unite": "montant",
+      "niveaux": { "redhibitoire":["<",0] },
+      "alerte": "EBE négatif : l'exploitation consomme de la trésorerie",
+      "alerte_en": "Negative EBITDA: operations consume cash",
+      "question": "Quelles mesures ramènent l'exploitation à l'équilibre, et à quelle échéance ?",
+      "question_en": "Which measures bring operations back to break-even, and by when?"
+    },
+    {
+      "id": "levier",
+      "libelle": "Levier (dette nette / EBE)",
+      "libelle_en": "Leverage (net debt / EBITDA)",
+      "mesure": "levier",
+      "unite": "fois",
+      "niveaux": { "majeur":[">",4.5],"vigilance":[">",3] },
+      "force": ["<",1.5],
+      "alerte": "Endettement élevé au regard de l'EBE",
+      "alerte_en": "High debt relative to EBITDA",
+      "atout": "Endettement contenu au regard de l'EBE",
+      "atout_en": "Moderate debt relative to EBITDA",
+      "question": "Quelle est la trajectoire de désendettement retenue par la direction, et quelle marge reste-t-il sous les covenants ?",
+      "question_en": "What deleveraging path has management set, and how much headroom remains under the covenants?",
+      "attenuants": [
+        {
+          "mesure": "levier[-1] - levier",
+          "seuil": [">",0.2],
+          "fr": "Le levier recule : il était de {{levier@-1}} un an plus tôt.",
+          "en": "Leverage is falling: it stood at {{levier@-1}} a year earlier."
+        },
+        {
+          "mesure": "flux_apres_loyers",
+          "seuil": [">",0],
+          "fr": "Le flux libre après loyers reste positif, à {{flux_apres_loyers}}.",
+          "en": "Free cash flow after leases remains positive, at {{flux_apres_loyers}}."
+        },
+        {
+          "mesure": "part_ech_ct",
+          "seuil": ["<",0.2],
+          "fr": "Seuls {{part_ech_ct}} de la dette arrivent à échéance dans l'année.",
+          "en": "Only {{part_ech_ct}} of debt falls due within the year."
+        }
+      ]
+    },
+    {
+      "id": "autonomie",
+      "libelle": "Capitaux propres / total bilan",
+      "libelle_en": "Equity / total assets",
+      "mesure": "autonomie",
+      "unite": "pct",
+      "niveaux": { "majeur":["<",0.15],"vigilance":["<",0.25] },
+      "force": [">",0.45],
+      "alerte": "Autonomie financière faible",
+      "alerte_en": "Thin equity base",
+      "atout": "Autonomie financière solide",
+      "atout_en": "Strong equity base",
+      "question": "Une opération sur le capital ou une cession d'actifs est-elle envisagée ?",
+      "question_en": "Is a capital increase or an asset disposal under consideration?",
+      "attenuants": [
+        {
+          "mesure": "res_net / total_actif",
+          "seuil": [">",0.01],
+          "fr": "L'exercice est bénéficiaire ({{res_net}}), ce qui permet de renforcer les capitaux propres.",
+          "en": "The year is profitable ({{res_net}}), which allows equity to be rebuilt."
+        },
+        {
+          "mesure": "autonomie - autonomie[-1]",
+          "seuil": [">",0.01],
+          "fr": "Le ratio s'améliore : il était de {{autonomie@-1}} un an plus tôt.",
+          "en": "The ratio is improving: it stood at {{autonomie@-1}} a year earlier."
+        }
+      ]
+    },
+    {
+      "id": "couverture",
+      "libelle": "EBE / charges d'intérêts",
+      "libelle_en": "EBITDA / interest expense",
+      "mesure": "couv_interets",
+      "unite": "fois",
+      "niveaux": { "majeur":["<",1.5],"vigilance":["<",3] },
+      "force": [">",10],
+      "alerte": "Couverture des intérêts étroite",
+      "alerte_en": "Thin interest cover",
+      "atout": "Charges d'intérêts largement couvertes par l'EBE",
+      "atout_en": "Interest comfortably covered by EBITDA",
+      "question": "Quelle part de la dette est à taux variable, et quelles couvertures sont en place ?",
+      "question_en": "What share of debt carries floating rates, and which hedges are in place?",
+      "attenuants": [
+        {
+          "mesure": "dette_variable / dette_fin",
+          "seuil": ["<",0.35],
+          "fr": "La dette à taux variable se limite à {{dette_variable}}.",
+          "en": "Floating-rate debt is limited to {{dette_variable}}."
+        }
+      ]
+    },
+    {
+      "id": "remboursement",
+      "libelle": "Dette brute / CAF",
+      "libelle_en": "Gross debt / cash flow",
+      "mesure": "dette_caf",
+      "unite": "annees",
+      "niveaux": { "majeur":[">",8],"vigilance":[">",5] },
+      "force": ["<",2.5],
+      "alerte": "Capacité de remboursement lente",
+      "alerte_en": "Slow repayment capacity",
+      "atout": "Dette remboursable rapidement par la CAF",
+      "atout_en": "Debt quickly repayable from cash flow",
+      "question": "Quelles échéances seront refinancées, et à quelles conditions ?",
+      "question_en": "Which maturities will be refinanced, and on what terms?",
+      "attenuants": [
+        {
+          "mesure": "couv_echeances",
+          "seuil": [">",1.2],
+          "fr": "La liquidité disponible couvre {{couv_echeances}} les dettes à moins d'un an.",
+          "en": "Available liquidity covers debt due within one year {{couv_echeances}}."
+        }
+      ]
+    },
+    {
+      "id": "caf_positive",
+      "libelle": "CAF positive",
+      "libelle_en": "Positive cash flow",
+      "mesure": "caf",
+      "unite": "montant",
+      "niveaux": { "majeur":["<",0] },
+      "alerte": "CAF négative",
+      "alerte_en": "Negative cash flow",
+      "question": "Comment les besoins de trésorerie de l'exercice en cours sont-ils financés ?",
+      "question_en": "How are this year's cash needs funded?",
+      "attenuants": [
+        {
+          "mesure": "couv_echeances",
+          "seuil": [">",2],
+          "fr": "La liquidité disponible couvre {{couv_echeances}} les dettes à moins d'un an.",
+          "en": "Available liquidity covers debt due within one year {{couv_echeances}}."
+        }
+      ]
+    },
+    {
+      "id": "flux_libre",
+      "libelle": "Flux libre après loyers",
+      "libelle_en": "Free cash flow after leases",
+      "mesure": "flux_apres_loyers",
+      "unite": "montant",
+      "niveaux": { "vigilance":["<",0] },
+      "alerte": "Flux libre négatif après loyers",
+      "alerte_en": "Negative free cash flow after leases",
+      "question": "Quels éléments de l'exercice ne se reproduiront pas, et quel flux libre est attendu l'an prochain ?",
+      "question_en": "Which items of the year are non-recurring, and what free cash flow is expected next year?",
+      "attenuants": [
+        {
+          "mesure": "couv_echeances",
+          "seuil": [">",1.2],
+          "fr": "La liquidité disponible couvre {{couv_echeances}} les dettes à moins d'un an.",
+          "en": "Available liquidity covers debt due within one year {{couv_echeances}}."
+        }
+      ]
+    },
+    {
+      "id": "marge",
+      "libelle": "Marge d'EBE",
+      "libelle_en": "EBITDA margin",
+      "mesure": "marge_ebe",
+      "unite": "pct",
+      "niveaux": { "vigilance":["<",0.05] },
+      "force": [">",0.18],
+      "alerte": "Marge d'EBE étroite",
+      "alerte_en": "Thin EBITDA margin",
+      "atout": "Marge d'EBE élevée",
+      "atout_en": "High EBITDA margin",
+      "question": "Quelle est la capacité de la société à répercuter la hausse de ses coûts ?",
+      "question_en": "How far can the company pass on higher costs?",
+      "attenuants": [
+        {
+          "mesure": "bfr",
+          "seuil": ["<",0],
+          "fr": "Le cycle d'exploitation est une ressource ({{bfr}}), ce qui limite le besoin de financement.",
+          "en": "The operating cycle is a source of funds ({{bfr}}), which limits funding needs."
+        }
+      ]
+    },
+    {
+      "id": "recul_ca",
+      "libelle": "Évolution du chiffre d'affaires",
+      "libelle_en": "Revenue growth",
+      "mesure": "croissance",
+      "unite": "pct",
+      "niveaux": { "majeur":["<",-0.15],"vigilance":["<",-0.05] },
+      "force": [">",0.05],
+      "alerte": "Recul du chiffre d'affaires",
+      "alerte_en": "Falling revenue",
+      "atout": "Croissance du chiffre d'affaires",
+      "atout_en": "Growing revenue",
+      "question": "Quelle part du recul d'activité vient du périmètre, des prix et des volumes ?",
+      "question_en": "How much of the decline comes from scope, prices and volumes?",
+      "attenuants": [
+        {
+          "mesure": "marge_ebe - marge_ebe[-1]",
+          "seuil": [">",0.005],
+          "fr": "La marge d'EBE progresse malgré la baisse d'activité, à {{marge_ebe}} contre {{marge_ebe@-1}}.",
+          "en": "EBITDA margin is improving despite lower activity, at {{marge_ebe}} against {{marge_ebe@-1}}."
+        }
+      ]
+    },
+    {
+      "id": "recul_ebe",
+      "libelle": "Évolution de l'EBE",
+      "libelle_en": "EBITDA growth",
+      "mesure": "ebe / ebe[-1] - 1",
+      "unite": "pct",
+      "niveaux": { "majeur":["<",-0.4],"vigilance":["<",-0.15] },
+      "alerte": "Recul marqué de l'EBE",
+      "alerte_en": "Sharp fall in EBITDA",
+      "question": "Le recul de l'EBE est-il conjoncturel ou durable ?",
+      "question_en": "Is the fall in EBITDA cyclical or lasting?",
+      "attenuants": [
+        {
+          "mesure": "marge_levier",
+          "seuil": [">",0.2],
+          "fr": "L'EBE pourrait encore baisser de {{marge_levier}} avant d'atteindre le seuil de levier élevé.",
+          "en": "EBITDA could fall by a further {{marge_levier}} before reaching the high-leverage threshold."
+        }
+      ],
+      "ref": "evol_ebe"
+    },
+    {
+      "id": "pertes",
+      "libelle": "Résultat net, deux derniers exercices",
+      "libelle_en": "Net profit, last two years",
+      "mesure": "max(res_net, res_net[-1])",
+      "unite": "montant",
+      "niveaux": { "majeur":["<",0] },
+      "alerte": "Pertes nettes sur deux exercices consécutifs",
+      "alerte_en": "Net losses in two consecutive years",
+      "question": "Quels éléments non récurrents expliquent les pertes, et sont-ils soldés ?",
+      "question_en": "Which non-recurring items explain the losses, and are they behind the company?",
+      "attenuants": [
+        {
+          "mesure": "rop_courant",
+          "seuil": [">",0],
+          "fr": "Le résultat opérationnel courant est positif, à {{rop_courant}}.",
+          "en": "Recurring operating profit is positive, at {{rop_courant}}."
+        }
+      ],
+      "ref": "res_net"
+    },
+    {
+      "id": "resultat",
+      "libelle": "Résultat net de l'exercice",
+      "libelle_en": "Net profit for the year",
+      "mesure": "res_net",
+      "unite": "montant",
+      "niveaux": { "vigilance":["<",0] },
+      "alerte": "Résultat net négatif",
+      "alerte_en": "Net loss",
+      "question": "Quelle est la prévision de résultat pour l'exercice en cours ?",
+      "question_en": "What is the profit forecast for the current year?",
+      "attenuants": [
+        {
+          "mesure": "rop_courant",
+          "seuil": [">",0],
+          "fr": "Le résultat opérationnel courant est positif, à {{rop_courant}}.",
+          "en": "Recurring operating profit is positive, at {{rop_courant}}."
+        }
+      ]
+    },
+    {
+      "id": "echeances",
+      "libelle": "Liquidité disponible / dettes à moins d'un an",
+      "libelle_en": "Available liquidity / debt due within one year",
+      "mesure": "couv_echeances",
+      "unite": "fois",
+      "niveaux": { "majeur":["<",0.6],"vigilance":["<",1] },
+      "force": [">",3],
+      "alerte": "Échéances à un an non couvertes par la liquidité disponible",
+      "alerte_en": "Debt due within one year not covered by available liquidity",
+      "atout": "Échéances à un an largement couvertes par la liquidité disponible",
+      "atout_en": "Debt due within one year comfortably covered by available liquidity",
+      "question": "Comment les échéances des douze prochains mois seront-elles financées ?",
+      "question_en": "How will debt due over the next twelve months be funded?",
+      "attenuants": [
+        {
+          "mesure": "flux_apres_loyers",
+          "seuil": [">",0],
+          "fr": "L'exploitation dégage un flux libre après loyers de {{flux_apres_loyers}}.",
+          "en": "Operations generate free cash flow after leases of {{flux_apres_loyers}}."
+        }
+      ]
+    },
+    {
+      "id": "covenant",
+      "libelle": "Marge sous le plafond du covenant",
+      "libelle_en": "Covenant headroom",
+      "mesure": "marge_covenant",
+      "unite": "pct",
+      "niveaux": { "majeur":["<",0.05],"vigilance":["<",0.2] },
+      "alerte": "Marge réduite sous le covenant de levier",
+      "alerte_en": "Limited headroom under the leverage covenant",
+      "question": "Quelle est la projection du covenant aux deux prochaines dates de test ?",
+      "question_en": "What is the covenant forecast at the next two test dates?",
+      "attenuants": [
+        {
+          "mesure": "flux_apres_loyers",
+          "seuil": [">",0],
+          "fr": "L'exploitation dégage un flux libre après loyers de {{flux_apres_loyers}}.",
+          "en": "Operations generate free cash flow after leases of {{flux_apres_loyers}}."
+        }
+      ]
+    },
+    {
+      "id": "liquidite",
+      "libelle": "Actif courant / passif courant",
+      "libelle_en": "Current ratio",
+      "mesure": "liquidite",
+      "unite": "fois",
+      "niveaux": { "vigilance":["<",0.9] },
+      "force": [">",1.8],
+      "alerte": "Passif courant supérieur à l'actif courant",
+      "alerte_en": "Current liabilities exceed current assets",
+      "atout": "Actif courant nettement supérieur au passif courant",
+      "atout_en": "Current assets well above current liabilities",
+      "question": "Quelle part du passif courant est structurelle (dettes fournisseurs, produits d'avance) ?",
+      "question_en": "How much of current liabilities is structural (trade payables, deferred income)?",
+      "attenuants": [
+        {
+          "mesure": "couv_echeances",
+          "seuil": [">",1.2],
+          "fr": "La liquidité disponible couvre {{couv_echeances}} les dettes à moins d'un an.",
+          "en": "Available liquidity covers debt due within one year {{couv_echeances}}."
+        },
+        {
+          "mesure": "bfr",
+          "seuil": ["<",0],
+          "fr": "Le cycle d'exploitation est une ressource ({{bfr}}), situation courante dans ce type d'activité.",
+          "en": "The operating cycle is a source of funds ({{bfr}}), which is common in this type of business."
+        }
+      ]
+    }
+  ],
+  "suivi": ["levier","couverture","autonomie","echeances","flux_libre"],
+  "contenu_dans": { "resultat":"pertes","autonomie":"fonds_propres" }
+}

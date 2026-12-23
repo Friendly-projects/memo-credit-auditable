@@ -70,13 +70,27 @@ def identite(siren: str) -> dict:
     }
 
 
+def _citee(annonce: dict, siren: str) -> bool:
+    """Une annonce porte aussi le SIREN des créanciers et des mandataires. La société visée est la première personne nommée."""
+    lu = annonce.get("listepersonnes")
+    lu = json.loads(lu) if isinstance(lu, str) else (lu or {})
+    personnes = lu.get("personne") or []
+    if isinstance(personnes, dict):
+        return False
+    if len(personnes) < 2:
+        return False
+    numero = ((personnes[0].get("numeroImmatriculation") or {}).get("numeroIdentification") or "").replace(" ", "")
+    return numero != siren
+
+
 def procedures(siren: str) -> list[dict]:
     d = lire_json(BODACC, where=f'registre="{siren}" and familleavis="collective"', order_by="dateparution desc", limit=10)
     res = []
     for r in d.get("results", []):
         jugement = json.loads(r["jugement"]) if isinstance(r.get("jugement"), str) else (r.get("jugement") or {})
         res.append({"id": r["id"], "date": r["dateparution"], "nature": jugement.get("nature") or r.get("familleavis_lib"),
-                    "tribunal": r.get("tribunal"), "url": f"https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:{r['id']}"})
+                    "tribunal": r.get("tribunal"), "url": f"https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:{r['id']}",
+                    **({"citee": True} if _citee(r, siren) else {})})
     return res
 
 

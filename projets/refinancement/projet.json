@@ -1,0 +1,187 @@
+{
+  "id": "refinancement",
+  "ordre": 6,
+  "_lisez_moi": "Voir PROJET.md. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement.",
+  "libelle": "Refinancement d'une dette existante",
+  "libelle_en": "Refinancing of existing debt",
+  "resume": "Un nouveau crédit remplace l'ancien. On compare les échéances et le coût avant et après, et l'argent nouveau demandé.",
+  "resume_en": "A new loan replaces an old one. Maturities and cost are compared before and after, along with any new money.",
+  "metiers": ["entreprise","fonciere","promotion"],
+  "champs": [
+    {"id":"op_montant","libelle":"Crédit demandé","libelle_en":"Loan requested","unite":"montant","requis":true},
+    {"id":"op_duree","libelle":"Durée du crédit","libelle_en":"Loan term","unite":"annees","requis":true},
+    {"id":"op_taux","libelle":"Taux d'intérêt annuel","libelle_en":"Annual interest rate","unite":"pct","requis":true},
+    {"id":"op_refinance","libelle":"Dette remboursée","libelle_en":"Debt repaid","unite":"montant","requis":true},
+    {"id":"op_refinance_ct","libelle":"dont échéances à moins d'un an","libelle_en":"of which due within one year","unite":"montant"},
+    {"id":"op_taux_ancien","libelle":"Taux de la dette remboursée","libelle_en":"Rate on the debt repaid","unite":"pct"},
+    {"id":"op_frais","libelle":"Frais et indemnités de remboursement","libelle_en":"Fees and prepayment costs","unite":"montant"}
+  ],
+  "indicateurs": [
+    {"id":"op_dette_brute","theme":"operation","libelle":"Dette brute après projet","libelle_en":"Pro forma gross debt","unite":"montant","formule":"dette_fin + op_montant - op_refinance","note":"Utilisée quand la trésorerie n'est pas connue. L'apport n'y figure pas.","note_en":"Used when cash is not known. The contribution is not included."},
+    {"id":"op_nouveau","theme":"operation","libelle":"Argent nouveau","libelle_en":"New money","unite":"montant","formule":"op_montant - op_refinance - op_frais?"},
+    {
+      "id": "op_dette_nette",
+      "theme": "operation",
+      "libelle": "Dette nette après projet",
+      "libelle_en": "Pro forma net debt",
+      "unite": "montant",
+      "formule": "dette_nette + op_montant - op_refinance",
+      "note": "L'argent nouveau et les frais sont supposés dépensés.",
+      "note_en": "New money and fees are assumed to be spent."
+    },
+    {"id":"op_dette_ct","theme":"operation","libelle":"Dettes à moins d'un an après refinancement","libelle_en":"Debt due within one year after refinancing","unite":"montant","formule":"dette_ct - op_refinance_ct? + op_amortissement"},
+    {
+      "id": "op_couv_echeances",
+      "theme": "operation",
+      "libelle": "Liquidité disponible / échéances de l'année après refinancement",
+      "libelle_en": "Available liquidity / maturities within the year after refinancing",
+      "unite": "fois",
+      "formule": "liquidite_dispo / op_dette_ct"
+    },
+    {"id":"op_interets_ancien","theme":"operation","libelle":"Intérêts annuels de la dette remboursée","libelle_en":"Annual interest on debt repaid","unite":"montant","formule":"op_refinance * op_taux_ancien"},
+    {"id":"op_economie","theme":"operation","libelle":"Intérêts économisés la première année","libelle_en":"Interest saved in the first year","unite":"montant","formule":"op_interets_ancien - op_interets"},
+    {"id":"op_part_nouveau","theme":"operation","libelle":"Argent nouveau / crédit demandé","libelle_en":"New money / loan requested","unite":"pct","formule":"op_nouveau / op_montant"},
+    {"id":"op_couv_interets","theme":"operation","libelle":"EBE / intérêts après projet","libelle_en":"Pro forma interest cover","unite":"fois","formule":"op_ebe / (cout_dette + op_interets - op_interets_ancien?)"},
+    {
+      "id": "op_couv_b",
+      "theme": "operation",
+      "libelle": "EBE / intérêts après projet, EBE en baisse marquée",
+      "libelle_en": "Pro forma interest cover, marked fall in EBITDA",
+      "unite": "fois",
+      "formule": "op_ebe * (1 - choc_b) / (cout_dette + op_interets - op_interets_ancien?)"
+    },
+    {
+      "id": "op_couv_service",
+      "theme": "operation",
+      "libelle": "Couverture du service de la dette après projet",
+      "libelle_en": "Pro forma debt service cover",
+      "unite": "fois",
+      "formule": "(op_ebe - impots_payes) / (op_dette_ct + cout_dette + op_interets - op_interets_ancien?)"
+    }
+  ],
+  "tableaux": [
+    {"libelle":"Ancienne et nouvelle dette","libelle_en":"Old and new debt","ids":["op_montant","op_refinance","op_frais","op_nouveau","op_taux_ancien","op_taux","op_interets_ancien","op_interets","op_economie"],"forts":["op_montant","op_nouveau"]},
+    {"libelle":"Échéances de l'année","libelle_en":"Maturities within the year","ids":["dette_ct","op_refinance_ct","op_amortissement","op_dette_ct","liquidite_dispo","op_couv_echeances"],"forts":["op_dette_ct"]}
+  ],
+  "avant_apres": [
+    ["dette_nette","op_dette_nette","",""],
+    ["ltv","op_ltv","","ltv"],
+    ["levier","op_levier","op_levier_b","levier"],
+    ["couv_interets","op_couv_interets","op_couv_b","couverture"],
+    ["couv_service","op_couv_service","",""],
+    ["dette_ct","op_dette_ct","",""],
+    ["couv_echeances","op_couv_echeances","","echeances"]
+  ],
+  "regles": [
+    {
+      "id": "echeances",
+      "sujet": "Allègement des échéances",
+      "sujet_en": "Relief on maturities",
+      "libelle": "Liquidité / échéances de l'année après refinancement",
+      "libelle_en": "Liquidity / maturities within the year after refinancing",
+      "mesure": "op_couv_echeances",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",0.6],"vigilance":["<",1]},
+      "preuve": {"fr":"Les échéances à un an passent de {{dette_ct}} à {{op_dette_ct}} ; la liquidité les couvre {{op_couv_echeances}}.","en":"Maturities within one year move from {{dette_ct}} to {{op_dette_ct}}; liquidity covers them {{op_couv_echeances}}."},
+      "alerte": "Échéances de l'année encore mal couvertes après refinancement",
+      "alerte_en": "Maturities within the year still poorly covered after refinancing",
+      "question": "Quelles autres échéances tombent dans les vingt-quatre mois ?",
+      "question_en": "What other maturities fall within twenty-four months?"
+    },
+    {
+      "id": "nouveau",
+      "sujet": "Argent nouveau",
+      "sujet_en": "New money",
+      "libelle": "Argent nouveau / crédit demandé",
+      "libelle_en": "New money / loan requested",
+      "mesure": "op_part_nouveau",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.5],"vigilance":[">",0.25]},
+      "preuve": {"fr":"L'argent nouveau s'élève à {{op_nouveau}}, soit {{op_part_nouveau}} du crédit.","en":"New money amounts to {{op_nouveau}}, or {{op_part_nouveau}} of the loan."},
+      "alerte": "Part importante d'argent nouveau dans un refinancement",
+      "alerte_en": "Large share of new money in a refinancing",
+      "question": "À quoi servira l'argent nouveau ?",
+      "question_en": "What will the new money be used for?"
+    },
+    {
+      "id": "economie",
+      "sujet": "Coût du crédit",
+      "sujet_en": "Cost of debt",
+      "libelle": "Intérêts économisés la première année",
+      "libelle_en": "Interest saved in the first year",
+      "mesure": "op_economie",
+      "unite": "montant",
+      "niveaux": {"vigilance":["<",0]},
+      "preuve": {"fr":"L'économie d'intérêts atteint {{op_economie}} la première année.","en":"Interest savings amount to {{op_economie}} in the first year."},
+      "alerte": "Le nouveau crédit coûte plus cher que l'ancien",
+      "alerte_en": "The new loan costs more than the old one",
+      "question": "Quelles conditions, garanties ou covenants l'ancien prêteur imposait-il ?",
+      "question_en": "What terms, security or covenants did the previous lender impose?"
+    },
+    {
+      "id": "service",
+      "sujet": "Capacité du groupe à rembourser",
+      "sujet_en": "Group's ability to repay",
+      "libelle": "Couverture du service de la dette après projet",
+      "libelle_en": "Pro forma debt service cover",
+      "mesure": "op_couv_service",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1],"vigilance":["<",1.2]},
+      "preuve": {"fr":"Après impôts, l'EBE du groupe couvre {{op_couv_service}} les échéances de l'année, projet compris.","en":"After tax, group EBITDA covers the year's maturities, project included, {{op_couv_service}}."},
+      "alerte": "Service de la dette du groupe mal couvert après projet",
+      "alerte_en": "Weak group debt service cover after the project",
+      "question": "Quelles échéances existantes seront refinancées, et avec quelle banque ?",
+      "question_en": "Which existing maturities will be refinanced, and with which bank?"
+    },
+    {
+      "id": "groupe_levier",
+      "sujet": "Endettement du groupe après projet",
+      "sujet_en": "Group debt after the project",
+      "libelle": "Dette nette / EBE après projet",
+      "libelle_en": "Pro forma net debt / EBITDA",
+      "mesure": "op_levier",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",4.5],"vigilance":[">",3.5]},
+      "preuve": {"fr":"La dette nette du groupe passe de {{levier}} à {{op_levier}} l'EBE.","en":"Group net debt moves from {{levier}} to {{op_levier}} EBITDA."},
+      "alerte": "Endettement du groupe élevé après projet",
+      "alerte_en": "High group leverage after the project",
+      "question": "Quel endettement la direction accepte-t-elle, et à quelle date compte-t-elle revenir au niveau actuel ?",
+      "question_en": "What level of debt does management accept, and by when does it expect to return to the current level?"
+    },
+    {
+      "id": "groupe_interets",
+      "sujet": "Charge d'intérêts après projet",
+      "sujet_en": "Interest burden after the project",
+      "libelle": "EBE / intérêts après projet",
+      "libelle_en": "Pro forma interest cover",
+      "mesure": "op_couv_interets",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1.5],"vigilance":["<",3]},
+      "preuve": {"fr":"L'EBE couvre les intérêts {{op_couv_interets}} après projet, contre {{couv_interets}} avant.","en":"EBITDA covers interest {{op_couv_interets}} after the project, against {{couv_interets}} before."},
+      "alerte": "Couverture des intérêts du groupe étroite après projet",
+      "alerte_en": "Thin group interest cover after the project",
+      "question": "Une couverture de taux est-elle prévue sur le nouveau crédit ?",
+      "question_en": "Is a rate hedge planned on the new loan?"
+    }
+  ],
+  "documenter": [
+    {
+      "fr": "Motif : baisse de coût, allongement ou retrait d'une banque",
+      "en": "Reason: lower cost, longer maturity or withdrawal of a bank",
+      "demander": {"fr":"Courrier du prêteur sortant, contrats en cours","en":"Letter from the outgoing lender, current contracts"}
+    },
+    {
+      "fr": "Historique : retards, renégociations, covenants non respectés",
+      "en": "History: arrears, renegotiations, covenant breaches",
+      "demander": {"fr":"Tableaux d'amortissement, attestations de respect des covenants","en":"Repayment schedules, covenant compliance certificates"}
+    },
+    {"fr":"Position des autres banques","en":"Position of the other banks","demander":{"fr":"Pool bancaire, partage des garanties","en":"Banking pool, sharing of security"}}
+  ],
+  "pieces": [{"fr":"Contrats des dettes à rembourser et décompte de remboursement anticipé","en":"Contracts of the debt to be repaid and prepayment statement"},{"fr":"Échéancier complet de la dette","en":"Full debt maturity schedule"}],
+  "garanties": [{"fr":"Reprise des sûretés du prêteur remboursé, avec mainlevée simultanée","en":"Transfer of the repaid lender's security, with simultaneous release"},{"fr":"Engagement de ne pas donner de sûreté à un autre prêteur","en":"Negative pledge"}],
+  "covenants": [
+    {"fr":"Dette nette / EBE","en":"Net debt / EBITDA","ref":"op_levier"},
+    {"fr":"EBE / charges d'intérêts","en":"EBITDA / interest expense","ref":"op_couv_interets"},
+    {"fr":"Affectation : remboursement direct du prêteur sortant","en":"Use of proceeds: direct repayment of the outgoing lender"}
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "entreprise",
+  "ordre": 1,
+  "libelle": "Entreprise",
+  "libelle_en": "Company",
+  "resume": "Société industrielle, commerciale ou de services. On juge sa capacité à rembourser par l'EBE et les flux.",
+  "resume_en": "Industrial, commercial or service company. The focus is debt repayment from EBITDA and cash flow.",
+  "revenu": {"fr":"chiffre d'affaires","en":"revenue"},
+  "du_revenu": {"fr":"du chiffre d'affaires","en":"of revenue"},
+  "naf": [],
+  "bareme": true,
+  "repere": "ebe",
+  "portefeuille": ["ca","flux_apres_loyers"],
+  "saisie": ["ca","ebe","res_net","cout_dette","impots_payes","caf","flux_exploitation","capex","total_actif","capitaux_propres","dette_lt","dette_ct","tresorerie","lignes_dispo","stocks","clients","fournisseurs"],
+  "parties": [
+    {
+      "id": "rentabilite",
+      "libelle": "Activité et rentabilité",
+      "libelle_en": "Performance and profitability",
+      "traces": ["marge_ebe","res_net"],
+      "tableaux": [{"ids":["ca","rop_courant","dot_amort","ebe","marge_ebe","res_op","res_net","marge_nette"],"forts":["ca","ebe","res_net"]}],
+      "constats": {"themes":["performance"],"libelle":"Marche des affaires","libelle_en":"Trading"}
+    },
+    {
+      "id": "structure",
+      "libelle": "Structure financière et endettement",
+      "libelle_en": "Capital structure and debt",
+      "traces": ["levier","autonomie"],
+      "tableaux": [{"ids":["capitaux_propres","autonomie","dette_lt","dette_ct","dette_fin","tresorerie","dette_nette","levier","gearing"],"forts":["dette_nette"]}],
+      "echeancier": true,
+      "faits": {"libelle":"Lignes de crédit et covenants","libelle_en":"Credit lines and covenants","ids":["lignes_dispo","dette_variable","deconsolide","levier_ajuste","cov_max","cov_constate","marge_covenant","evenements","levier_evt"]},
+      "constats": {"themes":["dette"],"libelle":"Financement","libelle_en":"Funding"}
+    },
+    {
+      "id": "flux",
+      "libelle": "Flux et capacité de remboursement",
+      "libelle_en": "Cash flow and debt service capacity",
+      "cascade": ["ebe","-var_bfr","-impots_payes","-autres_flux","flux_exploitation","-capex","-interets_fin","flux_libre"],
+      "tableaux": [
+        {
+          "libelle": "Passage de l'EBE au flux libre",
+          "libelle_en": "Bridge from EBITDA to free cash flow",
+          "detail": true,
+          "ids": ["ebe","-var_bfr","-impots_payes","-autres_flux","flux_exploitation","-capex","-interets_fin","flux_libre","-loyers_payes","-acquisitions","-dividendes","flux_final"],
+          "forts": ["ebe","flux_exploitation","flux_libre","flux_final"]
+        },
+        {"libelle":"Ratios de remboursement","libelle_en":"Debt service ratios","ids":["caf","conversion","ffo_dette","flux_libre_dette","couv_interets","couv_service","dette_caf"],"forts":[]}
+      ]
+    },
+    {
+      "id": "liquidite",
+      "libelle": "Liquidité et cycle d'exploitation",
+      "libelle_en": "Liquidity and working capital",
+      "traces": ["tresorerie","bfr_jours"],
+      "tableaux": [{"ids":["tresorerie","lignes_dispo","liquidite_dispo","couv_echeances","stocks","clients","fournisseurs","bfr","bfr_jours","fdr","liquidite"],"forts":["liquidite_dispo","bfr"]}],
+      "constats": {"themes":["liquidite"],"libelle":"Liquidité","libelle_en":"Liquidity"}
+    }
+  ],
+  "sensibilite": {
+    "libelle": "Si l'EBE baissait, à dette inchangée",
+    "libelle_en": "If EBITDA fell, at constant debt",
+    "choc": "Baisse de l'EBE",
+    "choc_en": "Fall in EBITDA",
+    "signe": "−",
+    "lignes": [["levier","levier"],["couv_interets","couv"]],
+    "seuil": ["levier","seuil_levier"],
+    "faits": {"libelle":"Marge de manœuvre et taux","libelle_en":"Headroom and interest rates","ids":["marge_levier","cout_hausse_taux","couv_combine"]}
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "id": "promotion",
+  "ordre": 5,
+  "_lisez_moi": "Voir PROJET.md. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement.",
+  "libelle": "Programme immobilier à construire et vendre",
+  "libelle_en": "Property development for sale",
+  "resume": "Crédit court remboursé par les ventes. On regarde les ventes déjà signées, les fonds propres engagés et la marge du programme.",
+  "resume_en": "Short-term loan repaid by sales. The focus is pre-sales, equity committed and project margin.",
+  "metiers": ["promotion","fonciere","entreprise"],
+  "champs": [
+    {"id":"op_revient","libelle":"Prix de revient du programme","libelle_en":"Total development cost","unite":"montant","requis":true,"aide":"Terrain, travaux, honoraires et frais financiers","aide_en":"Land, works, fees and finance costs"},
+    {"id":"op_ventes","libelle":"Chiffre d'affaires prévu, hors taxes","libelle_en":"Expected sales, excluding VAT","unite":"montant","requis":true},
+    {"id":"op_signees","libelle":"Part des ventes déjà signées","libelle_en":"Share of sales already signed","unite":"pct","requis":true},
+    {"id":"op_montant","libelle":"Crédit d'accompagnement","libelle_en":"Development loan","unite":"montant","requis":true},
+    {"id":"op_duree","libelle":"Durée du crédit","libelle_en":"Loan term","unite":"annees","requis":true},
+    {"id":"op_taux","libelle":"Taux d'intérêt annuel","libelle_en":"Annual interest rate","unite":"pct","requis":true},
+    {"id":"op_apport","libelle":"Fonds propres engagés","libelle_en":"Equity committed","unite":"montant","requis":true}
+  ],
+  "indicateurs": [
+    {"id":"op_emplois","theme":"operation","libelle":"Total des emplois","libelle_en":"Total uses","unite":"montant","formule":"op_revient"},
+    {"id":"op_marge","theme":"operation","libelle":"Marge du programme","libelle_en":"Project margin","unite":"montant","formule":"op_ventes - op_revient"},
+    {"id":"op_marge_pct","theme":"operation","libelle":"Marge / chiffre d'affaires du programme","libelle_en":"Margin / project sales","unite":"pct","formule":"op_marge / op_ventes"},
+    {"id":"op_ventes_signees","theme":"operation","libelle":"Ventes signées","libelle_en":"Signed sales","unite":"montant","formule":"op_ventes * op_signees"},
+    {"id":"op_reste","theme":"operation","libelle":"Reste à financer par les appels de fonds des acquéreurs","libelle_en":"Balance to be funded by buyer instalments","unite":"montant","formule":"op_revient - op_montant - op_apport"},
+    {"id":"op_part_apport","theme":"operation","libelle":"Fonds propres / prix de revient","libelle_en":"Equity / development cost","unite":"pct","formule":"op_apport / op_revient"},
+    {"id":"op_quotite","theme":"operation","libelle":"Crédit / prix de revient","libelle_en":"Loan / development cost","unite":"pct","formule":"op_montant / op_revient"},
+    {"id":"op_couv_ventes","theme":"operation","libelle":"Ventes signées / crédit","libelle_en":"Signed sales / loan","unite":"fois","formule":"op_ventes_signees / op_montant"},
+    {"id":"op_baisse_prix","theme":"operation","libelle":"Baisse des prix de vente possible avant une perte","libelle_en":"Fall in sale prices before a loss","unite":"pct","formule":"1 - op_revient / op_ventes"},
+    {"id":"op_interets","theme":"operation","libelle":"Intérêts annuels, crédit entièrement utilisé","libelle_en":"Annual interest, loan fully drawn","unite":"montant","formule":"op_montant * op_taux"},
+    {
+      "id": "op_interets_total",
+      "theme": "operation",
+      "libelle": "Intérêts sur la durée, crédit entièrement utilisé",
+      "libelle_en": "Interest over the term, loan fully drawn",
+      "unite": "montant",
+      "formule": "op_montant * op_taux * op_duree",
+      "note": "Majorant : le crédit se tire et se rembourse au fil du chantier.",
+      "note_en": "Upper bound: the loan is drawn and repaid as construction progresses."
+    },
+    {"id":"op_poids_cp","theme":"operation","libelle":"Fonds propres engagés / capitaux propres du groupe","libelle_en":"Equity committed / group equity","unite":"pct","formule":"op_apport / capitaux_propres"},
+    {"id":"op_treso_apres","theme":"operation","libelle":"Liquidité disponible après apport","libelle_en":"Available liquidity after contribution","unite":"montant","formule":"liquidite_dispo - op_apport"},
+    {"id":"op_couv_echeances","theme":"operation","libelle":"Liquidité après apport / échéances de l'année","libelle_en":"Liquidity after contribution / maturities within the year","unite":"fois","formule":"op_treso_apres / dette_ct"}
+  ],
+  "tableaux": [
+    {"libelle":"Bilan du programme","libelle_en":"Project economics","ids":["op_ventes","op_revient","op_marge","op_marge_pct","op_baisse_prix"],"forts":["op_marge"]},
+    {
+      "libelle": "Financement du programme",
+      "libelle_en": "Project funding",
+      "ids": ["op_revient","op_apport","op_montant","op_reste","op_part_apport","op_quotite","op_signees","op_ventes_signees","op_couv_ventes","op_interets","op_interets_total"],
+      "forts": ["op_ventes_signees","op_couv_ventes"]
+    }
+  ],
+  "avant_apres": [["dette_nette","op_dette_nette","",""],["ltv","op_ltv","","ltv"],["levier","op_levier","op_levier_b","levier"],["couv_interets","op_couv_interets","op_couv_b","couverture"]],
+  "regles": [
+    {
+      "id": "commercialisation",
+      "sujet": "Ventes signées avant travaux",
+      "sujet_en": "Pre-sales before construction",
+      "libelle": "Part des ventes signées",
+      "libelle_en": "Share of sales signed",
+      "mesure": "op_signees",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0.3],"vigilance":["<",0.5]},
+      "preuve": {"fr":"{{op_signees}} des ventes sont signées, soit {{op_ventes_signees}}.","en":"{{op_signees}} of sales are signed, or {{op_ventes_signees}}."},
+      "alerte": "Commercialisation insuffisante avant travaux",
+      "alerte_en": "Low pre-sales before construction",
+      "question": "À quel rythme les réservations se transforment-elles en actes, et quelle part vient d'investisseurs en bloc ?",
+      "question_en": "At what pace do reservations convert into deeds, and what share comes from bulk investors?"
+    },
+    {
+      "id": "couverture_ventes",
+      "sujet": "Remboursement du crédit par les ventes signées",
+      "sujet_en": "Repayment of the loan by signed sales",
+      "libelle": "Ventes signées / crédit",
+      "libelle_en": "Signed sales / loan",
+      "mesure": "op_couv_ventes",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1],"vigilance":["<",1.2]},
+      "preuve": {"fr":"Les ventes signées couvrent {{op_couv_ventes}} le crédit demandé.","en":"Signed sales cover the requested loan {{op_couv_ventes}}."},
+      "alerte": "Les ventes signées ne suffisent pas à rembourser le crédit",
+      "alerte_en": "Signed sales are not enough to repay the loan",
+      "question": "Que devient le crédit si aucune vente nouvelle n'est signée ?",
+      "question_en": "What happens to the loan if no further sales are signed?"
+    },
+    {
+      "id": "fonds_propres",
+      "sujet": "Fonds propres engagés",
+      "sujet_en": "Equity committed",
+      "libelle": "Fonds propres / prix de revient",
+      "libelle_en": "Equity / development cost",
+      "mesure": "op_part_apport",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0.1],"vigilance":["<",0.2]},
+      "preuve": {"fr":"Le promoteur engage {{op_apport}}, soit {{op_part_apport}} du prix de revient.","en":"The developer commits {{op_apport}}, or {{op_part_apport}} of development cost."},
+      "alerte": "Fonds propres faibles dans le programme",
+      "alerte_en": "Low equity in the project",
+      "question": "Les fonds propres sont-ils versés avant le premier tirage ?",
+      "question_en": "Is the equity paid in before the first drawdown?"
+    },
+    {
+      "id": "marge",
+      "sujet": "Marge du programme",
+      "sujet_en": "Project margin",
+      "libelle": "Marge / chiffre d'affaires",
+      "libelle_en": "Margin / sales",
+      "mesure": "op_marge_pct",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0.04],"vigilance":["<",0.08]},
+      "preuve": {
+        "fr": "Le programme dégage {{op_marge}} de marge, soit {{op_marge_pct}} des ventes : les prix peuvent baisser d'autant avant une perte.",
+        "en": "The project yields a margin of {{op_marge}}, or {{op_marge_pct}} of sales: prices can fall by as much before a loss."
+      },
+      "alerte": "Marge étroite face aux aléas de chantier",
+      "alerte_en": "Thin margin given construction risk",
+      "question": "Les marchés de travaux sont-ils signés à prix ferme, et quelle provision couvre les aléas ?",
+      "question_en": "Are construction contracts signed at a fixed price, and what contingency is included?"
+    },
+    {
+      "id": "liquidite",
+      "sujet": "Trésorerie restante",
+      "sujet_en": "Remaining cash",
+      "libelle": "Liquidité après apport / échéances de l'année",
+      "libelle_en": "Liquidity after contribution / maturities within the year",
+      "mesure": "op_couv_echeances",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",0.6],"vigilance":["<",1]},
+      "preuve": {
+        "fr": "Une fois l'apport versé, il reste {{op_treso_apres}} de liquidité, soit {{op_couv_echeances}} les échéances de l'année.",
+        "en": "Once the contribution is paid, {{op_treso_apres}} of liquidity remains, or {{op_couv_echeances}} maturities within the year."
+      },
+      "alerte": "Liquidité tendue une fois l'apport versé",
+      "alerte_en": "Tight liquidity once the contribution is paid",
+      "question": "Quel niveau de trésorerie la direction juge-t-elle nécessaire en cours d'année ?",
+      "question_en": "What minimum cash level does management consider necessary during the year?"
+    },
+    {
+      "id": "groupe_levier",
+      "sujet": "Endettement du groupe après projet",
+      "sujet_en": "Group debt after the project",
+      "libelle": "Dette nette / EBE après projet",
+      "libelle_en": "Pro forma net debt / EBITDA",
+      "mesure": "op_levier",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",4.5],"vigilance":[">",3.5]},
+      "preuve": {"fr":"La dette nette du groupe passe de {{levier}} à {{op_levier}} l'EBE.","en":"Group net debt moves from {{levier}} to {{op_levier}} EBITDA."},
+      "alerte": "Endettement du groupe élevé après projet",
+      "alerte_en": "High group leverage after the project",
+      "question": "Quel endettement la direction accepte-t-elle, et à quelle date compte-t-elle revenir au niveau actuel ?",
+      "question_en": "What level of debt does management accept, and by when does it expect to return to the current level?"
+    },
+    {
+      "id": "groupe_interets",
+      "sujet": "Charge d'intérêts après projet",
+      "sujet_en": "Interest burden after the project",
+      "libelle": "EBE / intérêts après projet",
+      "libelle_en": "Pro forma interest cover",
+      "mesure": "op_couv_interets",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1.5],"vigilance":["<",3]},
+      "preuve": {"fr":"L'EBE couvre les intérêts {{op_couv_interets}} après projet, contre {{couv_interets}} avant.","en":"EBITDA covers interest {{op_couv_interets}} after the project, against {{couv_interets}} before."},
+      "alerte": "Couverture des intérêts du groupe étroite après projet",
+      "alerte_en": "Thin group interest cover after the project",
+      "question": "Une couverture de taux est-elle prévue sur le nouveau crédit ?",
+      "question_en": "Is a rate hedge planned on the new loan?"
+    }
+  ],
+  "documenter": [
+    {"fr":"Permis de construire purgé de tout recours","en":"Building permit free of any appeal","demander":{"fr":"Arrêté, constat d'affichage, attestation de non-recours","en":"Permit, posting certificate, no-appeal certificate"}},
+    {"fr":"Maîtrise du foncier","en":"Control of the land","demander":{"fr":"Promesse ou acte, conditions suspensives","en":"Option or deed, conditions precedent"}},
+    {"fr":"Marché local : prix et délai d'écoulement comparables","en":"Local market: comparable prices and sales pace","demander":{"fr":"Étude de marché, programmes concurrents","en":"Market study, competing projects"}},
+    {"fr":"Entreprises de travaux et garanties","en":"Contractors and warranties","demander":{"fr":"Marchés signés, assurance dommages-ouvrage","en":"Signed contracts, construction damage insurance"}}
+  ],
+  "pieces": [
+    {"fr":"Bilan prévisionnel du programme et plan de trésorerie mensuel","en":"Project budget and monthly cash plan"},
+    {"fr":"Grille de prix et état des réservations","en":"Price list and reservation status"},
+    {"fr":"Permis de construire et attestation de non-recours","en":"Building permit and no-appeal certificate"},
+    {"fr":"Marchés de travaux","en":"Construction contracts"}
+  ],
+  "garanties": [
+    {"fr":"Hypothèque sur le terrain et les constructions","en":"Mortgage over land and buildings"},
+    {"fr":"Garantie financière d'achèvement donnée par une banque","en":"Bank completion guarantee"},
+    {"fr":"Cession du prix de vente des lots","en":"Assignment of sale proceeds"},
+    {"fr":"Caution de la société mère","en":"Parent company guarantee"}
+  ],
+  "covenants": [
+    {"fr":"Seuil de ventes signées avant le premier tirage","en":"Minimum signed sales before first drawdown","ref":"op_signees"},
+    {"fr":"Fonds propres injectés en premier","en":"Equity injected first","ref":"op_part_apport"},
+    {"fr":"Dépassement de budget couvert par le promoteur","en":"Cost overruns covered by the developer"}
+  ]
+}

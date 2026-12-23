@@ -1,0 +1,56 @@
+{
+  "id": "banque",
+  "ordre": 2,
+  "libelle": "Banque",
+  "libelle_en": "Bank",
+  "resume": "Établissement de crédit. La dette est sa matière première : on juge les fonds propres, la qualité des prêts et la liquidité, pas l'EBE.",
+  "resume_en": "Credit institution. Debt is its raw material: the focus is capital, loan quality and liquidity, not EBITDA.",
+  "revenu": {"fr":"PNB","en":"net banking income"},
+  "du_revenu": {"fr":"du PNB","en":"of net banking income"},
+  "naf": ["64.1","64.92"],
+  "portefeuille": ["ca","res_net"],
+  "saisie": ["ca","frais","cout_risque","res_avant_impot","res_net","total_actif","capitaux_propres","prets_clients","depots_clients","cet","cet_exigence","ratio_levier","rwa","taux_douteux","taux_couverture","lcr","nsfr"],
+  "parties": [
+    {
+      "id": "rentabilite",
+      "libelle": "Résultats et efficacité",
+      "libelle_en": "Earnings and efficiency",
+      "traces": ["coef_exploitation","roe"],
+      "tableaux": [{"ids":["ca","frais","rbe","cout_risque","res_op","res_avant_impot","res_net","coef_exploitation","roe","rendement_actif","part_interets","part_commissions"],"forts":["ca","rbe","res_net"]}],
+      "constats": {"themes":["performance"],"libelle":"Marche des affaires","libelle_en":"Trading"}
+    },
+    {
+      "id": "solvabilite",
+      "libelle": "Solvabilité et fonds propres",
+      "libelle_en": "Capital and solvency",
+      "traces": ["capitaux_propres","levier_comptable"],
+      "tableaux": [{"ids":["capitaux_propres","levier_comptable","cp_tangibles","dettes_subordonnees","cet","solva_totale","ratio_levier","rwa","densite_rwa"],"forts":["cet"]}],
+      "faits": {"libelle":"Fonds propres réglementaires","libelle_en":"Regulatory capital","ids":["cet","cet_exigence","marge_cet","coussin_cet","solva_totale","ratio_levier"]},
+      "constats": {"themes":["dette"],"libelle":"Fonds propres et notation","libelle_en":"Capital and ratings"}
+    },
+    {
+      "id": "actifs",
+      "libelle": "Qualité des actifs",
+      "libelle_en": "Asset quality",
+      "traces": ["cout_risque_rel","cout_risque"],
+      "tableaux": [{"ids":["prets_clients","prets_banques","cout_risque","cout_risque_rel","part_cout_risque","creances_douteuses","taux_douteux","taux_couverture"],"forts":["prets_clients"]}]
+    },
+    {
+      "id": "liquidite",
+      "libelle": "Liquidité et refinancement",
+      "libelle_en": "Liquidity and funding",
+      "traces": ["credits_depots","depots_clients"],
+      "tableaux": [{"ids":["caisse","depots_clients","dettes_titres","dettes_banques","credits_depots","part_depots","lcr","nsfr","liquidite_reserve"],"forts":["depots_clients"]}],
+      "constats": {"themes":["liquidite"],"libelle":"Liquidité","libelle_en":"Liquidity"}
+    }
+  ],
+  "sensibilite": {
+    "libelle": "Si le coût du risque augmentait",
+    "libelle_en": "If the cost of risk rose",
+    "choc": "Hausse du coût du risque",
+    "choc_en": "Rise in the cost of risk",
+    "signe": "+",
+    "lignes": [["res_avant_impot","rai"],["roe","roe"]],
+    "faits": {"libelle":"Capacité à absorber des pertes","libelle_en":"Loss-absorbing capacity","ids":["absorption","coussin_cet","coussin_annees"]}
+  }
+}

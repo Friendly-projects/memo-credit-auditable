@@ -1,0 +1,148 @@
+{
+  "themes": [
+    {"id":"technique","libelle":"Résultat technique et financier","libelle_en":"Underwriting and financial result"},
+    {"id":"solvabilite","libelle":"Solvabilité et dette","libelle_en":"Solvency and debt"},
+    {"id":"engagements","libelle":"Placements et engagements","libelle_en":"Investments and liabilities"},
+    {"id":"sensibilite","libelle":"Sensibilité","libelle_en":"Sensitivity"}
+  ],
+  "indicateurs": [
+    {"id":"ca","theme":"technique","libelle":"Revenus","libelle_en":"Revenues","unite":"montant"},
+    {"id":"croissance","theme":"technique","libelle":"Évolution des revenus","libelle_en":"Revenue growth","unite":"pct","formule":"ca / ca[-1] - 1"},
+    {
+      "id": "res_assurance",
+      "theme": "technique",
+      "libelle": "Résultat des contrats d'assurance",
+      "libelle_en": "Insurance service result",
+      "unite": "montant",
+      "formule": "revenus_assurance - charges_assurance + reassurance",
+      "note": "Revenus moins charges des contrats, réassurance comprise (IFRS 17).",
+      "note_en": "Contract revenue less expenses, including reinsurance (IFRS 17)."
+    },
+    {
+      "id": "poids_charges",
+      "theme": "technique",
+      "libelle": "Charges nettes de réassurance / revenus d'assurance",
+      "libelle_en": "Net expenses / insurance revenue",
+      "unite": "pct",
+      "formule": "(charges_assurance - reassurance) / revenus_assurance",
+      "note": "Toutes activités confondues, vie et dommages. Ne se confond pas avec le ratio combiné, limité aux dommages.",
+      "note_en": "All businesses, life and non-life. Not the same as the combined ratio, which covers non-life only."
+    },
+    {"id":"marge_op","theme":"technique","libelle":"Résultat opérationnel / revenus","libelle_en":"Operating income / revenues","unite":"pct","formule":"res_op / ca"},
+    {"id":"res_net","theme":"technique","libelle":"Résultat net de l'ensemble","libelle_en":"Net profit, group and minorities","unite":"montant"},
+    {
+      "id": "roe",
+      "theme": "technique",
+      "libelle": "Rentabilité des capitaux propres",
+      "libelle_en": "Return on equity",
+      "unite": "pct",
+      "formule": "res_net / capitaux_propres",
+      "note": "Sur les capitaux propres comptables de clôture, activités cédées comprises.",
+      "note_en": "On year-end book equity, including discontinued operations."
+    },
+    {"id":"autonomie","theme":"solvabilite","libelle":"Capitaux propres / total du bilan","libelle_en":"Equity / total assets","unite":"pct","formule":"capitaux_propres / total_actif"},
+    {"id":"cp_tangibles","theme":"solvabilite","libelle":"Capitaux propres hors écarts d'acquisition","libelle_en":"Equity excluding goodwill","unite":"montant","formule":"capitaux_propres - goodwill"},
+    {
+      "id": "dette_cp",
+      "theme": "solvabilite",
+      "libelle": "Dette de financement / (dette + capitaux propres)",
+      "libelle_en": "Financing debt / (debt + equity)",
+      "unite": "pct",
+      "formule": "dette_fin / (dette_fin + capitaux_propres)",
+      "note": "Approche comptable. Les groupes publient un ratio ajusté, souvent hors éléments latents.",
+      "note_en": "Accounting approach. Groups report an adjusted ratio, often excluding unrealised items."
+    },
+    {"id":"couv_dette","theme":"solvabilite","libelle":"Résultat opérationnel / charge de la dette","libelle_en":"Operating income / debt interest","unite":"fois","formule":"res_op / cout_dette"},
+    {"id":"placements_passifs","theme":"engagements","libelle":"Placements / passifs d'assurance","libelle_en":"Investments / insurance liabilities","unite":"pct","formule":"placements / passifs_assurance"},
+    {
+      "id": "levier_placements",
+      "theme": "engagements",
+      "libelle": "Placements / capitaux propres",
+      "libelle_en": "Investments / equity",
+      "unite": "fois",
+      "formule": "placements / capitaux_propres",
+      "note": "Mesure la sensibilité des capitaux propres à une baisse de valeur des placements, avant partage avec les assurés.",
+      "note_en": "Measures the sensitivity of equity to a fall in investment values, before sharing with policyholders."
+    },
+    {
+      "id": "csm_cp",
+      "theme": "engagements",
+      "libelle": "CSM / capitaux propres",
+      "libelle_en": "CSM / equity",
+      "unite": "pct",
+      "formule": "csm / capitaux_propres",
+      "note": "La CSM est le profit futur attendu des contrats en cours, étalé sur leur durée.",
+      "note_en": "The CSM is the expected future profit on contracts in force, spread over their life."
+    },
+    {"id":"couv_a","theme":"sensibilite","libelle":"Résultat opérationnel / charge de la dette, baisse légère","libelle_en":"Operating income / debt interest, slight fall","unite":"fois","formule":"res_op * (1 - choc_a) / cout_dette"},
+    {"id":"couv_b","theme":"sensibilite","libelle":"Résultat opérationnel / charge de la dette, baisse marquée","libelle_en":"Operating income / debt interest, marked fall","unite":"fois","formule":"res_op * (1 - choc_b) / cout_dette"},
+    {"id":"couv_c","theme":"sensibilite","libelle":"Résultat opérationnel / charge de la dette, baisse forte","libelle_en":"Operating income / debt interest, sharp fall","unite":"fois","formule":"res_op * (1 - choc_c) / cout_dette"},
+    {
+      "id": "roe_a",
+      "theme": "sensibilite",
+      "libelle": "Rentabilité des capitaux propres, baisse légère",
+      "libelle_en": "Return on equity, slight fall",
+      "unite": "pct",
+      "formule": "(res_net - res_op * choc_a) / capitaux_propres",
+      "note": "Choc retenu avant impôt, par prudence.",
+      "note_en": "Shock shown before tax, as a conservative view."
+    },
+    {
+      "id": "roe_b",
+      "theme": "sensibilite",
+      "libelle": "Rentabilité des capitaux propres, baisse marquée",
+      "libelle_en": "Return on equity, marked fall",
+      "unite": "pct",
+      "formule": "(res_net - res_op * choc_b) / capitaux_propres",
+      "note": "Choc retenu avant impôt, par prudence.",
+      "note_en": "Shock shown before tax, as a conservative view."
+    },
+    {
+      "id": "roe_c",
+      "theme": "sensibilite",
+      "libelle": "Rentabilité des capitaux propres, baisse forte",
+      "libelle_en": "Return on equity, sharp fall",
+      "unite": "pct",
+      "formule": "(res_net - res_op * choc_c) / capitaux_propres",
+      "note": "Choc retenu avant impôt, par prudence.",
+      "note_en": "Shock shown before tax, as a conservative view."
+    },
+    {
+      "id": "marge_solva",
+      "theme": "sensibilite",
+      "libelle": "Solvabilité II au-dessus du minimum",
+      "libelle_en": "Solvency II above the minimum",
+      "unite": "pct",
+      "formule": "solvabilite - 1",
+      "note": "Le minimum réglementaire est de 100 % du capital requis.",
+      "note_en": "The regulatory minimum is 100% of the capital requirement."
+    },
+    {
+      "id": "marge_charges",
+      "theme": "sensibilite",
+      "libelle": "Hausse des charges d'assurance possible avant un résultat opérationnel nul",
+      "libelle_en": "Rise in insurance expenses before operating income falls to zero",
+      "unite": "pct",
+      "formule": "res_op / charges_assurance"
+    }
+  ],
+  "releves": [
+    {"id":"solvabilite","libelle":"Ratio Solvabilité II","libelle_en":"Solvency II ratio","unite":"pct"},
+    {"id":"ratio_combine","libelle":"Ratio combiné, assurance dommages","libelle_en":"Combined ratio, non-life","unite":"pct"},
+    {"id":"gearing_publie","libelle":"Ratio d'endettement publié","libelle_en":"Reported debt gearing","unite":"pct"},
+    {"id":"primes","libelle":"Primes émises et autres revenus","libelle_en":"Gross written premiums and other revenues","unite":"montant"},
+    {"id":"res_sousjacent","libelle":"Résultat opérationnel par activité publié","libelle_en":"Reported underlying earnings","unite":"montant"},
+    {"id":"roe_publie","libelle":"Rentabilité des capitaux propres publiée","libelle_en":"Reported return on equity","unite":"pct"},
+    {"id":"couv_interets_publie","libelle":"Couverture des intérêts publiée","libelle_en":"Reported interest cover","unite":"fois"},
+    {"id":"ech_ct","libelle":"Dette à moins d'un an","libelle_en":"Debt due within one year","unite":"montant"},
+    {"id":"ech_mt","libelle":"Dette entre un et cinq ans","libelle_en":"Debt due in one to five years","unite":"montant"},
+    {"id":"ech_lt","libelle":"Dette à plus de cinq ans","libelle_en":"Debt due after five years","unite":"montant"},
+    {"id":"choc_a","libelle":"Hypothèse : baisse légère du résultat opérationnel","libelle_en":"Assumption: slight fall in operating income","unite":"pct"},
+    {"id":"choc_b","libelle":"Hypothèse : baisse marquée du résultat opérationnel","libelle_en":"Assumption: marked fall in operating income","unite":"pct"},
+    {"id":"choc_c","libelle":"Hypothèse : baisse forte du résultat opérationnel","libelle_en":"Assumption: sharp fall in operating income","unite":"pct"}
+  ],
+  "hypotheses": {"choc_a":0.1,"choc_b":0.25,"choc_c":0.5},
+  "trajectoire": ["ca","res_op","res_net","dette_cp"],
+  "ratios": ["croissance","ratio_combine","poids_charges","marge_op","roe","solvabilite","dette_cp","gearing_publie","couv_dette","autonomie","placements_passifs","levier_placements","csm_cp"],
+  "themes_releves": {"ratio_combine":"technique","solvabilite":"solvabilite","gearing_publie":"solvabilite"}
+}

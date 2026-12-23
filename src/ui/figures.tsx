@@ -1,13 +1,11 @@
-import { useState } from 'react';
-import { GRILLE, REPERES, chocTexte, seuilTexte, type Analyse } from '../engine/analyse';
+import { chocTexte, seuilTexte, type Analyse } from '../engine/analyse';
 import { formater, nombre, symbole } from '../engine/format';
 import { champ, lire, t } from '../engine/langue';
+import { REPERES } from '../engine/reperes';
 import { secteurDe, themeLibelle, type Preuve } from '../engine/secteurs';
-import { BadgeAxe, BadgeNiveau, Chiffre, Icone, useFil, Variation } from './composants';
-import { saisirOperation, useEtat } from './etat';
-import { lireSaisi } from './Panneau';
+import { BadgeAxe, Chiffre, Icone, useFil, Variation } from './composants';
 
-/** Chiffre d'affaires et résultat par secteur, tels que publiés dans la note sectorielle. */
+/** Activité et résultat par secteur, tels que publiés dans la note sectorielle. */
 export function Secteurs() {
   const { a } = useFil(), seg = a.dossier.annexes?.segments, N = a.dernier;
   if (!seg?.liste.length) return null;
@@ -15,7 +13,7 @@ export function Secteurs() {
   const avant = seg.liste.some(s => connu(`seg_${s.id}`, N - 1)), res = seg.liste.some(s => connu(`segr_${s.id}`)), max = Math.max(...seg.liste.map(s => a.valeur(`part_seg_${s.id}`, N).valeur ?? 0));
   return <><h3>{lire(seg.axe)} <span className="note">{t(`exercice ${N}, note sectorielle`, `year ${N}, segment note`)}</span></h3>
     <div className="defile" tabIndex={0} role="region" aria-label={lire(seg.axe)}><table className="montants secteurs">
-      <thead><tr><th scope="col">{pct ? t('Secteur', 'Segment') : `${t('Montants en', 'Amounts in')} ${symbole(a.echelle)}`}</th>{!pct && <th scope="col">{t("Chiffre d'affaires", 'Revenue')}</th>}<th scope="col" className="gauche">{t('Part', 'Share')}</th>{avant && <th scope="col">{t('Sur un an', 'Year on year')}</th>}{res && <><th scope="col">{lire(seg.mesure)}</th><th scope="col">{t('Marge', 'Margin')}</th></>}</tr></thead>
+      <thead><tr><th scope="col">{pct ? t('Secteur', 'Segment') : `${t('Montants en', 'Amounts in')} ${symbole(a.echelle)}`}</th>{!pct && <th scope="col">{lire(a.metier.revenu).replace(/^./, x => x.toUpperCase())}</th>}<th scope="col" className="gauche">{t('Part', 'Share')}</th>{avant && <th scope="col">{t('Sur un an', 'Year on year')}</th>}{res && <><th scope="col">{lire(seg.mesure)}</th><th scope="col">{t('Marge', 'Margin')}</th></>}</tr></thead>
       <tbody>{seg.liste.map(s => <tr key={s.id}><th scope="row">{lire(s)}</th>{!pct && <td><Chiffre refe={`seg_${s.id}_${N}`} /></td>}
         <td className="gauche"><span className="barre-part"><span className="piste"><i style={{ width: `${((a.valeur(`part_seg_${s.id}`, N).valeur ?? 0) / max) * 100}%` }} /></span><Chiffre refe={`${pct ? '' : 'part_'}seg_${s.id}_${N}`} /></span></td>
         {avant && <td><Variation id={`seg_${s.id}`} unite={pct ? 'pct' : 'montant'} /></td>}{res && <><td>{connu(`segr_${s.id}`) ? <Chiffre refe={`segr_${s.id}_${N}`} /> : '–'}</td><td>{connu(`segr_${s.id}`) ? <Chiffre refe={`marge_seg_${s.id}_${N}`} /> : '–'}</td></>}</tr>)}</tbody></table></div></>;
@@ -35,7 +33,7 @@ export function Echeancier() {
 
 /** Valeurs connues au seul dernier exercice : une liste plutôt qu'un tableau à moitié vide. */
 export function Faits({ titre, ids }: { titre: string; ids: string[] }) {
-  const { a } = useFil(), N = a.dernier, connus = ids.filter(id => a.valeur(id, N).valeur !== null && !(id === 'marge_levier' && a.valeur(id, N).valeur! < 0));
+  const { a } = useFil(), N = a.dernier, connus = ids.filter(id => a.valeur(id, N).valeur !== null && !(['marge_levier', 'marge_valeur'].includes(id) && a.valeur(id, N).valeur! < 0));
   if (!connus.length) return null;
   const absents = ['lignes_dispo', 'cov_max'].filter(id => ids.includes(id) && !connus.includes(id) && a.valeur(id, N).montant);
   return <><h3>{titre}</h3><dl className="faits">{connus.map(id => <div key={id}><dt>{a.libelle(id)}</dt><dd><Chiffre refe={`${id}_${N}`} complet renvoi /></dd></div>)}</dl>
@@ -45,7 +43,7 @@ export function Faits({ titre, ids }: { titre: string; ids: string[] }) {
 /** Place chaque ratio dans les classes publiées par S&P, sans produire de note. */
 export function Bareme() {
   const { a } = useFil(), sp = REPERES.sp, N = a.dernier, bce = REPERES.bce;
-  if (a.dossier.direct) return null;
+  if (a.dossier.direct && sp.mesures.every(m => a.valeur(m.id, N).valeur === null)) return null;
   const borne = (m: typeof sp.mesures[number], i: number) => {
     const u = a.valeur(m.id, N).unite, f = (x: number) => formater(x, u, a.echelle).replace(/[.,]0(?=\D|$)/, ''), b = m.bornes, bas = m.sens === 'bas';
     if (i === 0) return `${bas ? '<' : '≥'} ${f(b[0])}`;
@@ -59,49 +57,16 @@ export function Bareme() {
       {a.valeur(bce.mesure, N).valeur !== null && <>{t('Dette brute / EBE :', 'Gross debt / EBITDA:')} <Chiffre refe={`${bce.mesure}_${N}`} />{t(' ; ', '; ')}{t(`repères de la BCE : opération à effet de levier au-delà de ${bce.levier}x, levier exceptionnel au-delà de ${bce.exceptionnel}x`, `ECB reference levels: leveraged transaction above ${bce.levier}x, exceptionally high leverage above ${bce.exceptionnel}x`)} (<a href={bce.url} target="_blank" rel="noreferrer">{champ(bce, 'source')}</a>).</>}</p></>;
 }
 
-/** Baisses de l'EBE appliquées au dernier exercice, à dette inchangée. */
+/** Scénarios de la grille appliqués au dernier exercice. Le métier dit ce qui baisse, et les ratios à suivre. */
 export function Sensibilite() {
-  const { a } = useFil(), N = a.dernier, ok = (id: string) => a.valeur(id, N).valeur !== null;
-  if (!ok('levier_b') && !ok('couv_b')) return null;
-  const cas = ['a', 'b', 'c'], S = a.valeur('seuil_levier', N).valeur!, haut = (id: string) => (a.valeur(id, N).valeur ?? 0) > S;
-  return <><h3>{t("Si l'EBE baissait, à dette inchangée", 'If EBITDA fell, at constant debt')}</h3>
-    <div className="defile" tabIndex={0} role="region" aria-label={t('Sensibilité', 'Sensitivity')}><table className="montants"><thead><tr><th scope="col">{t("Baisse de l'EBE", 'Fall in EBITDA')}</th><th scope="col">{t(`Constaté ${N}`, `Actual ${N}`)}</th>{cas.map(c => <th key={c} scope="col"><Chiffre refe={`choc_${c}_${N}`} enfants={a.valeur(`choc_${c}`, N).modifie ? undefined : chocTexte(`choc_${c}`)} /></th>)}</tr></thead>
-      <tbody>{[['levier', 'levier'], ['couv_interets', 'couv']].map(([id, p]) => <tr key={id}><th scope="row">{a.libelle(id)}</th><td><Chiffre refe={`${id}_${N}`} /></td>{cas.map(c => <td key={c}><Chiffre refe={`${p}_${c}_${N}`} />{p === 'levier' && haut(`levier_${c}`) && <span className="au-dela" title={t('Au-delà du seuil de levier élevé', 'Above the high-leverage threshold')}><Icone nom="attention" /><span className="cache">{t("au-delà du seuil d'alerte", 'above the alert threshold')}</span></span>}</td>)}</tr>)}</tbody></table></div>
-    <Faits titre={t('Marge de manœuvre et taux', 'Headroom and interest rates')} ids={['marge_levier', 'cout_hausse_taux', 'couv_combine']} /></>;
-}
-
-/** Opération envisagée : la demande de crédit que le mémo doit instruire. Vide tant que l'analyste ne la saisit pas. */
-export function Operation({ slug }: { slug: string }) {
-  const { a } = useFil(), { operations } = useEtat(), op = operations[slug], e = a.echelle;
-  const depart = () => ({ objet: op?.objet ?? '', montant: op ? String(op.montant / e.diviseur) : '', duree: op ? String(op.duree) : '', taux: op ? String(+(op.taux * 100).toFixed(4)) : '', refinance: op ? String(op.refinance / e.diviseur) : '' });
-  const [ouvert, setOuvert] = useState(false), [s, setS] = useState(depart), [erreur, setErreur] = useState('');
-  if (a.valeur('ebe', a.dernier).valeur === null || a.valeur('dette_nette', a.dernier).valeur === null) return <p className="note">{t("L'effet d'une opération ne peut pas être mesuré : l'EBE ou la dette nette manque.", 'The effect of a transaction cannot be measured: EBITDA or net debt is missing.')}</p>;
-  const envoyer = (ev: React.FormEvent) => {
-    ev.preventDefault();
-    const [m, d, i, r] = [s.montant, s.duree, s.taux, s.refinance || '0'].map(lireSaisi);
-    if (m === null || d === null || i === null || r === null || m <= 0 || d <= 0 || i < 0 || r < 0) return setErreur(t('Indiquez un montant, une durée et un taux, en nombres positifs.', 'Enter an amount, a term and a rate, as positive numbers.'));
-    if (r > m) return setErreur(t("Le refinancement ne peut pas dépasser le montant de l'opération.", 'Refinancing cannot exceed the transaction amount.'));
-    setErreur(''); setOuvert(false); saisirOperation(slug, { objet: s.objet.trim(), montant: m * e.diviseur, duree: d, taux: i / 100, refinance: r * e.diviseur });
-  };
-  const champs = [['montant', t('Montant', 'Amount'), symbole(e)], ['duree', t('Durée', 'Term'), t('ans', 'years')], ['taux', t("Taux d'intérêt", 'Interest rate'), '%'], ['refinance', t('dont refinancement', 'of which refinancing'), symbole(e)]] as const;
-  return <div className="operation"><h3>{t("Tester l'effet d'un projet", 'Test the effect of a project')}{op?.objet ? ` · ${op.objet}` : ''}</h3>
-    {op && !ouvert && <AvantApres />}
-    {!ouvert ? <div className="rang actions-operation"><button type="button" className="bouton" onClick={() => { setS(depart()); setOuvert(true); }}>{op ? t("Modifier l'opération", 'Edit transaction') : t('Saisir une opération', 'Enter a transaction')}</button>{op && <button type="button" className="lien" onClick={() => saisirOperation(slug, null)}>{t('Retirer', 'Remove')}</button>}</div>
-      : <form onSubmit={envoyer}><label className="objet">{t('Objet (facultatif)', 'Purpose (optional)')}<input value={s.objet} onChange={x => setS({ ...s, objet: x.target.value })} maxLength={80} /></label>
-        <div className="champs">{champs.map(([k, l, u]) => <label key={k}>{l}, {u}<input inputMode="decimal" value={s[k]} onChange={x => setS({ ...s, [k]: x.target.value })} aria-invalid={!!erreur} /></label>)}</div>
-        {erreur && <p className="erreur" role="alert">{erreur}</p>}
-        <div className="rang"><button className="bouton principal" type="submit">{t("Mesurer l'effet", 'Measure effect')}</button><button className="lien" type="button" onClick={() => setOuvert(false)}>{t('Annuler', 'Cancel')}</button></div>
-        <p className="note">{t("Remboursement linéaire, EBE inchangé. La saisie reste dans ce navigateur.", 'Straight-line repayment, unchanged EBITDA. Your input stays in this browser.')}</p></form>}</div>;
-}
-
-/** Les ratios avant et après l'opération saisie, puis avec un EBE en baisse. Aucune conclusion n'en est tirée : c'est à l'analyste de juger. */
-function AvantApres() {
-  const { a } = useFil(), N = a.dernier, S = GRILLE.hypotheses.choc_b;
-  const lignes = [['dette_nette', 'op_dette_nette', '', ''], ['levier', 'op_levier', 'op_levier_b', 'levier'], ['couv_interets', 'op_couv_interets', 'op_couv_b', 'couverture'], ['couv_service', 'op_couv_service', '', '']];
-  const cellule = (id: string, r: string) => { if (!id) return <td>–</td>; const n = r ? a.niveauDe(r, a.valeur(id, N).valeur) : null; return <td><Chiffre refe={`${id}_${N}`} />{n && n !== 'conforme' && <> <BadgeNiveau niveau={n} /></>}</td>; };
-  return <><div className="defile" tabIndex={0} role="region" aria-label={t("Effet de l'opération", 'Effect of the transaction')}><table className="montants"><thead><tr><th scope="col">{t('Montants en', 'Amounts in')} {symbole(a.echelle)}</th><th scope="col">{t('Avant', 'Before')}</th><th scope="col">{t('Après', 'After')}</th><th scope="col">{t('Après, EBE', 'After, EBITDA')} −{nombre(S * 100, 0)}{t('\u00a0%', '%')}</th></tr></thead>
-    <tbody>{lignes.map(([x, y, z, r]) => <tr key={x}><th scope="row">{a.libelle(x)}</th>{cellule(x, r)}{cellule(y, r)}{cellule(z, r)}</tr>)}</tbody></table></div>
-    <Faits titre={t("Charge annuelle de l'opération", 'Annual cost of the transaction')} ids={['op_amortissement', 'op_interets', 'op_service']} /></>;
+  const { a } = useFil(), N = a.dernier, s = a.metier.sensibilite, ok = (id: string) => a.valeur(id, N).valeur !== null, cas = ['a', 'b', 'c'];
+  const lignes = s.lignes.filter(([, p]) => cas.some(c => ok(`${p}_${c}`)));
+  if (!lignes.length) return null;
+  const haut = (id: string, c: string) => s.seuil?.[0] === id && (a.valeur(c, N).valeur ?? 0) > a.valeur(s.seuil[1], N).valeur!;
+  return <><h3>{champ(s, 'libelle')}</h3>
+    <div className="defile" tabIndex={0} role="region" aria-label={t('Sensibilité', 'Sensitivity')}><table className="montants"><thead><tr><th scope="col">{champ(s, 'choc')}</th><th scope="col">{t(`Constaté ${N}`, `Actual ${N}`)}</th>{cas.map(c => <th key={c} scope="col"><Chiffre refe={`choc_${c}_${N}`} enfants={a.valeur(`choc_${c}`, N).modifie ? undefined : chocTexte(a, `choc_${c}`)} /></th>)}</tr></thead>
+      <tbody>{lignes.map(([id, p]) => <tr key={id}><th scope="row">{a.libelle(id)}{a.valeur(id, N).unite === 'montant' && <span className="note"> {symbole(a.echelle)}</span>}</th><td><Chiffre refe={`${id}_${N}`} /></td>{cas.map(c => <td key={c}><Chiffre refe={`${p}_${c}_${N}`} />{haut(id, `${p}_${c}`) && <span className="au-dela" title={t('Au-delà du seuil élevé de la grille', 'Above the high threshold of the grid')}><Icone nom="attention" /><span className="cache">{t("au-delà du seuil d'alerte", 'above the alert threshold')}</span></span>}</td>)}</tr>)}</tbody></table></div>
+    <Faits titre={champ(s.faits, 'libelle')} ids={s.faits.ids} /></>;
 }
 
 /** Seuils de suivi proposés : le prochain palier de la grille pour chaque indicateur. */
@@ -119,7 +84,7 @@ export function Profil() {
   return <div className="profil"><h3>{t('Profil de crédit', 'Credit profile')}</h3>
     <ul>{a.profil().map(x => <li key={x.id} title={x.motifs.join('\n') || undefined}><strong>{x.libelle}</strong><BadgeAxe niveau={x.niveau} />
       <span className="profil-ratio">{x.cle.libelle}</span><span className="profil-valeur"><Chiffre refe={x.cle.ref} complet renvoi />{x.avant.valeur !== null && <small>{x.avant.exercice}{t(' : ', ': ')}{formater(x.avant.valeur, x.avant.unite, a.echelle)}</small>}</span></li>)}</ul>
-    <p className="note">{t('Chaque axe prend le niveau le plus grave de ses règles. Ce profil décrit la société, il ne vaut pas décision.', 'Each axis takes the most severe level of its rules. This profile describes the company; it is not a decision.')}</p></div>;
+    <p className="note">{t('Chaque axe prend le niveau le plus grave de ses règles. Ce profil décrit la société avant tout projet, il ne vaut pas décision.', 'Each axis takes the most severe level of its rules. This profile describes the company before any project; it is not a decision.')}</p></div>;
 }
 
 /** Un indicateur sur les exercices connus, en barres depuis zéro. Chaque valeur s'ouvre sur sa source. */
@@ -139,20 +104,19 @@ export function Trajectoire({ ids, titre }: { ids: string[]; titre?: string }) {
   if (!connus.length) return null;
   return <div className="trajectoire">{titre && <h3>{titre}</h3>}<div className="trajectoire-grille">{connus.map(id => <Barres key={id} id={id} />)}</div></div>;
 }
-export const traces = (a: Analyse) => { const l = [...GRILLE.trajectoire, 'res_op', 'res_net', 'marge_ebe', 'autonomie']; return l.filter(id => a.valeur(id, a.dernier).valeur !== null).slice(0, 4); };
+export const traces = (a: Analyse) => { const l = [...new Set([...a.metier.grille.trajectoire, 'res_op', 'res_net', 'marge_ebe', 'autonomie', 'capitaux_propres'])]; return l.filter(id => a.valeur(id, a.dernier).valeur !== null).slice(0, 4); };
 
-/** Du haut vers le bas, ce que devient l'EBE de l'exercice : chaque barre part d'où la précédente s'arrête. */
-export function Cascade() {
+/** Du haut vers le bas, ce que devient le premier poste : chaque barre part d'où la précédente s'arrête. */
+export function Cascade({ ids }: { ids: string[] }) {
   const { a } = useFil(), N = a.dernier, v = (id: string) => a.valeur(id, N).valeur;
-  const ids = GRILLE.sections.flux.slice(0, GRILLE.sections.flux.indexOf('flux_libre') + 1);
-  if (ids.some(id => v(id.replace('-', '')) === null && !['-interets_fin'].includes(id)) || v('ebe')! <= 0) return null;
+  if (ids.some(id => v(id.replace('-', '')) === null && !['-interets_fin'].includes(id)) || v(ids[0])! <= 0) return null;
   let cumul = 0;
   const pas = ids.filter(id => v(id.replace('-', '')) !== null).map(id => {
     const nu = id.replace('-', ''), x = v(nu)!, total = id === nu, de = total ? 0 : cumul, vers = total ? x : cumul - x;
     cumul = vers; return { nu, total, de, vers };
   });
   const bornes = pas.flatMap(p => [p.de, p.vers]), haut = Math.max(0, ...bornes), bas = Math.min(0, ...bornes), e = haut - bas;
-  return <figure className="cascade"><h3>{t("De l'EBE au flux libre", 'From EBITDA to free cash flow')} <span className="note">{N}, {symbole(a.echelle)}</span></h3>
+  return <figure className="cascade"><h3>{t("D'où vient le flux libre", 'What drives free cash flow')} <span className="note">{N}, {symbole(a.echelle)}</span></h3>
     <ul>{pas.map(p => <li key={p.nu} className={p.total ? 'total' : p.vers < p.de ? 'baisse' : 'hausse'}><span>{!p.total && '− '}{a.libelle(p.nu)}</span>
       <span className="piste"><b style={{ left: `${(-bas / e) * 100}%` }} /><i style={{ left: `${((Math.min(p.de, p.vers) - bas) / e) * 100}%`, width: `${(Math.abs(p.vers - p.de) / e) * 100}%` }} /></span><Chiffre refe={`${p.nu}_${N}`} /></li>)}</ul></figure>;
 }

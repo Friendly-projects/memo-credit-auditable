@@ -1,0 +1,148 @@
+{
+  "id": "equipement_electrique",
+  "nom": { "fr":"Équipements électriques","en":"Electrical equipment" },
+  "societes": [],
+  "naf": ["27.1","27.2","27.3","27.4","27.9"],
+  "etudes": [
+    {
+      "id": "euroconstruct-102",
+      "editeur": "Euroconstruct",
+      "titre": "European Construction Struggles to Regain Momentum (102nd EUROCONSTRUCT Conference)",
+      "date": "2026-11",
+      "langue": "en",
+      "url": "https://www.euroconstruct.org/news/press-release-102nd-euroconstruct-conference/",
+      "fichier": "equipement_electrique-1.html"
+    },
+    {
+      "id": "aie-ia-2026",
+      "editeur": "Agence internationale de l'énergie (AIE)",
+      "titre": "Key Questions on Energy and AI, Executive summary",
+      "date": "2026-04",
+      "langue": "en",
+      "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary",
+      "fichier": "equipement_electrique-2.html"
+    },
+    {
+      "id": "orgalim-2026",
+      "editeur": "Orgalim",
+      "titre": "Orgalim Economics and Statistics Report, Spring 2026",
+      "date": "2026-04",
+      "langue": "en",
+      "url": "https://orgalim.eu/wp-content/uploads/Orgalim-economics-and-statistics-report-spring-2026.pdf",
+      "fichier": "equipement_electrique-3.pdf"
+    },
+    {
+      "id": "bdf-equip-elec-2025",
+      "editeur": "Banque de France",
+      "titre": "Fascicule de résultats sectoriels, année 2025 : fabrication d'équipements électriques",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/2026-12/fascicule-sectoriel-equip-electriques-27-2025.pdf",
+      "fichier": "equipement_electrique-4.pdf"
+    },
+    {
+      "id": "adlc-24d09",
+      "editeur": "Autorité de la concurrence",
+      "titre": "Décision 24-D-09 du 29 octobre 2024 relative à des pratiques mises en œuvre dans le secteur du matériel électrique basse tension",
+      "date": "2024-10",
+      "langue": "fr",
+      "url": "https://www.autoritedelaconcurrence.fr/fr/decision/relative-des-pratiques-mises-en-oeuvre-dans-le-secteur-du-materiel-electrique-basse",
+      "fichier": "equipement_electrique-5.html"
+    },
+    {
+      "id": "adlc-communique-2024",
+      "editeur": "Autorité de la concurrence",
+      "titre": "Matériel électrique : l'Autorité prononce une sanction de 470 millions d'euros à l'encontre des fabricants Schneider Electric et Legrand et des distributeurs Rexel et Sonepar",
+      "date": "2024-10",
+      "langue": "fr",
+      "url": "https://www.autoritedelaconcurrence.fr/fr/communiques-de-presse/materiel-electrique-lautorite-prononce-une-sanction-de-470-millions-deuros",
+      "fichier": "equipement_electrique-7.html"
+    },
+    {
+      "id": "coface-defaillances-2026",
+      "editeur": "Coface",
+      "titre": "Insolvencies are on the rise again against a backdrop of a deteriorating economic climate",
+      "date": "2026-06",
+      "langue": "en",
+      "url": "https://www.coface.com/news-economy-and-insights/insolvencies-are-on-the-rise-again-against-a-backdrop-of-a-deteriorating-economic-climate",
+      "fichier": "equipement_electrique-6.html"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "Dans les 19 pays européens suivis par Euroconstruct, l'activité de construction progresserait de 1,2 % en volume en 2026, après trois années de recul. Le débouché des centres de données est bien plus dynamique : leur consommation mondiale d'électricité a augmenté de 17 % en 2025.",
+      "en": "In the 19 European countries tracked by Euroconstruct, construction output is estimated to grow 1.2% in real terms in 2026, after three years of decline. Data centres are a far more dynamic end market: their global electricity use rose 17% in 2025.",
+      "preuves": [
+        { "etude":"euroconstruct-102","page":null,"extrait":"Output in the 19 EUROCONSTRUCT countries is estimated to rise by 1.2%" },
+        { "etude":"euroconstruct-102","page":null,"extrait":"in real terms in 2026" },
+        { "etude":"euroconstruct-102","page":null,"extrait":"expanding again after three years of decline" },
+        { "etude":"aie-ia-2026","page":null,"extrait":"grew by 17% in 2025, in line with IEA projections" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "En France, la fabrication et la distribution de matériel électrique basse tension sont concentrées entre quelques groupes. En octobre 2024, l'Autorité de la concurrence y a sanctionné deux fabricants, dont Legrand, et deux distributeurs pour une entente sur les prix de revente, à hauteur de 470 millions d'euros au total. Saisie d'un recours, la cour d'appel de Paris a sursis à statuer sur le fond en octobre 2025.",
+      "en": "In France, low-voltage electrical equipment is made and distributed by a small number of groups. In October 2024 the French competition authority fined two manufacturers, including Legrand, and two distributors a total of €470 million for fixing resale prices. The Paris Court of Appeal, before which the decision was challenged, stayed its ruling on the merits in October 2025.",
+      "preuves": [
+        { "etude":"adlc-communique-2024","page":null,"extrait":"se caractérise par un fort degré de concentration, tant à l’amont qu’à l’aval" },
+        { "etude":"adlc-24d09","page":null,"extrait":"Décision 24-D-09 du 29 octobre 2024" },
+        {
+          "etude": "adlc-24d09",
+          "page": null,
+          "extrait": "l’Autorité prononce une sanction de 470 millions d’euros à l’encontre des fabricants Schneider Electric"
+        },
+        { "etude":"adlc-24d09","page":null,"extrait":"et Legrand et des distributeurs Rexel et Sonepar" },
+        { "etude":"adlc-24d09","page":null,"extrait":"Arrêt du 16 octobre 2025 de la cour d'appel de Paris" },
+        { "etude":"adlc-24d09","page":null,"extrait":"sursoit à statuer sur le fond dans l'attente de la décision" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "Chez les fabricants français d'équipements électriques suivis par la Banque de France, le taux de marge médian (EBE rapporté à la valeur ajoutée) est passé de 22,1 % en 2024 à 20,6 % en 2025. Le besoin en fonds de roulement d'exploitation reste lourd, avec une médiane de 63,3 jours de chiffre d'affaires en 2025.",
+      "en": "Among French electrical equipment manufacturers tracked by the Banque de France, the median margin rate (EBITDA over value added) fell from 22.1% in 2024 to 20.6% in 2025. Operating working capital remains heavy, with a median of 63.3 days of sales in 2025.",
+      "preuves": [
+        { "etude":"bdf-equip-elec-2025","page":3,"extrait":"FABRICATION D EQUIPEMENTS ELECTRIQUES 2024 2025" },
+        { "etude":"bdf-equip-elec-2025","page":3,"extrait":"Taux de marge - % 805 8.9 22.1 34.2 805 9.4 20.6 33.1" },
+        { "etude":"bdf-equip-elec-2025","page":4,"extrait":"Excédent brut d'exploitation / Valeur ajoutée" },
+        { "etude":"bdf-equip-elec-2025","page":3,"extrait":"Poids du BFR d'exploitation - j 805 28.2 63.7 108.0 805 26.6 63.3 103.8" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "Côté clients, la construction souffre en France du niveau des taux d'intérêt. Tous secteurs confondus, Coface prévoit pour 2026 une hausse des défaillances d'entreprises de 8 % en France comme aux États-Unis.",
+      "en": "On the customer side, construction in France is suffering from high interest rates. Across all sectors, Coface forecasts an 8% rise in business insolvencies in 2026 in both France and the United States.",
+      "preuves": [
+        { "etude":"coface-defaillances-2026","page":null,"extrait":"the construction sector is suffering from high interest rates" },
+        { "etude":"coface-defaillances-2026","page":null,"extrait":"construction sectors are being hit by rising financing costs and slowing demand" },
+        { "etude":"coface-defaillances-2026","page":null,"extrait":"revising its insolvency forecasts for 2026" },
+        { "etude":"coface-defaillances-2026","page":null,"extrait":"Significant increases are expected in the United States (+8%), France (+8%) and Japan" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Selon l'AIE, la consommation d'électricité des centres de données doublerait à peu près dans le monde, de 485 TWh en 2025 à 950 TWh en 2030, malgré des goulets d'étranglement à court terme. En Europe, la construction n'accélérerait que lentement, avec 1,8 % de croissance attendue en 2027.",
+      "en": "According to the IEA, global electricity use by data centres should roughly double, from 485 TWh in 2025 to 950 TWh in 2030, despite near-term bottlenecks. In Europe, construction should pick up only slowly, with 1.8% growth expected in 2027.",
+      "preuves": [
+        { "etude":"aie-ia-2026","page":null,"extrait":"roughly doubling from 485 TWh in 2025 to 950 TWh in 2030" },
+        { "etude":"aie-ia-2026","page":null,"extrait":"demand outlook sees near-term bottlenecks but longer-term upside" },
+        { "etude":"euroconstruct-102","page":null,"extrait":"Construction output may expand by 1.8% in 2027" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": 0.011,
+    "perimetre": {
+      "fr": "chiffre d'affaires des industries électriques, électroniques et numériques en Europe",
+      "en": "turnover of the electrical engineering, electronics and ICT industries in Europe"
+    },
+    "etude": "orgalim-2026",
+    "page": 3,
+    "extrait": "having grown by +1.1% in 2025"
+  },
+  "credit": {
+    "fr": "L'activité combine un bâtiment cyclique, sensible aux taux d'intérêt, et des centres de données très dynamiques mais dépendants de quelques grands investisseurs. Il faut donc examiner la part de chaque débouché, le poids du BFR, la solidité des distributeurs et des installateurs clients, ainsi que le risque lié au droit de la concurrence.",
+    "en": "The business combines cyclical, rate-sensitive construction with fast-growing data centres that depend on a few large investors. The review should therefore cover the share of each end market, the weight of working capital, the strength of distributor and installer customers, and competition-law risk."
+  }
+}

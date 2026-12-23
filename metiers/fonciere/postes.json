@@ -1,0 +1,41 @@
+{
+  "_lisez_moi": "Schéma pivot du métier. Chaque poste est relié aux balises IFRS du document officiel. Une règle est une somme signée de balises ; '?' signale une balise facultative. La première règle complète est retenue. Une société peut remplacer une règle dans son dossier.",
+  "postes": [
+    {"id":"ca","libelle":"Loyers bruts","libelle_en":"Gross rental income","etat":"resultat","regles":["RentalIncomeFromInvestmentProperty"]},
+    {"id":"loyers_nets","libelle":"Loyers nets","libelle_en":"Net rental income","etat":"resultat","regles":["RentalIncomeFromInvestmentPropertyNetOfDirectOperatingExpense"]},
+    {"id":"frais","libelle":"Frais de structure","libelle_en":"Administrative expenses","etat":"resultat","regles":["AdministrativeExpense"]},
+    {"id":"ebe","libelle":"EBITDA","libelle_en":"EBITDA","etat":"resultat","regles":["Ebitda"]},
+    {"id":"juste_valeur","libelle":"Variation de valeur des immeubles","libelle_en":"Change in property values","etat":"resultat","regles":["GainsLossesOnFairValueAdjustmentInvestmentProperty"]},
+    {"id":"res_op","libelle":"Résultat opérationnel","libelle_en":"Operating profit","etat":"resultat","regles":["ProfitLossFromOperatingActivities"]},
+    {"id":"cout_dette","libelle":"Frais financiers nets","libelle_en":"Net financial expenses","etat":"resultat","regles":["-NetFinancialExpenses"]},
+    {"id":"res_net","libelle":"Résultat net de l'ensemble","libelle_en":"Net profit, group and minorities","etat":"resultat","regles":["ProfitLoss"]},
+    {"id":"actif_nc","libelle":"Actif non courant","libelle_en":"Non-current assets","etat":"bilan","regles":["NoncurrentAssets"]},
+    {"id":"immeubles_exploites","libelle":"Immeubles en exploitation","libelle_en":"Completed investment property","etat":"bilan","regles":["InvestmentPropertyCompleted"]},
+    {"id":"immeubles_chantier","libelle":"Immeubles en développement","libelle_en":"Property under development","etat":"bilan","regles":["InvestmentPropertyUnderConstructionOrDevelopment"]},
+    {"id":"immeubles_cession","libelle":"Immeubles destinés à la vente","libelle_en":"Property held for sale","etat":"bilan","regles":["NoncurrentAssetsOrDisposalGroupsClassifiedAsHeldForSale"]},
+    {"id":"clients","libelle":"Créances locataires","libelle_en":"Tenant receivables","etat":"bilan","regles":["CurrentTradeReceivables"]},
+    {"id":"tresorerie","libelle":"Trésorerie et équivalents","libelle_en":"Cash and cash equivalents","etat":"bilan","regles":["CashAndCashEquivalents"]},
+    {"id":"actif_c","libelle":"Actif courant","libelle_en":"Current assets","etat":"bilan","regles":["CurrentAssets"]},
+    {"id":"total_actif","libelle":"Total actif","libelle_en":"Total assets","etat":"bilan","regles":["Assets"]},
+    {"id":"capitaux_propres","libelle":"Capitaux propres de l'ensemble","libelle_en":"Total equity","etat":"bilan","regles":["Equity"]},
+    {"id":"dette_lt","libelle":"Dettes financières et locatives non courantes","libelle_en":"Non-current borrowings and leases","etat":"bilan","regles":["LongtermBorrowings +NoncurrentLeaseLiabilities?"]},
+    {"id":"passif_nc","libelle":"Passif non courant","libelle_en":"Non-current liabilities","etat":"bilan","regles":["NoncurrentLiabilities"]},
+    {"id":"dette_ct","libelle":"Dettes financières courantes","libelle_en":"Current borrowings","etat":"bilan","regles":["CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings"]},
+    {"id":"passif_c","libelle":"Passif courant","libelle_en":"Current liabilities","etat":"bilan","regles":["CurrentLiabilities"]},
+    {"id":"total_passif","libelle":"Total passif","libelle_en":"Total equity and liabilities","etat":"bilan","regles":["EquityAndLiabilities"]},
+    {"id":"caf","libelle":"Capacité d'autofinancement (CAF)","libelle_en":"Cash flow before working capital","etat":"flux","regles":["CashFlowsFromUsedInOperationsBeforeChangesInWorkingCapital"]},
+    {"id":"var_bfr","libelle":"Variation du BFR (+ = besoin accru)","libelle_en":"Change in working capital (+ = outflow)","etat":"flux","regles":["IncreaseDecreaseInWorkingCapital"]},
+    {"id":"flux_exploitation","libelle":"Flux net de trésorerie d'exploitation","libelle_en":"Net cash from operating activities","etat":"flux","regles":["CashFlowsFromUsedInOperatingActivities"]},
+    {"id":"impots_payes","libelle":"Impôts payés","libelle_en":"Income taxes paid","etat":"flux","regles":["IncomeTaxesPaidRefundClassifiedAsOperatingActivities"]},
+    {"id":"capex","libelle":"Acquisitions et travaux","libelle_en":"Acquisitions and capital expenditure","etat":"flux","regles":["AcquisitionsOfTangibleAndIntangibleFixedAssets"]},
+    {"id":"cessions","libelle":"Cessions d'immeubles","libelle_en":"Property disposals","etat":"flux","regles":["DisposalsOfTangibleAndIntangibleFixedAssets"]},
+    {"id":"interets_fin","libelle":"Intérêts versés","libelle_en":"Interest paid","etat":"flux","regles":["InterestPaidClassifiedAsFinancingActivities"]},
+    {
+      "id": "dividendes",
+      "libelle": "Dividendes versés",
+      "libelle_en": "Dividends paid",
+      "etat": "flux",
+      "regles": ["DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities +DividendsPaidToNoncontrollingInterestsClassifiedAsFinancingActivities?"]
+    }
+  ]
+}

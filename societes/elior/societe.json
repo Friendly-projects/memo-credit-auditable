@@ -1,0 +1,21 @@
+{
+  "ordre": 40,
+  "metier": "entreprise",
+  "slug": "elior",
+  "secteur": { "fr":"Restauration collective","en":"Contract catering" },
+  "siren": "408168003",
+  "lei": "969500LYSYS0E800SQ95",
+  "nom": "Elior Group",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/372/8888/01/FC372668107_20261208.zip",
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/372/8888/01/FC372608260_20251219.zip"
+  ],
+  "absents": { "interets_fin":{"fr":"Intérêts déjà compris dans le flux d'exploitation.","en":"Interest already included in operating cash flow."} },
+  "regles": {
+    "rop_courant": "RecurringOperatingProfitLossFromContinuingOperationsIncludingShareOfProfitOfEquityAccountedInvestees",
+    "res_op": "ResultatOperationnelDesActivitespoursuiviesIncluantLaQuotePartDeResultatDesentreprisesAssociees",
+    "dette_ct": "DettesFinancieresACourtTerme +CurrentLeaseLiabilities",
+    "caf": "CashFlowsFromUsedInOperatingActivities +IncreaseDecreaseInWorkingCapital",
+    "capex": "PurchaseOfPropertyPlantAndEquipmentAndIntangibleAssets"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "services_informatiques",
+  "nom": { "fr":"Services informatiques","en":"IT services" },
+  "societes": ["atos"],
+  "naf": ["62.","63.1"],
+  "etudes": [
+    {
+      "id": "numeum-xerfi-s2-2026",
+      "editeur": "Numeum et Xerfi",
+      "titre": "Numérique : la reprise se confirme sur fond de transformation des modèles économiques",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://numeum.fr/wp-content/uploads/2026/12/CP-etude-etat-du-marche-S2-2026-v3.pdf",
+      "fichier": "services_informatiques-1.pdf"
+    },
+    {
+      "id": "numeum-kpmg-2026",
+      "editeur": "Numeum et KPMG",
+      "titre": "Grand angle ESN & ICT : étude 2026, L'IA bouleverse les modèles économiques",
+      "date": "2026-10",
+      "langue": "fr",
+      "url": "https://numeum.fr/economie-marche/paris-le-6-octobre-2026-communique-de-presse-grand-angle-esn-ict-etude-2026-lia-bouleverse-les-modeles-economiques/",
+      "fichier": "services_informatiques-2.html"
+    },
+    {
+      "id": "bitkom-s1-2026",
+      "editeur": "Bitkom",
+      "titre": "Digitalbranche zeigt sich weiterhin stabil",
+      "date": "2026-07",
+      "langue": "de",
+      "url": "https://www.bitkom.org/Presse/Presseinformation/Digitalbranche-weiterhin-stabil",
+      "fichier": "services_informatiques-3.html"
+    },
+    {
+      "id": "bdf-defaillances-2026-10",
+      "editeur": "Banque de France",
+      "titre": "Les défaillances d'entreprises – France • Octobre 2026",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/webstats/Defaillances_dentreprises_en_France_202610_20261203/FR_Stat_Info_Defaillances_d%27Entreprises_202610.pdf",
+      "fichier": "services_informatiques-4.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, le marché des entreprises de services du numérique a reculé de 1,8 % en 2025 et devrait progresser légèrement en 2026, de 1,5 %. En Allemagne, la fédération Bitkom prévoit une hausse de 3,1 % des services informatiques en 2026.",
+      "en": "In France, the market for IT services companies shrank by 1.8% in 2025 and should grow slightly in 2026, by 1.5%. In Germany, the industry federation Bitkom forecasts a 3.1% rise in IT services in 2026.",
+      "preuves": [
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"Après un recul de -1,8 % en 2025, les ESN devraient" },
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"de +1,5 % en 2026, grâce à une accélération au second semestre" },
+        { "etude":"bitkom-s1-2026","page":null,"extrait":"IT-Services legen 2026 voraussichtlich um 3,1 Prozent zu" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "En France, 80 % des sociétés de services et de conseil technologique interrogées à la mi-2026 voient dans l'arrivée d'entreprises à bas coûts nées avec l'intelligence artificielle leur principal défi. Le retour en interne des travaux par les clients vient ensuite, cité par 53 % d'entre elles.",
+      "en": "In France, 80% of the IT services and technology consulting firms surveyed in mid-2026 see the arrival of low-cost companies born with artificial intelligence as their main challenge. Clients bringing work back in-house comes next, cited by 53% of them.",
+      "preuves": [
+        { "etude":"numeum-kpmg-2026","page":null,"extrait":"80 % identifient les entreprises AI-native à bas coûts qui entrent sur le marché" },
+        { "etude":"numeum-kpmg-2026","page":null,"extrait":"le principal défi sur la chaîne de valeur, devant l’internalisation des clients (53%)" },
+        { "etude":"numeum-kpmg-2026","page":null,"extrait":"enquête menée entre mai et juillet 2026 auprès de près de 200 entreprises" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "En France, près de 43 % des entreprises de services du numérique voient leur marge opérationnelle se dégrader fin 2026, sous l'effet de la pression des clients sur les prix et de salaires élevés. Elles ont aussi ramené de 22,3 % à 16 % les gains de productivité attendus de l'intelligence artificielle en 2026.",
+      "en": "In France, nearly 43% of IT services companies report a deteriorating operating margin in late 2026, as clients push prices down and wages stay high. They have also cut the productivity gains they expect from artificial intelligence in 2026 from 22.3% to 16%.",
+      "preuves": [
+        { "etude":"numeum-xerfi-s2-2026","page":2,"extrait":"Près de 43 % d’entre elles voient leur marge opérationnelle se dégrader" },
+        { "etude":"numeum-xerfi-s2-2026","page":2,"extrait":"subissent la pression tarifaire des clients et des coûts salariaux élevés" },
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"les gains devraient passer de 22,3% à 16% en 2026" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "En France, l'information et la communication, un secteur plus large que les seuls services informatiques, comptent 2 172 défaillances sur les douze mois à fin octobre 2026, soit 4,5 % de plus en un an. Ce niveau dépasse de 46,8 % la moyenne des années 2010 à 2019.",
+      "en": "In France, information and communication, a wider sector than IT services alone, recorded 2,172 business failures in the twelve months to the end of October 2026, up 4.5% year on year. This is 46.8% above the 2010 to 2019 average.",
+      "preuves": [
+        { "etude":"bdf-defaillances-2026-10","page":1,"extrait":"45,5 % 2 078 2 172 4,5 % 46,8 %" },
+        { "etude":"bdf-defaillances-2026-10","page":1,"extrait":"un an auparavant et à la moyenne 2010-2019" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "En France, le marché du numérique dans son ensemble, logiciels et cloud compris, devrait croître de 3,5 % en 2026 pour atteindre 73,7 milliards d'euros. En 2027, la hausse attendue va de 3,2 % à 4,2 %. Le cloud, attendu à +10,7 % en 2026, reste le principal moteur.",
+      "en": "In France, the digital market as a whole, including software and cloud, should grow by 3.5% in 2026 to €73.7 billion. In 2027, expected growth ranges from 3.2% to 4.2%. Cloud, expected to grow by 10.7% in 2026, remains the main driver.",
+      "preuves": [
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"La croissance du marché est désormais estimée à +3,5 % en 2026" },
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"anticipés en juillet, pour atteindre 73,7 milliards d’euros. En 2027" },
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"et est estimée entre +3,2 % et +4,2 %" },
+        { "etude":"numeum-xerfi-s2-2026","page":1,"extrait":"principal moteur de la croissance avec +10,7% en 2026" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": -0.018,
+    "perimetre": { "fr":"marché français des entreprises de services du numérique (ESN), en valeur","en":"French market for IT services companies, in value" },
+    "etude": "numeum-xerfi-s2-2026",
+    "page": 1,
+    "extrait": "Après un recul de -1,8 % en 2025, les ESN devraient"
+  },
+  "credit": {
+    "fr": "Le secteur demande peu d'investissements lourds, sauf dans l'infogérance et le calcul intensif, mais ses coûts sont surtout salariaux : une baisse d'activité ou de prix se transmet vite à l'EBE. L'analyse doit regarder le carnet de commandes, le renouvellement des contrats, le BFR lié aux délais de paiement des clients et le coût des restructurations.",
+    "en": "The sector needs little heavy investment, except in managed infrastructure and high-performance computing, but its costs are mostly wages: lower activity or prices quickly feed through to EBITDA. The analysis should look at the order book, contract renewals, working capital tied to client payment terms and the cost of restructuring."
+  }
+}

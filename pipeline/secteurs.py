@@ -1,6 +1,6 @@
-"""Études sectorielles : relit dans chaque étude les fragments cités par config/secteurs.json.
+"""Études sectorielles : relit dans chaque étude les fragments cités par secteurs/<secteur>.json.
 
-    python -m pipeline.secteurs <dossier de travail>
+    python -m pipeline.secteurs <dossier de travail> [secteur...]
 
 Télécharge les études absentes du dossier, puis refuse un fragment introuvable à la page indiquée, ou un nombre écrit
 dans un point sans figurer dans ses preuves. Les études ne sont jamais copiées dans le dépôt : seuls l'adresse, la page
@@ -18,7 +18,7 @@ from pathlib import Path
 from .annexes import nombres
 from .extraction import RACINE
 
-SECTEURS = RACINE / "config/secteurs.json"
+SECTEURS = RACINE / "secteurs"
 MOTS_MAX = 14  # au-delà, ce n'est plus un repère mais une reproduction
 ANNEES = {str(a) for a in range(2010, 2041)}
 
@@ -47,9 +47,9 @@ def pages(fichier: Path) -> list[str]:
     return [serrer(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", brut)))]
 
 
-def verifier(dossier: Path) -> list[str]:
+def verifier(dossier: Path, seuls: list[str] | None = None) -> list[str]:
     erreurs, lues = [], {}
-    for s in json.loads(SECTEURS.read_text("utf8"))["secteurs"]:
+    for s in (json.loads(f.read_text("utf8")) for f in sorted(SECTEURS.glob("*.json")) if not seuls or f.stem in seuls):
         for e in s["etudes"]:
             f = dossier / e["fichier"]
             if not f.exists():
@@ -69,6 +69,6 @@ def verifier(dossier: Path) -> list[str]:
 
 
 if __name__ == "__main__":
-    trouvees = verifier(Path(sys.argv[1]))
+    trouvees = verifier(Path(sys.argv[1]), sys.argv[2:])
     print("\n".join(trouvees) or "Tous les fragments et tous les nombres sont retrouvés dans les études.")
     sys.exit(bool(trouvees))

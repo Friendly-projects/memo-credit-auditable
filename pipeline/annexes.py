@@ -1,4 +1,4 @@
-"""Annexes : relit dans le document officiel les passages recensés dans config/annexes.json.
+"""Annexes : relit dans le document officiel les passages recensés dans societes/<société>/annexes.json.
 
 La configuration dit où regarder ; la valeur, elle, est toujours relue dans le document. Un passage introuvable,
 un nombre illisible ou un constat qui cite un nombre absent de son passage arrête la construction.
@@ -9,9 +9,10 @@ import json
 import re
 from decimal import Decimal
 
-from .extraction import RACINE
+from .extraction import RACINE, SOCIETES
 
-ANNEXES = json.loads((RACINE / "config/annexes.json").read_text("utf8"))
+ANNEXES = {s["slug"]: json.loads((RACINE / f"societes/{s['slug']}/annexes.json").read_text("utf8")) for s in SOCIETES}
+UNITES = ("pct", "fois", "annees", "nombre")
 CROCHET = re.compile(r"\[([^\]]+)\]")
 
 
@@ -87,7 +88,7 @@ def montants(slug: str, clotures: list[str], document: str, positions: dict) -> 
                 raise ValueError(f"{slug} : {pos['texte']!r} relu à la place de {texte!r}")
             ident = f"{poste}_{cloture[:4]}"
             entree = res.setdefault(ident, {
-                "id": ident, "poste": poste, "exercice": int(cloture[:4]), "cloture": cloture, "unite": {"pct": "pct", "fois": "fois"}.get(m.get("unite", ""), "EUR"),
+                "id": ident, "poste": poste, "exercice": int(cloture[:4]), "cloture": cloture, "unite": m["unite"] if m.get("unite") in UNITES else "EUR",
                 "perimetre": "consolidé", "valeur": Decimal(0), "statut": "ok", "source": {"type": "annexe", "document": document}, "lignes": []})
             valeur = lire_nombre(pos["texte"]).scaleb(m["echelle"])
             entree["valeur"] += valeur

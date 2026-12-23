@@ -1,0 +1,11 @@
+{
+  "ordre": 5,
+  "metier": "banque",
+  "slug": "bnp-paribas",
+  "secteur": {"fr":"Banque universelle","en":"Universal bank"},
+  "siren": "662042449",
+  "lei": "R0MUWSFPU8MPRO8K5P83",
+  "nom": "BNP Paribas",
+  "depots": ["https://fr.ftp.opendatasoft.com/datadila/INFOFI/303/8888/01/FC303619743_20260319.zip","https://fr.ftp.opendatasoft.com/datadila/INFOFI/303/8888/01/FC303574723_20250320.zip"],
+  "regles": {}
+}

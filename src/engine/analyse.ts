@@ -1,36 +1,24 @@
-import grille from '../../config/grille-corporate.json';
-import signaux from '../../config/signaux.json';
-import postes from '../../config/postes.json';
-import reperes from '../../config/reperes.json';
-import { analyser, denominateurs, ecrire, evaluer, identifiants, NonSignificatif, type Id, type Noeud } from './formule';
+import communs from '../../commun/signaux.json';
+import { analyser, denominateurs, ecrire, elaguer, evaluer, identifiants, NonSignificatif, type Id, type Noeud } from './formule';
 import { echellePour, formater, NON_DISPONIBLE, nombre, type Echelle } from './format';
 import { champ, lire as lu, t } from './langue';
-import type { Dossier, Montant, Operation, Unite, Valeur } from './types';
+import { metier, type Indicateur, type Metier, type Niveau, type Regle, type Seuil } from './metiers';
+import { typeProjet, type RegleProjet, type TypeProjet } from './projets';
+import { REPERES } from './reperes';
+import type { Dossier, Montant, Projet, Unite, Valeur } from './types';
 
 export type Corrections = Record<string, number>;
-export type Niveau = 'redhibitoire' | 'majeur' | 'vigilance';
+export type { Niveau, Regle };
 /** Lecture d'un axe du profil : elle décrit la société, ce n'est pas une décision de crédit. */
 export type NiveauAxe = 'solide' | 'correct' | Niveau | 'non_evalue';
-type Seuil = [string, number];
 
-export interface Indicateur { id: string; theme: string; libelle: string; libelle_en?: string; unite: Unite; formule?: string; note?: string; note_en?: string }
-export interface Attenuant { mesure: string; seuil: Seuil; fr: string; en: string }
-export interface Regle { id: string; libelle: string; mesure: string; unite: Unite; niveaux: Partial<Record<Niveau, Seuil>>; force?: Seuil; alerte: string; atout?: string; question: string; attenuants?: Attenuant[] }
 export interface ResultatRegle { regle: Regle; valeur: Valeur; niveau: Niveau | 'conforme' | 'non_evalue'; force: boolean; seuil?: Seuil }
 export interface Suivi { regle: Regle; valeur: Valeur; seuil: Seuil; depasse: boolean }
 export interface Axe { id: string; libelle: string; cle: Valeur; avant: Valeur; niveau: NiveauAxe; motifs: string[] }
-export interface Alerte { niveau: Niveau; texte: string; ref?: string; question: string; lien?: string; date?: string; constat?: string; attenuants: string[] }
+export interface Alerte { niveau: Niveau; texte: string; ref?: string; question: string; lien?: string; date?: string; /** Nature de la dernière annonce, telle que publiée : elle peut mettre fin à la procédure. */ nature?: string; constat?: string; attenuants: string[] }
 export interface Controle { libelle: string; statut: 'ok' | 'ecart' | 'non_applicable'; detail: string; refs?: string[] }
 
-export const GRILLE = grille as unknown as { themes: { id: string; libelle: string }[]; indicateurs: Indicateur[]; releves: Indicateur[]; hypotheses: Record<string, number>; trajectoire: string[]; sections: Record<string, string[]> };
-export const REGLES = signaux.regles as unknown as Regle[];
-export const REPERES = reperes as unknown as {
-  sp: { source: string; url: string; classes: { fr: string; en: string }[]; mesures: { id: string; sens: 'bas' | 'haut'; bornes: number[] }[] };
-  bce: { source: string; url: string; mesure: string; levier: number; exceptionnel: number };
-};
-const INDICATEURS = new Map([...GRILLE.indicateurs, ...GRILLE.releves].map(i => [i.id, i]));
-const POSTES = new Map(postes.postes.map(p => [p.id, p]));
-const UNITES: Record<string, Unite> = { pct: 'pct', fois: 'fois', annees: 'annees' };
+const UNITES: Record<string, Unite> = { pct: 'pct', fois: 'fois', annees: 'annees', nombre: 'nombre' };
 export const NIVEAUX: Niveau[] = ['redhibitoire', 'majeur', 'vigilance'];
 export const niveauLibelle = (n: Niveau) => ({ redhibitoire: t('Critique', 'Critical'), majeur: t('Majeur', 'Major'), vigilance: t('Vigilance', 'Watch') })[n];
 export const axeLibelle = (n: NiveauAxe) => (n === 'solide' ? t('Solide', 'Strong') : n === 'correct' ? t('Correct', 'Adequate') : n === 'non_evalue' ? t('Non évalué', 'Not assessed') : n === 'vigilance' ? t('À surveiller', 'Watch') : n === 'majeur' ? t('Fragile', 'Weak') : t('Critique', 'Critical'));
@@ -43,51 +31,71 @@ export class Analyse {
   /** Indicateurs propres à la société : ses secteurs d'activité, leur poids et leur marge. */
   private readonly propres = new Map<string, Indicateur>();
 
-  constructor(readonly dossier: Dossier, readonly corrections: Corrections = {}, readonly operation: Operation | null = null) {
+  readonly metier: Metier;
+  /** Description du type de projet saisi ; absente sans projet, ou si son dossier n'existe plus. */
+  readonly typeProjet?: TypeProjet;
+
+  constructor(readonly dossier: Dossier, readonly corrections: Corrections = {}, readonly projet: Projet | null = null) {
+    this.metier = metier(dossier.metier); const type = projet ? typeProjet(projet.type) : undefined;
+    // Un LBO ne se lit pas sur une banque : un type que le métier n'admet pas n'est pas calculé, la fiche le dit.
+    this.typeProjet = type?.metiers.includes(this.metier.id) ? type : undefined;
     this.exercices = dossier.clotures.map(c => Number(c.slice(0, 4)));
     for (const m of dossier.montants) this.montants.set(m.id, m);
     this.declarer();
-    this.echelle = echellePour(this.valeur('ca', this.dernier).valeur);
+    this.echelle = echellePour(this.valeur('ca', this.dernier).valeur ?? (dossier.direct ? (['banque', 'assurance'].includes(this.metier.id) ? 1e9 : 0) : null));
   }
 
-  /** Ajoute les indicateurs de secteurs, les hypothèses de la grille et l'opération saisie : tout passe ensuite par les mêmes formules. */
+  /** Ajoute les indicateurs de secteurs, les hypothèses de la grille, le projet et les chiffres saisis : tout passe ensuite par les mêmes formules. */
   private declarer() {
     const seg = this.dossier.annexes?.segments;
     if (seg?.liste.length) {
       const pct = this.montants.get(`seg_${seg.liste[0].id}_${this.dernier}`)?.unite === 'pct', mesure = lu(seg.mesure);
       const poser = (id: string, libelle: string, unite: Unite, formule?: string, note?: string) => this.propres.set(id, { id, theme: 'segments', libelle, unite, formule, note });
-      const ca = t("Chiffre d'affaires", 'Revenue');
+      const ca = lu(this.metier.revenu).replace(/^./, x => x.toUpperCase()), part = `${t('Part', 'Share')} ${lu(this.metier.du_revenu)}`;
       for (const s of seg.liste) {
-        poser(`seg_${s.id}`, `${pct ? t("Part du chiffre d'affaires", 'Share of revenue') : ca} · ${lu(s)}`, pct ? 'pct' : 'montant');
+        poser(`seg_${s.id}`, `${pct ? part : ca} · ${lu(s)}`, pct ? 'pct' : 'montant');
         poser(`segr_${s.id}`, `${mesure} · ${lu(s)}`, 'montant');
-        poser(`part_seg_${s.id}`, `${t("Part du chiffre d'affaires", 'Share of revenue')} · ${lu(s)}`, 'pct', pct ? `seg_${s.id}` : `seg_${s.id} / seg_total`);
+        poser(`part_seg_${s.id}`, `${part} · ${lu(s)}`, 'pct', pct ? `seg_${s.id}` : `seg_${s.id} / seg_total`);
         poser(`marge_seg_${s.id}`, `${t('Marge', 'Margin')} · ${lu(s)}`, 'pct', `segr_${s.id} / seg_${s.id}`, `${mesure} / ${ca.toLowerCase()}`);
       }
-      poser('seg_total', t("Chiffre d'affaires, total des secteurs", 'Revenue, segment total'), pct ? 'pct' : 'montant', seg.liste.map(s => `seg_${s.id}`).join(' + '));
+      poser('seg_total', `${ca}${t(', total des secteurs', ', segment total')}`, pct ? 'pct' : 'montant', seg.liste.map(s => `seg_${s.id}`).join(' + '));
     }
-    const synthetique = (id: string, valeur: number, type: 'hypothese' | 'saisie') => this.montants.set(`${id}_${this.dernier}`, {
-      id: `${id}_${this.dernier}`, poste: id, exercice: this.dernier, cloture: this.dossier.clotures.at(-1)!, valeur, unite: 'EUR', perimetre: '', statut: 'ok', source: { type, document: '' }, lignes: [],
+    const grille = this.metier.grille, N = this.dernier;
+    const synthetique = (id: string, valeur: number | null, type: 'hypothese' | 'saisie', ex = N) => this.montants.set(`${id}_${ex}`, {
+      id: `${id}_${ex}`, poste: id, exercice: ex, cloture: this.dossier.clotures[this.exercices.indexOf(ex)], valeur, unite: 'EUR', perimetre: '', statut: valeur === null ? 'indisponible' : 'ok', source: { type, document: '' }, lignes: [],
     });
-    for (const [id, v] of Object.entries(GRILLE.hypotheses)) synthetique(id, v, 'hypothese');
-    synthetique('seuil_levier', regle('levier').niveaux.majeur![1], 'hypothese');
-    const op = this.operation;
-    if (op) for (const [id, v] of [['op_montant', op.montant], ['op_duree', op.duree], ['op_taux', op.taux], ['op_refinance', op.refinance]] as const) synthetique(id, v, 'saisie');
+    for (const [id, v] of Object.entries(grille.hypotheses)) synthetique(id, v, 'hypothese');
+    for (const [id, r] of Object.entries(grille.seuils ?? {})) synthetique(id, this.regle(r)!.niveaux.majeur![1], 'hypothese');
+    // Un chiffre saisi là où la source ne donnait rien : il entre dans les calculs, avec « saisie » pour origine.
+    for (const ref of Object.keys(this.corrections)) {
+      const m = /^([a-z_]+)_(\d{4})$/.exec(ref);
+      if (m && !this.montants.has(ref) && this.exercices.includes(Number(m[2]))) synthetique(m[1], null, 'saisie', Number(m[2]));
+    }
+    if (this.typeProjet) {
+      for (const c of this.typeProjet.champs) {
+        this.propres.set(c.id, { ...c, theme: 'saisie' });
+        const v = this.projet!.valeurs[c.id];
+        if (v !== undefined) synthetique(c.id, v, 'saisie');
+      }
+      for (const i of this.typeProjet.indicateurs) this.propres.set(i.id, i);
+    }
   }
 
-  /** Toutes les données de base : montants du dossier, hypothèses de la grille, saisie de l'opération. */
+  /** Toutes les données de base : montants du dossier, hypothèses de la grille, saisie du projet. */
   donnees(): Montant[] { return [...this.montants.values()]; }
 
-  private indicateur(id: string) { return this.propres.get(id) ?? INDICATEURS.get(id); }
+  private indicateur(id: string) { return this.propres.get(id) ?? this.metier.indicateurs.get(id); }
+  regle(id: string) { return this.metier.signaux.regles.find(r => r.id === id); }
   private note(ind?: Indicateur) { return ind && champ(ind, 'note') || undefined; }
 
   get dernier() { return this.exercices[this.exercices.length - 1]; }
 
-  libelle(id: string): string { const x = this.indicateur(id) ?? POSTES.get(id); return x ? champ(x, 'libelle') : id; }
+  libelle(id: string): string { const x = this.indicateur(id) ?? this.metier.postes.get(id); return x ? champ(x, 'libelle') : id; }
 
   /** Référence texte « ebe_2025 » ou « evol_ebe_2025 » (évolution sur un an) vers une valeur. */
   resoudre(ref: string): Valeur | null {
     const m = /^(evol_)?([a-z_]+)_(\d{4})$/.exec(ref);
-    if (!m || !(this.indicateur(m[2]) || POSTES.has(m[2])) || !this.exercices.includes(Number(m[3]))) return null;
+    if (!m || !(this.indicateur(m[2]) || this.metier.postes.has(m[2])) || !this.exercices.includes(Number(m[3]))) return null;
     return m[1] ? this.variation(m[2], Number(m[3])) : this.valeur(m[2], Number(m[3]));
   }
 
@@ -100,7 +108,7 @@ export class Analyse {
     if (connu) return connu;
     const ind = this.indicateur(id), montant = this.montants.get(ref);
     let v: Valeur;
-    if (montant && (montant.valeur !== null || montant.source.type === 'structure' || !ind?.formule || this.corrections[ref] !== undefined)) {
+    if (montant && !this.refait(montant, ind) && (montant.valeur !== null || montant.source.type === 'structure' || !ind?.formule || this.corrections[ref] !== undefined)) {
       const corrige = this.corrections[ref];
       const modifie = corrige !== undefined;
       v = {
@@ -118,8 +126,17 @@ export class Analyse {
     return v;
   }
 
+  /** Un ratio repris de la source ouverte est recalculé dès que l'analyste saisit une de ses composantes. */
+  private refait(m: Montant, ind?: Indicateur): boolean {
+    if (m.source.type !== 'structure' || !ind?.formule || this.corrections[m.id] !== undefined || !Object.keys(this.corrections).length) return false;
+    const touche = (f: string, ex: number): boolean => identifiants(analyser(f)).some(n => { const an = ex - n.decalage; return this.corrections[`${n.id}_${an}`] !== undefined || (!this.montants.has(`${n.id}_${an}`) && !!this.indicateur(n.id)?.formule && touche(this.indicateur(n.id)!.formule!, an)); });
+    return touche(ind.formule, m.exercice) && this.calculer(ind.formule, m.exercice, m.poste, '', ind.unite).valeur !== null;
+  }
+
+  private arbre(formule: string) { return elaguer(analyser(formule), id => !!this.indicateur(id) || this.metier.postes.has(id)); }
+
   calculer(formule: string, ex: number, id: string, libelle: string, unite: Unite, note?: string): Valeur {
-    const arbre = analyser(formule);
+    const arbre = this.arbre(formule);
     const composante = (n: Id) => this.valeur(n.id, ex - n.decalage);
     const ids = identifiants(arbre);
     const presentes = ids.map(n => ({ n, v: composante(n) }));
@@ -158,8 +175,20 @@ export class Analyse {
     return /^[a-z_]+$/.test(mesure) ? this.valeur(mesure, this.dernier) : this.calculer(mesure, this.dernier, id, libelle, unite);
   }
 
-  regles(): ResultatRegle[] {
-    return REGLES.map(regle => {
+  regles(): ResultatRegle[] { return this.evaluer(this.metier.signaux.regles); }
+  /** Questions du comité sur le projet saisi, chacune avec le niveau que lui donnent les chiffres. */
+  /** Lignes « avant et après » calculables. Sans trésorerie connue, la dette brute remplace la dette nette. */
+  avantApres(): [string, string, string, string][] {
+    const p = this.typeProjet, su = ([x, y]: string[]) => this.valeur(x, this.dernier).valeur !== null && this.valeur(y, this.dernier).valeur !== null;
+    if (!p) return [];
+    const l = p.avant_apres.filter(su), net = p.avant_apres.find(x => x[1] === 'op_levier');
+    return net && !su(net) ? [...([['dette_fin', 'op_dette_brute', '', ''], ['op_levier_brut_avant', 'op_levier_brut', 'op_levier_brut_b', 'levier']] as [string, string, string, string][]).filter(su), ...l.filter(x => x[1] !== 'op_dette_nette')] : l;
+  }
+
+  reglesProjet(): (ResultatRegle & { regle: RegleProjet })[] { return this.typeProjet ? this.evaluer(this.typeProjet.regles) : []; }
+
+  private evaluer<R extends Regle>(regles: R[]): (ResultatRegle & { regle: R })[] {
+    return regles.map(regle => {
       const valeur = this.mesurer(regle.mesure, `regle_${regle.id}`, champ(regle, 'libelle'), regle.unite);
       if (valeur.valeur === null) return { regle, valeur, niveau: 'non_evalue' as const, force: false };
       const niveau = NIVEAUX.find(n => atteint(valeur.valeur!, regle.niveaux[n]));
@@ -169,8 +198,14 @@ export class Analyse {
 
   /** Facteurs d'atténuation d'une règle dont la condition est vérifiée. {{levier}} vise le dernier exercice, {{levier@-1}} le précédent. */
   private attenuants(r: Regle): string[] {
-    return (r.attenuants ?? []).filter(x => { const v = this.mesurer(x.mesure, 'attenuant', '', 'montant').valeur; return v !== null && atteint(v, x.seuil); })
-      .map(x => lu(x).replace(/\{\{([a-z_]+)(?:@-(\d))?\}\}/g, (_, id, d) => `{{${id}_${this.dernier - Number(d ?? 0)}}}`));
+    return (r.attenuants ?? []).filter(x => { const v = this.mesurer(x.mesure, 'attenuant', '', 'montant').valeur; return v !== null && atteint(v, x.seuil); }).map(x => this.dater(lu(x)));
+  }
+  /** Texte de configuration : {{levier}} devient la référence du dernier exercice, {{levier@-1}} celle du précédent. */
+  dater(s: string): string { return s.replace(/\{\{([a-z_]+)(?:@-(\d))?\}\}/g, (_, id, d) => `{{${id}_${this.dernier - Number(d ?? 0)}}}`); }
+  /** Phrase chiffrée d'une règle de projet ; null s'il lui manque une valeur. */
+  preuve(r: RegleProjet): string | null {
+    const s = this.dater(lu(r.preuve));
+    return [...s.matchAll(/\{\{([^}]+)\}\}/g)].every(x => this.resoudre(x[1])?.valeur != null) ? s : null;
   }
 
   alertes(): Alerte[] {
@@ -178,21 +213,22 @@ export class Analyse {
     const ajouter = (r: Regle, niveau: Niveau, ref: string) => res.push({ id: r.id, niveau, texte: champ(r, 'alerte'), ref, question: champ(r, 'question'), attenuants: this.attenuants(r) });
     for (const r of this.regles()) if (r.niveau !== 'conforme' && r.niveau !== 'non_evalue') ajouter(r.regle, r.niveau, this.refDe(r));
     const remboursement = this.valeur('dette_caf', this.dernier);
-    if (remboursement.montant?.statut === 'non_significatif') ajouter(regle('caf_positive'), 'majeur', remboursement.ref);
+    const caf = this.regle('caf_positive');
+    if (caf && remboursement.montant?.statut === 'non_significatif') ajouter(caf, 'majeur', remboursement.ref);
     // Un même fait ne compte qu'une fois : deux pertes contiennent celle de l'exercice, des capitaux propres négatifs contiennent une autonomie faible.
-    const contenu: Record<string, string> = { resultat: 'pertes', autonomie: 'fonds_propres' };
+    const contenu = this.metier.signaux.contenu_dans ?? {};
     const filtrees: Alerte[] = res.filter(a => !res.some(x => x.id === contenu[a.id]));
     const signaler = (c: { niveau: string }, plus: Partial<Alerte>) => filtrees.push({ niveau: c.niveau as Niveau, texte: champ(c, 'alerte'), question: champ(c, 'question'), attenuants: [], ...plus });
-    if (this.dossier.annexes?.continuite) signaler(signaux.continuite, { constat: this.dossier.annexes.continuite });
-    const pc = signaux.procedure_collective;
+    if (this.dossier.annexes?.continuite) signaler(communs.continuite, { constat: this.dossier.annexes.continuite });
+    const pc = communs.procedure_collective;
     const limite = new Date(this.dossier.collecte); limite.setMonth(limite.getMonth() - pc.mois);
-    const recente = this.dossier.procedures.find(p => new Date(p.date) >= limite);
-    if (recente) signaler(pc, { lien: recente.url, date: recente.date });
+    const recente = this.dossier.procedures.find(p => !p.citee && new Date(p.date) >= limite);
+    if (recente) signaler(pc, { lien: recente.url, date: recente.date, nature: recente.nature });
     return filtrees.sort((a, b) => NIVEAUX.indexOf(a.niveau) - NIVEAUX.indexOf(b.niveau));
   }
 
   private refDe(r: ResultatRegle): string {
-    return r.regle.mesure.startsWith('ebe /') ? `evol_ebe_${this.dernier}` : r.regle.id === 'pertes' ? `res_net_${this.dernier}` : r.valeur.ref;
+    return r.regle.ref ? `${r.regle.ref}_${this.dernier}` : r.valeur.ref;
   }
 
   forces(): { texte: string; ref: string }[] {
@@ -201,7 +237,7 @@ export class Analyse {
 
   /** Suivi proposé : pour chaque indicateur, le prochain seuil de la grille au-delà du niveau constaté. */
   suivi(): Suivi[] {
-    return signaux.suivi.flatMap(id => {
+    return this.metier.signaux.suivi.flatMap(id => {
       const r = this.regles().find(x => x.regle.id === id)!, n = r.regle.niveaux;
       if (r.valeur.valeur === null) return [];
       const seuils = [n.vigilance, n.majeur, n.redhibitoire].filter(Boolean) as Seuil[];
@@ -223,8 +259,8 @@ export class Analyse {
 
   /** Données dont l'absence, ou l'âge, limite la lecture du dossier. Liste vide = lecture complète. */
   lacunes(): string[] {
-    const res = signaux.indispensables.filter(id => this.valeur(id, this.dernier).valeur === null).map(id => `${this.libelle(id)}${t(' : ', ': ')}${NON_DISPONIBLE()}`);
-    const limite = new Date(this.dossier.collecte); limite.setMonth(limite.getMonth() - signaux.anciennete_max_mois);
+    const res = this.metier.signaux.indispensables.filter(id => this.valeur(id, this.dernier).valeur === null).map(id => `${this.libelle(id)}${t(' : ', ': ')}${NON_DISPONIBLE()}`);
+    const limite = new Date(this.dossier.collecte); limite.setMonth(limite.getMonth() - communs.anciennete_max_mois);
     if (new Date(this.dossier.clotures.at(-1)!) < limite) res.push(t('Comptes trop anciens', 'Accounts too old'));
     return res;
   }
@@ -232,7 +268,7 @@ export class Analyse {
   /** Profil de crédit : cinq axes, chacun au niveau le plus grave de ses règles. */
   profil(): Axe[] {
     const regles = this.regles(), graves: NiveauAxe[] = NIVEAUX;
-    return signaux.axes.map(x => {
+    return this.metier.signaux.axes.map(x => {
       const miennes = regles.filter(r => x.regles.includes(r.regle.id)), evaluees = miennes.filter(r => r.niveau !== 'non_evalue');
       const cle = this.valeur(x.cle, this.dernier), atteintes = evaluees.filter(r => r.niveau !== 'conforme');
       const pire = graves.find(n => atteintes.some(r => r.niveau === n));
@@ -243,7 +279,7 @@ export class Analyse {
 
   /** Niveau d'une règle pour une autre mesure : sert à dire si une opération franchit un seuil. */
   niveauDe(id: string, valeur: number | null): Niveau | 'conforme' | null {
-    return valeur === null ? null : NIVEAUX.find(n => atteint(valeur, regle(id).niveaux[n])) ?? 'conforme';
+    return valeur === null ? null : NIVEAUX.find(n => atteint(valeur, this.regle(id)?.niveaux[n])) ?? 'conforme';
   }
 
   // ---------------------------------------------------------------- contrôles
@@ -253,7 +289,7 @@ export class Analyse {
     const brut = (poste: string, ex: number) => this.montants.get(`${poste}_${ex}`)?.valeur ?? null;
     const m = (v: number) => formater(v, 'montant', this.echelle, true);
     // Tolérance : deux fois la dernière décimale affichée par le document (dixième de million, million ou millier selon la société).
-    const pas = Math.max(1, ...this.dossier.montants.flatMap(x => x.lignes.map(l => 10 ** ((l.echelle ?? 0) - (/[.,](\d{1,2})$/.exec(l.texte ?? '')?.[1].length ?? 0)))));
+    const pas = Math.max(1, ...this.dossier.montants.filter(x => x.source.type === 'ixbrl').flatMap(x => x.lignes.map(l => 10 ** ((l.echelle ?? 0) - (/[.,](\d{1,2})$/.exec(l.texte ?? '')?.[1].length ?? 0)))));
     const proche = (a: number, b: number) => Math.abs(a - b) <= 2 * pas;
     for (const ex of this.exercices) {
       const a = brut('total_actif', ex), p = brut('total_passif', ex);
@@ -289,7 +325,7 @@ export class Analyse {
       const ok = Math.abs(g - d) <= Math.max(2 * pas, tolerance * Math.abs(d));
       res.push({ libelle, statut: ok ? 'ok' : 'ecart', detail: ok ? m(g) : `${m(g)} / ${m(d)}. ${siEcart}`, refs: [`${gauche}_${n}`, `${droite}_${n}`] });
     };
-    comparer('seg_total', 'ca', t(`Total des secteurs = chiffre d'affaires, ${n}`, `Segment total = revenue, ${n}`), t("Le périmètre de la présentation par secteur diffère de celui du compte de résultat.", 'The segment presentation has a different scope from the income statement.'), 0.001);
+    comparer('seg_total', 'ca', t(`Total des secteurs = ${lu(this.metier.revenu)}, ${n}`, `Segment total = ${lu(this.metier.revenu)}, ${n}`), t("Le périmètre de la présentation par secteur diffère de celui du compte de résultat.", 'The segment presentation has a different scope from the income statement.'), 0.001);
     comparer('ech_total', 'dette_fin', t(`Échéancier = dette du bilan, ${n}`, `Maturity schedule = balance sheet debt, ${n}`), lu(this.dossier.annexes?.echeancier), 0.01);
     const connus = this.dossier.montants.filter(x => x.valeur !== null && x.lignes.length), vus = connus.filter(x => x.statut === 'ok');
     if (connus.length) res.push({ libelle: t('Montants retrouvés et relus dans le document', 'Amounts found and re-read in the document'), statut: vus.length === connus.length ? 'ok' : 'ecart', detail: t(`${vus.length} sur ${connus.length}`, `${vus.length} of ${connus.length}`) });
@@ -306,7 +342,7 @@ export class Analyse {
         const v = this.exercices.includes(an) ? this.valeur(n.id, an) : null;
         if (v?.montant && v.valeur !== null) return { t: 'id', id: ref, decalage: 0, facultatif: false };
         const f = this.indicateur(n.id)?.formule;
-        if (f) return developper(analyser(f), an);
+        if (f) return developper(this.arbre(f), an);
         return n.facultatif ? { t: 'nb', v: 0 } : null;
       }
       if (n.t === 'nb') return n;
@@ -324,10 +360,9 @@ export class Analyse {
 }
 
 const atteint = (v: number, s?: Seuil) => !!s && (s[0] === '<' ? v < s[1] : v > s[1]);
-export const regle = (id: string) => REGLES.find(r => r.id === id)!;
 export const seuilTexte = (s: Seuil, unite: Unite) => {
-  const n = unite === 'montant' ? nombre(s[1], 0) : unite === 'pct' ? nombre(s[1] * 100, 0) + t('\u00a0%', '%') : unite === 'annees' ? nombre(s[1], 0) + t('\u00a0ans', '\u00a0years') : nombre(s[1], 1) + 'x';
+  const n = unite === 'montant' ? nombre(s[1], 0) : unite === 'pct' ? nombre(s[1] * 100, Number.isInteger(+(s[1] * 100).toFixed(6)) ? 0 : 1) + t('\u00a0%', '%') : unite === 'annees' ? nombre(s[1], Number.isInteger(s[1]) ? 0 : 1) + t('\u00a0ans', '\u00a0years') : unite === 'pb' ? nombre(s[1] * 1e4, 0) + t('\u00a0pb', '\u00a0bps') : unite === 'jours' ? nombre(s[1], 0) + t('\u00a0j', '\u00a0days') : nombre(s[1], 1) + 'x';
   return `${s[0] === '<' ? t('inférieur à', 'below') : t('supérieur à', 'above')} ${n}`;
 };
-/** Rapports de sensibilité : une ligne par scénario, écrite à partir des hypothèses de la grille. */
-export const chocTexte = (id: string) => `−${nombre(GRILLE.hypotheses[id] * 100, 0)}${t('\u00a0%', '%')}`;
+/** En-tête d'un scénario, écrit à partir des hypothèses de la grille : « −20 % », ou « −2 pt » pour une marge. */
+export const chocTexte = (a: Analyse, id: string) => { const s = a.metier.sensibilite; return `${s.signe}${nombre(a.metier.grille.hypotheses[id] * 100, 0)}${s.points ? '\u00a0pt' : t('\u00a0%', '%')}`; };

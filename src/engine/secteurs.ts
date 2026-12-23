@@ -1,4 +1,3 @@
-import donnees from '../../config/secteurs.json';
 import { t } from './langue';
 import type { Dossier } from './types';
 
@@ -16,7 +15,7 @@ export interface Secteur {
   credit: { fr: string; en: string }; croissance?: CroissanceMarche;
 }
 
-export const SECTEURS = donnees.secteurs as unknown as Secteur[];
+export const SECTEURS: Secteur[] = Object.values(import.meta.glob<Secteur>('../../secteurs/*.json', { eager: true, import: 'default' }));
 /** Société d'exemple : secteur choisi en configuration. Autre SIREN : d'après son code NAF, s'il en existe un. */
 export const secteurDe = (d: Dossier): Secteur | null => SECTEURS.find(s => s.societes.includes(d.slug) || (d.direct && s.naf.some(n => d.identite.naf?.startsWith(n)))) ?? null;
 export const themeLibelle = (x: ThemeSecteur) => ({

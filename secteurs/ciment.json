@@ -1,0 +1,129 @@
+{
+  "id": "ciment",
+  "nom": { "fr":"Ciment, béton et granulats","en":"Cement, concrete and aggregates" },
+  "societes": ["vicat"],
+  "naf": ["23.5","23.6","08.12"],
+  "etudes": [
+    {
+      "id": "cement-europe-stat",
+      "editeur": "Cement Europe (ex-Cembureau)",
+      "titre": "Statistics Report 2025",
+      "date": "2026-06",
+      "langue": "en",
+      "url": "https://cembureau.eu/media/ncylewmn/cement-europe-statistics-report-2025.pdf",
+      "fichier": "ciment-1.pdf"
+    },
+    {
+      "id": "cement-europe-trade",
+      "editeur": "Cement Europe (ex-Cembureau), données Eurostat",
+      "titre": "EU Cement Industry Trade Statistics, data full year 2025",
+      "date": "2026-04",
+      "langue": "en",
+      "url": "https://cembureau.eu/media/bw4j1sxx/cement-europe-trade-report-full-year-2025-april-2026.pdf",
+      "fichier": "ciment-2.pdf"
+    },
+    {
+      "id": "unicem-161",
+      "editeur": "Unicem",
+      "titre": "La lettre mensuelle de conjoncture des matériaux de construction, n° 161",
+      "date": "2026-11",
+      "langue": "fr",
+      "url": "https://admin-adherent.unicem.fr/wp-json/wp/v2/resource-attachment/Maquette-LMC-161-unicemBAT.pdf",
+      "fichier": "ciment-3.pdf"
+    },
+    {
+      "id": "usgs-2026",
+      "editeur": "U.S. Geological Survey",
+      "titre": "Mineral Commodity Summaries 2026: Cement",
+      "date": "2026-02",
+      "langue": "en",
+      "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cement.pdf",
+      "fichier": "ciment-4.pdf"
+    },
+    {
+      "id": "bdf-min23",
+      "editeur": "Banque de France",
+      "titre": "Fascicule de résultats sectoriels, année 2025, secteur 23 : fabrication d’autres produits minéraux non métalliques",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/2026-12/fascicule-sectoriel-prod-mineraux-23-2025.pdf",
+      "fichier": "ciment-5.pdf"
+    },
+    {
+      "id": "ce-macf-guide1",
+      "editeur": "Commission européenne, DG Fiscalité et union douanière",
+      "titre": "Guidance Document No. 1: Introduction to CBAM Concepts",
+      "date": "2026-08",
+      "langue": "en",
+      "url": "https://taxation-customs.ec.europa.eu/system/files/2026-08/Guidance%20No.%201%20-%20Introduction%20to%20CBAM%20concepts.pdf",
+      "fichier": "ciment-6.pdf"
+    },
+    {
+      "id": "ce-seqe-2026",
+      "editeur": "Commission européenne",
+      "titre": "La Commission renforce la compétitivité, la décarbonation et l'indépendance de l'Europe grâce au plan d'action pour l'électrification et au réexamen du SEQE",
+      "date": "2026-07",
+      "langue": "fr",
+      "url": "https://ec.europa.eu/commission/presscorner/api/files/document/print/fr/ip_26_1596/IP_26_1596_FR.pdf",
+      "fichier": "ciment-7.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, la consommation de ciment aurait baissé d'environ 4 % en 2025, alors qu'elle est restée stable aux États-Unis, à 110 millions de tonnes. La production a progressé ailleurs : de 440 à 470 millions de tonnes en Inde et de 85 à 89 millions en Turquie entre 2024 et 2025, selon les estimations de l'USGS.",
+      "en": "In France, cement consumption is estimated to have fallen by around 4% in 2025, while it was flat in the United States at 110 million tonnes. Production grew elsewhere: from 440 to 470 million tonnes in India and from 85 to 89 million in Turkey between 2024 and 2025, according to USGS estimates.",
+      "preuves": [
+        { "etude":"cement-europe-stat","page":12,"extrait":"have declined by around 4% compared with 2024" },
+        { "etude":"usgs-2026","page":1,"extrait":"Consumption, apparent3 111,000 114,000 113,000 e110,000 110,000" },
+        { "etude":"usgs-2026","page":2,"extrait":"India 440,000 470,000" },
+        { "etude":"usgs-2026","page":2,"extrait":"Turkey 85,000 89,000" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "L'Union européenne a importé 14,2 millions de tonnes de ciment et de clinker en 2025, dont 42,9 % en provenance de Turquie. C'est plus que ses exportations, de 9,1 millions de tonnes : l'offre extérieure à l'Union pèse donc sur les cimenteries européennes.",
+      "en": "The European Union imported 14.2 million tonnes of cement and clinker in 2025, 42.9% of it from Turkey. That exceeds its exports of 9.1 million tonnes: supply from outside the Union therefore weighs on European plants.",
+      "preuves": [
+        { "etude":"cement-europe-trade","page":2,"extrait":"data year 2025 - 14.2 Mt" },
+        { "etude":"cement-europe-trade","page":2,"extrait":"Turkey 42.9%" },
+        { "etude":"cement-europe-trade","page":3,"extrait":"data year 2025 - 9.1 Mt" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "En France, l'excédent brut global médian des fabricants de produits minéraux (ciment, béton, verre, céramique) est passé de 8,9 % à 7,9 % du chiffre d'affaires entre 2024 et 2025. S'y ajoute le coût du carbone : les règles européennes en vigueur suppriment peu à peu les quotas gratuits du ciment, jusqu'à leur disparition en 2034, échéance que la Commission a proposé en juillet 2026 de repousser à 2038.",
+      "en": "In France, the median gross surplus of mineral products manufacturers (cement, concrete, glass, ceramics) fell from 8.9% to 7.9% of sales between 2024 and 2025. Carbon costs come on top: current European rules gradually remove free allowances for cement until none are left in 2034, a deadline the Commission proposed in July 2026 to push back to 2038.",
+      "preuves": [
+        { "etude":"bdf-min23","page":3,"extrait":"global - % 1 286 4.1 8.9 14.3 1 286 3.2 7.9" },
+        { "etude":"ce-macf-guide1","page":7,"extrait":"From 2034, 100% of emissions embedded in the CBAM goods will be" },
+        { "etude":"ce-macf-guide1","page":7,"extrait":"covered by CBAM certificates and no free allocation will be given" },
+        { "etude":"ce-seqe-2026","page":2,"extrait":"jusqu'en 2038" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "Au troisième trimestre 2026, la production française de béton prêt à l'emploi a reculé de 3,9 % sur un an et celle de granulats de 5,9 %. Le signal avancé est plus défavorable : les prises de commandes des travaux publics ont chuté de 32,1 % en volume sur la même période.",
+      "en": "In the third quarter of 2026, French output of ready-mixed concrete fell 3.9% year on year and output of aggregates 5.9%. The leading indicator is worse: public works order intake plunged 32.1% in volume over the same period.",
+      "preuves": [
+        { "etude":"unicem-161","page":1,"extrait":"reste en repli, de 3,9 %" },
+        { "etude":"unicem-161","page":1,"extrait":"trimestre précédent et de - 5,9 % sur un an" },
+        { "etude":"unicem-161","page":2,"extrait":"prises de commande décrivent un plongeon historique de 32,1 %" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Selon les prévisions d'Euroconstruct reprises en juin 2026 par la fédération européenne du ciment, la consommation de ciment de seize pays de l'Union européenne augmenterait de 3,6 % en 2026 et de 2,7 % en 2027. En France, la fédération des travaux publics attend au contraire un recul de l'activité de 7 % en volume en 2027.",
+      "en": "Euroconstruct forecasts, quoted in June 2026 by the European cement federation, point to cement consumption growth of 3.6% in 2026 and 2.7% in 2027 across sixteen European Union countries. In France, by contrast, the public works federation expects activity to fall by 7% in volume in 2027.",
+      "preuves": [
+        { "etude":"cement-europe-stat","page":8,"extrait":"followed by 3.6% in 2026, 2.7% in 2027" },
+        { "etude":"cement-europe-stat","page":8,"extrait":"a subgroup of EU16 countries" },
+        { "etude":"unicem-161","page":2,"extrait":"recul de l’activité de 7 % en volume en 2027" }
+      ]
+    }
+  ],
+  "credit": {
+    "fr": "L'industrie du ciment est très capitalistique : ses coûts fixes amplifient l'effet des volumes sur l'EBE, et l'investissement de maintien puis de décarbonation capte une part importante de la trésorerie. L'analyse doit séparer les zones géographiques, dont les cycles divergent, et tester la capacité à absorber la baisse des quotas gratuits face aux importations.",
+    "en": "Cement is highly capital intensive: fixed costs amplify the effect of volumes on EBITDA, and maintenance then decarbonisation investment absorbs a large share of cash. The analysis should separate geographic areas, whose cycles diverge, and test the ability to absorb the decline in free allowances in the face of imports."
+  }
+}

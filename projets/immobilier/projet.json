@@ -1,0 +1,211 @@
+{
+  "id": "immobilier",
+  "ordre": 4,
+  "_lisez_moi": "Voir PROJET.md. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement.",
+  "libelle": "Achat d'un immeuble",
+  "libelle_en": "Purchase of a building",
+  "resume": "Crédit long adossé à un bien loué ou occupé par l'entreprise. On regarde la valeur du bien, puis le loyer qui rembourse.",
+  "resume_en": "Long-term loan backed by a building, let or occupied by the company. Building value comes first, then the rent that repays the loan.",
+  "metiers": ["entreprise","fonciere","promotion"],
+  "champs": [
+    {"id":"op_prix","libelle":"Prix de l'immeuble","libelle_en":"Purchase price","unite":"montant","requis":true},
+    {"id":"op_frais","libelle":"Droits et frais","libelle_en":"Duties and costs","unite":"montant"},
+    {"id":"op_travaux","libelle":"Travaux","libelle_en":"Works","unite":"montant"},
+    {"id":"op_montant","libelle":"Crédit demandé","libelle_en":"Loan requested","unite":"montant","requis":true},
+    {"id":"op_duree","libelle":"Durée du crédit","libelle_en":"Loan term","unite":"annees","requis":true},
+    {"id":"op_taux","libelle":"Taux d'intérêt annuel","libelle_en":"Annual interest rate","unite":"pct","requis":true},
+    {"id":"op_apport","libelle":"Apport","libelle_en":"Contribution","unite":"montant","aide":"Pris sur la trésorerie","aide_en":"Taken from cash"},
+    {"id":"op_loyer","libelle":"Loyer annuel net de charges","libelle_en":"Annual rent, net of charges","unite":"montant","aide":"Reçu, ou loyer économisé si l'entreprise occupe le bien","aide_en":"Received, or rent saved if the company occupies the building"}
+  ],
+  "indicateurs": [
+    {"id":"op_emplois","theme":"operation","libelle":"Total des emplois","libelle_en":"Total uses","unite":"montant","formule":"op_prix + op_frais? + op_travaux?"},
+    {"id":"op_ressources","theme":"operation","libelle":"Total des ressources","libelle_en":"Total sources","unite":"montant","formule":"op_montant + op_apport?"},
+    {"id":"op_defaut","theme":"operation","libelle":"Écart entre emplois et ressources","libelle_en":"Gap between uses and sources","unite":"pct","formule":"max(op_emplois - op_ressources, op_ressources - op_emplois) / op_emplois"},
+    {"id":"op_part_apport","theme":"operation","libelle":"Apport / total des emplois","libelle_en":"Contribution / total uses","unite":"pct","formule":"op_apport / op_emplois"},
+    {
+      "id": "op_quotite",
+      "theme": "operation",
+      "libelle": "Crédit / valeur du bien",
+      "libelle_en": "Loan / building value",
+      "unite": "pct",
+      "formule": "op_montant / (op_prix + op_travaux?)",
+      "note": "Prix et travaux pris comme valeur. Une expertise indépendante est à demander.",
+      "note_en": "Price plus works taken as value. An independent appraisal should be requested."
+    },
+    {"id":"op_rendement","theme":"operation","libelle":"Rendement net sur coût total","libelle_en":"Net yield on total cost","unite":"pct","formule":"op_loyer / op_emplois"},
+    {"id":"op_ecart_taux","theme":"operation","libelle":"Rendement moins taux du crédit","libelle_en":"Yield less loan rate","unite":"pct","formule":"op_rendement - op_taux"},
+    {"id":"op_dscr","theme":"operation","libelle":"Loyer / service du crédit","libelle_en":"Rent / debt service","unite":"fois","formule":"op_loyer / op_service"},
+    {"id":"op_dscr_b","theme":"operation","libelle":"Loyer / service du crédit, loyer en baisse marquée","libelle_en":"Rent / debt service, marked fall in rent","unite":"fois","formule":"op_loyer * (1 - choc_b) / op_service"},
+    {"id":"op_baisse_valeur","theme":"operation","libelle":"Baisse de valeur possible avant une dette supérieure au bien","libelle_en":"Fall in value before debt exceeds the building","unite":"pct","formule":"1 - op_quotite"},
+    {"id":"op_ebe","theme":"operation","libelle":"EBE après projet","libelle_en":"Pro forma EBITDA","unite":"montant","formule":"ebe + op_loyer?","note":"Loyer reçu ou économisé compris.","note_en":"Rent received or saved included."},
+    {"id":"op_ltv","theme":"operation","libelle":"Dette nette / valeur du patrimoine après projet","libelle_en":"Pro forma net debt / portfolio value","unite":"pct","formule":"op_dette_nette / (patrimoine + op_prix + op_travaux?)"}
+  ],
+  "tableaux": [
+    {"libelle":"Emplois et ressources","libelle_en":"Uses and sources","ids":["op_prix","op_frais","op_travaux","op_emplois","op_montant","op_apport","op_ressources"],"forts":["op_emplois","op_ressources"]},
+    {
+      "libelle": "L'immeuble et son crédit",
+      "libelle_en": "The building and its loan",
+      "ids": ["op_quotite","op_baisse_valeur","op_loyer","op_rendement","op_ecart_taux","op_amortissement","op_interets","op_service","op_dscr","op_dscr_b"],
+      "forts": ["op_quotite","op_dscr"]
+    }
+  ],
+  "avant_apres": [["dette_nette","op_dette_nette","",""],["ltv","op_ltv","","ltv"],["levier","op_levier","op_levier_b","levier"],["couv_interets","op_couv_interets","op_couv_b","couverture"],["couv_service","op_couv_service","",""]],
+  "regles": [
+    {
+      "id": "equilibre",
+      "sujet": "Équilibre du plan de financement",
+      "sujet_en": "Balance of the funding plan",
+      "libelle": "Écart entre emplois et ressources",
+      "libelle_en": "Gap between uses and sources",
+      "mesure": "op_defaut",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.1],"vigilance":[">",0.01]},
+      "preuve": {"fr":"Les ressources saisies s'élèvent à {{op_ressources}} pour des emplois de {{op_emplois}}.","en":"Sources entered amount to {{op_ressources}} against uses of {{op_emplois}}."},
+      "alerte": "Emplois et ressources ne s'équilibrent pas",
+      "alerte_en": "Uses and sources do not balance",
+      "question": "Quelle ressource complète le plan de financement, ou quel emploi manque ?",
+      "question_en": "Which source completes the funding plan, or which use is missing?"
+    },
+    {
+      "id": "quotite",
+      "sujet": "Part du bien financée à crédit",
+      "sujet_en": "Share of the building funded by debt",
+      "libelle": "Crédit / valeur du bien",
+      "libelle_en": "Loan / building value",
+      "mesure": "op_quotite",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.85],"vigilance":[">",0.7]},
+      "preuve": {
+        "fr": "Le crédit représente {{op_quotite}} de la valeur du bien : elle peut baisser de {{op_baisse_valeur}} avant de ne plus couvrir la dette.",
+        "en": "The loan represents {{op_quotite}} of building value, which can fall by {{op_baisse_valeur}} before it no longer covers the debt."
+      },
+      "alerte": "Crédit élevé au regard de la valeur du bien",
+      "alerte_en": "High loan relative to building value",
+      "question": "Une expertise indépendante confirme-t-elle le prix ?",
+      "question_en": "Does an independent appraisal confirm the price?"
+    },
+    {
+      "id": "dscr",
+      "sujet": "Remboursement par le loyer",
+      "sujet_en": "Repayment from rent",
+      "libelle": "Loyer / service du crédit",
+      "libelle_en": "Rent / debt service",
+      "mesure": "op_dscr",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1],"vigilance":["<",1.2]},
+      "preuve": {"fr":"Le loyer de {{op_loyer}} couvre {{op_dscr}} le service du crédit.","en":"Rent of {{op_loyer}} covers debt service {{op_dscr}}."},
+      "alerte": "Loyer insuffisant, ou à peine suffisant, pour rembourser le crédit",
+      "alerte_en": "Rent insufficient, or barely sufficient, to repay the loan",
+      "question": "Une part du crédit peut-elle être remboursée in fine, et le bail court-il assez longtemps ?",
+      "question_en": "Can part of the loan be repaid at maturity, and does the lease run long enough?"
+    },
+    {
+      "id": "rendement",
+      "sujet": "Rendement et coût du crédit",
+      "sujet_en": "Yield and cost of debt",
+      "libelle": "Rendement moins taux du crédit",
+      "libelle_en": "Yield less loan rate",
+      "mesure": "op_ecart_taux",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0],"vigilance":["<",0.01]},
+      "preuve": {"fr":"Le bien rapporte {{op_rendement}} pour un crédit à {{op_taux}}.","en":"The building yields {{op_rendement}} for a loan at {{op_taux}}."},
+      "alerte": "Rendement proche du coût du crédit, ou inférieur",
+      "alerte_en": "Yield close to, or below, the cost of debt",
+      "question": "Quel loyer de marché pour un bien comparable ?",
+      "question_en": "What is the market rent for a comparable building?"
+    },
+    {
+      "id": "apport",
+      "sujet": "Effort de l'emprunteur",
+      "sujet_en": "Borrower contribution",
+      "libelle": "Apport / coût total",
+      "libelle_en": "Equity contribution / total cost",
+      "mesure": "op_part_apport",
+      "unite": "pct",
+      "niveaux": {"majeur":["<",0.1],"vigilance":["<",0.2]},
+      "preuve": {"fr":"L'apport représente {{op_part_apport}} du coût total, soit {{op_apport}}.","en":"The equity contribution is {{op_part_apport}} of total cost, or {{op_apport}}."},
+      "alerte": "Apport faible au regard du coût du projet",
+      "alerte_en": "Low equity contribution relative to project cost",
+      "question": "D'où vient l'apport, et est-il disponible à la signature ?",
+      "question_en": "Where does the equity contribution come from, and is it available at signing?"
+    },
+    {
+      "id": "liquidite",
+      "sujet": "Trésorerie restante",
+      "sujet_en": "Remaining cash",
+      "libelle": "Liquidité après apport / échéances de l'année",
+      "libelle_en": "Liquidity after contribution / maturities within the year",
+      "mesure": "op_couv_echeances",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",0.6],"vigilance":["<",1]},
+      "preuve": {
+        "fr": "Une fois l'apport versé, il reste {{op_treso_apres}} de liquidité, soit {{op_couv_echeances}} les échéances de l'année.",
+        "en": "Once the contribution is paid, {{op_treso_apres}} of liquidity remains, or {{op_couv_echeances}} maturities within the year."
+      },
+      "alerte": "Liquidité tendue une fois l'apport versé",
+      "alerte_en": "Tight liquidity once the contribution is paid",
+      "question": "Quel niveau de trésorerie la direction juge-t-elle nécessaire en cours d'année ?",
+      "question_en": "What minimum cash level does management consider necessary during the year?"
+    },
+    {
+      "id": "groupe_levier",
+      "sujet": "Endettement du groupe après projet",
+      "sujet_en": "Group debt after the project",
+      "libelle": "Dette nette / EBE après projet",
+      "libelle_en": "Pro forma net debt / EBITDA",
+      "mesure": "op_levier",
+      "unite": "fois",
+      "niveaux": {"majeur":[">",4.5],"vigilance":[">",3.5]},
+      "preuve": {"fr":"La dette nette du groupe passe de {{levier}} à {{op_levier}} l'EBE.","en":"Group net debt moves from {{levier}} to {{op_levier}} EBITDA."},
+      "alerte": "Endettement du groupe élevé après projet",
+      "alerte_en": "High group leverage after the project",
+      "question": "Quel endettement la direction accepte-t-elle, et à quelle date compte-t-elle revenir au niveau actuel ?",
+      "question_en": "What level of debt does management accept, and by when does it expect to return to the current level?"
+    },
+    {
+      "id": "groupe_interets",
+      "sujet": "Charge d'intérêts après projet",
+      "sujet_en": "Interest burden after the project",
+      "libelle": "EBE / intérêts après projet",
+      "libelle_en": "Pro forma interest cover",
+      "mesure": "op_couv_interets",
+      "unite": "fois",
+      "niveaux": {"majeur":["<",1.5],"vigilance":["<",3]},
+      "preuve": {"fr":"L'EBE couvre les intérêts {{op_couv_interets}} après projet, contre {{couv_interets}} avant.","en":"EBITDA covers interest {{op_couv_interets}} after the project, against {{couv_interets}} before."},
+      "alerte": "Couverture des intérêts du groupe étroite après projet",
+      "alerte_en": "Thin group interest cover after the project",
+      "question": "Une couverture de taux est-elle prévue sur le nouveau crédit ?",
+      "question_en": "Is a rate hedge planned on the new loan?"
+    }
+  ],
+  "documenter": [
+    {"fr":"Emplacement et liquidité du bien en cas de revente","en":"Location and resale liquidity of the building","demander":{"fr":"Rapport d'expertise, transactions comparables","en":"Appraisal report, comparable transactions"}},
+    {"fr":"Qualité du locataire et durée ferme du bail","en":"Quality of the tenant and firm lease term","demander":{"fr":"Bail, état locatif, comptes du locataire","en":"Lease, rent roll, tenant accounts"}},
+    {
+      "fr": "Performance énergétique et travaux obligatoires",
+      "en": "Energy performance and mandatory works",
+      "demander": {"fr":"Diagnostic de performance énergétique, plan de travaux du décret tertiaire","en":"Energy performance certificate, works plan under the French tertiary decree"}
+    },
+    {
+      "fr": "Structure de détention : société immobilière ou exploitation",
+      "en": "Ownership structure: property vehicle or operating company",
+      "demander": {"fr":"Montage envisagé, bail entre les deux sociétés","en":"Planned structure, lease between the two companies"}
+    }
+  ],
+  "pieces": [
+    {"fr":"Promesse de vente","en":"Preliminary sale agreement"},
+    {"fr":"Rapport d'expertise immobilière","en":"Property appraisal report"},
+    {"fr":"Bail et état locatif","en":"Lease and rent roll"},
+    {"fr":"Diagnostics techniques et devis de travaux","en":"Technical surveys and quotes for works"}
+  ],
+  "garanties": [
+    {"fr":"Hypothèque ou privilège de prêteur de deniers","en":"Mortgage or purchase-money lien"},
+    {"fr":"Cession des loyers à la banque","en":"Assignment of rents to the bank"},
+    {"fr":"Caution de la société exploitante si le bien est logé à part","en":"Guarantee from the operating company if the building is held separately"}
+  ],
+  "covenants": [
+    {"fr":"Crédit / valeur du bien, sur expertise périodique","en":"Loan / building value, on periodic appraisal","ref":"op_quotite"},
+    {"fr":"Loyer / service du crédit","en":"Rent / debt service","ref":"op_dscr"},
+    {"fr":"Assurance du bien et délégation des indemnités","en":"Building insurance with assignment of proceeds"}
+  ]
+}

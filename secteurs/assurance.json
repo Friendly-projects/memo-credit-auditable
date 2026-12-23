@@ -1,0 +1,102 @@
+{
+  "id": "assurance",
+  "nom": { "fr":"Assurance et réassurance","en":"Insurance and reinsurance" },
+  "societes": ["axa"],
+  "naf": ["65.1","65.2"],
+  "etudes": [
+    {
+      "id": "eiopa-tableau-2026",
+      "editeur": "EIOPA, autorité européenne des assurances",
+      "titre": "Insurance Risk Dashboard, October 2026",
+      "date": "2026-10",
+      "langue": "en",
+      "url": "https://www.eiopa.europa.eu/assets/insurance-risk-dashboard/EIOPA-BoS-26-495%202026%20October%20Insurance%20Risk%20Dashboard.html",
+      "fichier": "assurance-1.html"
+    },
+    {
+      "id": "sigma-2-2026",
+      "editeur": "Swiss Re Institute",
+      "titre": "sigma 2/2026, World insurance in 2026: shock absorbers in a fragmenting world",
+      "date": "2026-07",
+      "langue": "en",
+      "url": "https://www.swissre.com/dam/jcr:409c0f6b-ae4a-4de3-aec1-9864abb3fa62/2026-07-sri-world-insurance-sigma.pdf",
+      "fichier": "assurance-2.pdf"
+    },
+    {
+      "id": "sigma-europe-2026",
+      "editeur": "Swiss Re Institute",
+      "titre": "European Insurance in 2026: When higher-for-longer interest rates become the norm",
+      "date": "2026-07",
+      "langue": "en",
+      "url": "https://www.swissre.com/dam/jcr:7c2c92d2-8d17-43fc-aac1-e3f1111276dc/2026-07-sri-world-insurance-sigma-europe-en.pdf",
+      "fichier": "assurance-3.pdf"
+    },
+    {
+      "id": "ccr-bilan-2025",
+      "editeur": "CCR (Caisse centrale de réassurance)",
+      "titre": "Les catastrophes naturelles en France, bilan 1982-2025",
+      "date": "2026-06",
+      "langue": "fr",
+      "url": "https://www.ccr.fr/wp-content/uploads/2026/06/20260622-rapport_Bilan_Cat_Nat_BD.pdf",
+      "fichier": "assurance-4.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "Dans le monde, les primes d'assurance, vie et non-vie réunies, ont augmenté de 3,9 % en 2025 hors inflation. Dans les pays avancés d'Europe, la hausse hors inflation a atteint 2,9 % en non-vie et 2,4 % en vie.",
+      "en": "Worldwide, insurance premiums, life and non-life combined, grew by 3.9% in 2025 net of inflation. In advanced European countries, growth net of inflation reached 2.9% in non-life and 2.4% in life.",
+      "preuves": [
+        { "etude":"sigma-2-2026","page":16,"extrait":"1.6% in 2027, down from 3.9% in 2025" },
+        { "etude":"sigma-europe-2026","page":1,"extrait":"premium growth to slow to 1.5% in 2026, down from 2.9% in 2025" },
+        { "etude":"sigma-europe-2026","page":2,"extrait":"After 2.4% growth in 2025, we forecast real premium growth to moderate" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "Les capitaux abondants avivent la concurrence sur les prix. Au premier trimestre 2026, les tarifs mondiaux de l'assurance des entreprises ont baissé de 5 % sur un an, et de 9 % pour les dommages aux biens. Ceux de la responsabilité civile ont en revanche progressé de 3 %, portés par les États-Unis.",
+      "en": "Abundant capital is intensifying price competition. In the first quarter of 2026, global commercial insurance rates fell 5% year on year, and 9% for property. Casualty rates, by contrast, rose 3%, driven by the United States.",
+      "preuves": [
+        { "etude":"sigma-2-2026","page":17,"extrait":"Marsh commercial insurance index (composite) was down 5% (yoy) in 1Q26" },
+        { "etude":"sigma-2-2026","page":17,"extrait":"global property index was down by 9% in 1Q26" },
+        { "etude":"sigma-2-2026","page":17,"extrait":"Casualty pricing rose 3% in 1Q26" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "Dans l'Union européenne, sinistres et frais absorbent 95,6 % des primes non-vie chez l'assureur médian au deuxième trimestre 2026. En France, les catastrophes naturelles coûtent désormais autour de 2 milliards d'euros par an en dommages assurés, et la surprime habitation qui les finance est passée de 12 % à 20 % en 2025.",
+      "en": "In the European Union, claims and expenses absorb 95.6% of non-life premiums at the median insurer in the second quarter of 2026. In France, insured natural catastrophe losses now run at around €2 billion a year, and the home insurance surcharge that funds them rose from 12% to 20% in 2025.",
+      "preuves": [
+        { "etude":"eiopa-tableau-2026","page":null,"extrait":"non-life combined ratio deteriorated slightly to 95.6%" },
+        { "etude":"ccr-bilan-2025","page":3,"extrait":"régulièrement autour de 2 milliards d'euros par an" },
+        { "etude":"ccr-bilan-2025","page":19,"extrait":"la surprime, portée de 12 % à 20 % de la prime dommage aux" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "L'autorité européenne juge élevés les risques de marché et les risques informatiques des assureurs de l'Union. Les obligations pèsent 49,7 % du total de l'actif de l'assureur médian, qui reste donc sensible aux taux et aux écarts de crédit. Les groupes d'assurance gardent un ratio de solvabilité médian de 217,6 % au deuxième trimestre 2026.",
+      "en": "The European authority rates market risks and digital risks as high for insurers in the Union. Bonds make up 49.7% of total assets at the median insurer, which therefore remains sensitive to interest rates and credit spreads. Insurance groups keep a median solvency ratio of 217.6% in the second quarter of 2026.",
+      "preuves": [
+        { "etude":"eiopa-tableau-2026","page":null,"extrait":"Market risks remain high, with an increasing outlook" },
+        { "etude":"eiopa-tableau-2026","page":null,"extrait":"Digitalisation and cyber risks remained at high level" },
+        { "etude":"eiopa-tableau-2026","page":null,"extrait":"stood at 49.7% of total assets" },
+        { "etude":"eiopa-tableau-2026","page":null,"extrait":"median solvency ratio increased for insurance groups to 217.6%" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Dans les pays avancés d'Europe, Swiss Re Institute attend une croissance des primes non-vie ramenée à 1,5 % en 2026 puis 1,1 % en 2027, hors inflation. La rentabilité des fonds propres en non-vie passerait de 12,8 % en 2025 à 10,0 % en 2027 dans les quatre plus grands marchés européens (France, Allemagne, Italie, Royaume-Uni).",
+      "en": "In advanced European countries, Swiss Re Institute expects non-life premium growth to ease to 1.5% in 2026 and 1.1% in 2027, net of inflation. Non-life return on equity would move from 12.8% in 2025 to 10.0% in 2027 across the four largest European markets (France, Germany, Italy, United Kingdom).",
+      "preuves": [
+        { "etude":"sigma-europe-2026","page":1,"extrait":"premium growth to slow to 1.5% in 2026, down from 2.9% in 2025" },
+        { "etude":"sigma-europe-2026","page":1,"extrait":"before moderating further to 1.1% in 2027" },
+        { "etude":"sigma-europe-2026","page":1,"extrait":"from 12.8% in 2025 to 12.0% in 2026 before normalising to 10.0% in" },
+        { "etude":"sigma-europe-2026","page":2,"extrait":"(ROE) across France, Germany, Italy and the UK reached around 12.8% in 2025" }
+      ]
+    }
+  ],
+  "credit": {
+    "fr": "Un assureur encaisse les primes avant de payer les sinistres : sa solidité se lit dans ses fonds propres réglementaires et la qualité de ses provisions, plus que dans un levier d'entreprise industrielle. La baisse des tarifs pèse sur la marge technique avec retard, alors que les revenus des placements l'amortissent. L'analyse doit suivre la solvabilité, le ratio combiné hors reprises de provisions, l'exposition aux catastrophes et la capacité des filiales à remonter des dividendes à la société mère qui porte la dette.",
+    "en": "An insurer collects premiums before paying claims: its strength shows in its regulatory capital and the quality of its reserves, more than in the leverage measures used for industrial companies. Falling prices weigh on the underwriting margin with a lag, while investment income cushions the effect. The analysis should track solvency, the combined ratio excluding reserve releases, catastrophe exposure and the ability of subsidiaries to pay dividends up to the parent company that carries the debt."
+  }
+}

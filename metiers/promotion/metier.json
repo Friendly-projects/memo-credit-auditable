@@ -1,0 +1,70 @@
+{
+  "id": "promotion",
+  "ordre": 5,
+  "libelle": "Promotion immobilière",
+  "libelle_en": "Property development",
+  "resume": "Société qui construit pour vendre. On juge le carnet de commandes, la marge des programmes et le financement des stocks.",
+  "resume_en": "Company that builds to sell. The focus is the order backlog, project margins and the funding of inventories.",
+  "revenu": {"fr":"chiffre d'affaires","en":"revenue"},
+  "du_revenu": {"fr":"du chiffre d'affaires","en":"of revenue"},
+  "naf": ["41.10","68.10"],
+  "repere": "ebe",
+  "portefeuille": ["ca","flux_libre"],
+  "saisie": ["ca","ebe","cout_dette","impots_payes","res_net","backlog","reservations","stocks","clients","fournisseurs","total_actif","capitaux_propres","dette_lt","dette_ct","tresorerie","lignes_dispo"],
+  "parties": [
+    {
+      "id": "rentabilite",
+      "libelle": "Activité, carnet et marges",
+      "libelle_en": "Activity, backlog and margins",
+      "traces": ["ca","marge_op"],
+      "tableaux": [{"ids":["ca","achats","rop_courant","dot_amort","ebe","marge_ebe","marge_op","res_op","res_net"],"forts":["ca","ebe","res_net"]}],
+      "faits": {"libelle":"Réservations et carnet de commandes","libelle_en":"Orders and backlog","ids":["reservations","lots_reserves","backlog","backlog_an","offre_commerciale","delai_ecoulement"]},
+      "constats": {"themes":["performance"],"libelle":"Marche des affaires","libelle_en":"Trading"}
+    },
+    {
+      "id": "structure",
+      "libelle": "Structure financière et endettement",
+      "libelle_en": "Capital structure and debt",
+      "traces": ["levier","autonomie"],
+      "tableaux": [{"ids":["capitaux_propres","autonomie","dette_lt","dette_ct","dette_fin","tresorerie","dette_nette","dette_hors_loyers","levier","gearing_net"],"forts":["dette_nette"]}],
+      "echeancier": true,
+      "faits": {"libelle":"Endettement publié, lignes et covenants","libelle_en":"Reported debt, credit lines and covenants","ids":["dette_nette_publiee","ebitda_publie","levier_publie","lignes_dispo","cov_max","cov_constate","marge_covenant","dette_variable"]},
+      "constats": {"themes":["dette"],"libelle":"Financement","libelle_en":"Funding"}
+    },
+    {
+      "id": "cycle",
+      "libelle": "Stocks et cycle des programmes",
+      "libelle_en": "Inventories and project cycle",
+      "traces": ["stocks","bfr"],
+      "tableaux": [{"ids":["stocks","clients","fournisseurs","bfr","bfr_ca","stocks_jours","dette_stocks"],"forts":["stocks","bfr"]}],
+      "faits": {"libelle":"BFR publié","libelle_en":"Reported working capital","ids":["bfr_publie"]}
+    },
+    {
+      "id": "flux",
+      "libelle": "Flux et liquidité",
+      "libelle_en": "Cash flow and liquidity",
+      "cascade": ["ebe","-var_bfr","-impots_payes","-autres_flux","flux_exploitation","-capex","-loyers_payes","flux_libre"],
+      "tableaux": [
+        {
+          "libelle": "Passage de l'EBE au flux libre",
+          "libelle_en": "Bridge from EBITDA to free cash flow",
+          "detail": true,
+          "ids": ["ebe","-var_bfr","-impots_payes","-autres_flux","flux_exploitation","-capex","-loyers_payes","flux_libre"],
+          "forts": ["ebe","flux_exploitation","flux_libre"]
+        },
+        {"libelle":"Couverture et liquidité","libelle_en":"Cover and liquidity","ids":["couv_interets","dette_caf","tresorerie","lignes_dispo","liquidite_dispo","couv_echeances","liquidite"],"forts":["liquidite_dispo"]}
+      ],
+      "constats": {"themes":["liquidite"],"libelle":"Liquidité","libelle_en":"Liquidity"}
+    }
+  ],
+  "sensibilite": {
+    "libelle": "Si la marge des programmes baissait, à dette inchangée",
+    "libelle_en": "If project margins fell, at constant debt",
+    "choc": "Marge en baisse, en points de chiffre d'affaires",
+    "choc_en": "Fall in margin, in points of revenue",
+    "signe": "−", "points": true,
+    "lignes": [["ebe","ebe"],["levier","levier"],["couv_interets","couv"]],
+    "seuil": ["levier","seuil_levier"],
+    "faits": {"libelle":"Marge de manœuvre","libelle_en":"Headroom","ids":["marge_levier","cout_hausse_taux"]}
+  }
+}

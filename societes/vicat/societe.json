@@ -1,0 +1,21 @@
+{
+  "ordre": 30,
+  "metier": "entreprise",
+  "slug": "vicat",
+  "secteur": { "fr":"Ciment et béton","en":"Cement and concrete" },
+  "siren": "057505539",
+  "lei": "9695009YI1863TOVDP79",
+  "nom": "Vicat",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/920/8888/01/FC920618199_20260310.zip",
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/920/8888/01/FC920573880_20250314.zip"
+  ],
+  "absents": { "interets_fin":{"fr":"Intérêts déjà compris dans le flux d'exploitation.","en":"Interest already included in operating cash flow."} },
+  "regles": {
+    "rop_courant": "EBIT",
+    "res_op": "Profitlossfromoperatingactivitiesaftershareofprofitlossofassociatesandjointventuresinoperatingactivity",
+    "dot_amort": "Netchangestooperatingdepreciationamortizationandprovisionsfromordinaryactivity",
+    "cout_dette": "CostOfNetDebt",
+    "dette_lt": "NonCurrentBorrowingsAndPutOptions +NoncurrentLeaseLiabilities"
+  }
+}

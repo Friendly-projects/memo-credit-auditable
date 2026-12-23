@@ -1,0 +1,113 @@
+{
+  "id": "negoce_batiment",
+  "nom": { "fr":"Négoce d'équipements du bâtiment","en":"Building products distribution" },
+  "societes": ["thermador"],
+  "naf": ["46.73","46.74"],
+  "etudes": [
+    {
+      "id": "cgf-4t25",
+      "editeur": "Confédération des Grossistes de France (CGF) / Xerfi",
+      "titre": "Le baromètre du commerce de gros, activité du 4e trimestre 2025",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://res.cloudinary.com/dw196z9vy/image/upload/Barom%C3%A8tre_CGF_-_4T25_wnzhsy.pdf",
+      "fichier": "negoce_batiment-1.pdf"
+    },
+    {
+      "id": "ffb-2027",
+      "editeur": "Fédération Française du Bâtiment (FFB)",
+      "titre": "Bilan 2026 et prévisions 2027",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.ffbatiment.fr/-/media/Project/FFB/FFB/Articles/Nationale-1005/PDF/Conf%C3%A9rences-de-presse/Note-de-bilan-2026-et-pr%C3%A9visions-2027.pdf",
+      "fichier": "negoce_batiment-2.pdf"
+    },
+    {
+      "id": "cgf-couts26",
+      "editeur": "Confédération des Grossistes de France (CGF) / Xerfi",
+      "titre": "Le baromètre du commerce de gros, focus « impacts du conflit au Moyen-Orient »",
+      "date": "2026-07",
+      "langue": "fr",
+      "url": "https://res.cloudinary.com/dw196z9vy/image/upload/Barom%C3%A8tre_CGF_Impacts_conflit_au_Moyen-Orient_2T26_pjgms3.pdf",
+      "fichier": "negoce_batiment-3.pdf"
+    },
+    {
+      "id": "bdf-gros46",
+      "editeur": "Banque de France",
+      "titre": "Fascicule de résultats sectoriels, année 2025, secteur 46 : commerce de gros",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/2026-12/fascicule-sectoriel-commerce-gros-46-2025.pdf",
+      "fichier": "negoce_batiment-4.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, le chiffre d'affaires du négoce de produits du bâtiment (sanitaire-chauffage, électricité, décoration, quincaillerie) a reculé de 2,1 % en 2025. La demande sous-jacente était plus dégradée encore : la production du bâtiment a baissé de 4,9 % hors effet prix en 2025, puis de 0,1 % en 2026.",
+      "en": "In France, sales of building-products wholesalers (plumbing and heating, electrical, decoration, hardware) fell 2.1% in 2025. Underlying demand was weaker still: building output dropped 4.9% in real terms in 2025, then 0.1% in 2026.",
+      "preuves": [
+        { "etude":"cgf-4t25","page":1,"extrait":"l’activité reste dégradée dans le bâtiment (-2,1%)" },
+        { "etude":"ffb-2027","page":7,"extrait":"baisses de 4,9 %, 6,4 % et 1,5 % relevées en 2025" },
+        { "etude":"ffb-2027","page":7,"extrait":"En 2026, la production bâtiment s’effrite de 0,1 % hors effet prix" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "Le pouvoir de prix des grossistes français du bâtiment est limité : ils n'ont répercuté en moyenne que 13 % des hausses de coûts subies entre février et juillet 2026 à leurs clients privés, et 36 % d'entre eux n'en ont répercuté aucune. C'est toutefois mieux que dans les autres branches du commerce de gros.",
+      "en": "French building-products wholesalers have limited pricing power: on average they passed on only 13% of the cost increases incurred between February and July 2026 to private customers, and 36% of them passed on none. This is still better than in other wholesale segments.",
+      "preuves": [
+        { "etude":"cgf-couts26","page":7,"extrait":"répercuter ces hausses de prix, à hauteur de 13% en moyenne" },
+        { "etude":"cgf-couts26","page":17,"extrait":"36% des acteurs n’ont pu appliquer aucune répercussion de leurs hausses" },
+        { "etude":"cgf-couts26","page":5,"extrait":"Hausse moyenne des coûts des entreprises entre février et juillet 2026" },
+        { "etude":"cgf-couts26","page":7,"extrait":"Le bâtiment se distingue comme le secteur ayant eu davantage de marges" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "Entre février et juillet 2026, les grossistes français du bâtiment ont vu leurs prix d'achat augmenter de 3,4 % et leurs frais de transport routier de 3,7 %. Dans l'ensemble du commerce de gros français, l'excédent brut global médian est revenu de 5,1 % à 4,7 % du chiffre d'affaires entre 2024 et 2025, avec un stock médian de 42,9 jours de ventes.",
+      "en": "Between February and July 2026, French building-products wholesalers saw purchase prices rise by 3.4% and road freight costs by 3.7%. Across French wholesale as a whole, the median gross surplus slipped from 5.1% to 4.7% of sales between 2024 and 2025, with median inventory equal to 42.9 days of sales.",
+      "preuves": [
+        { "etude":"cgf-couts26","page":5,"extrait":"routier de marchandises (+3,7%), devant les prix des marchandises (+3,4%)" },
+        { "etude":"cgf-couts26","page":5,"extrait":"Hausse moyenne des coûts des entreprises entre février et juillet 2026" },
+        { "etude":"bdf-gros46","page":3,"extrait":"global - % 29 295 2.2 5.1 9.5 29 295 1.9 4.7" },
+        { "etude":"bdf-gros46","page":3,"extrait":"Poids des stocks - j 26 220 15.8 42.6 81.5 26 160 15.9 42.9" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "En France, les défaillances d'entreprises du bâtiment ont reculé d'environ 5 % en 2026, mais elles ont augmenté d'environ 20 % chez celles de 20 salariés et plus. Les délais de paiement des clients du bâtiment se sont aussi allongés en 2026, ce qui accroît le risque sur le crédit accordé par les fournisseurs de la filière.",
+      "en": "In France, building company insolvencies fell by about 5% in 2026 but rose by about 20% among firms with 20 or more employees. Customer payment times in the building sector also lengthened in 2026, which adds to the risk carried by suppliers granting trade credit.",
+      "preuves": [
+        { "etude":"ffb-2027","page":9,"extrait":"repliées de 1,9 % en 2025, puis d’environ 5 % en 2026" },
+        { "etude":"ffb-2027","page":10,"extrait":"structures de 20 salariés et plus voient leurs défaillances progresser d’environ 20 %" },
+        { "etude":"ffb-2027","page":11,"extrait":"paiement des clients se sont allongés en 2026" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Pour 2027, la fédération du bâtiment prévoit en France une baisse de l'activité de 1,6 % à prix constants. L'amélioration-entretien reculerait de 1,9 %, et les mises en chantier de logements neufs de 10 %, à 275 000 unités.",
+      "en": "For 2027, the French building federation forecasts a 1.6% fall in activity at constant prices in France. Renovation and maintenance would decline by 1.9%, and new housing starts by 10% to 275,000 units.",
+      "preuves": [
+        { "etude":"ffb-2027","page":1,"extrait":"En 2027, l’activité du secteur se replierait de nouveau, de 1,6 %" },
+        { "etude":"ffb-2027","page":1,"extrait":"production poursuivrait son repli (-1,9 %)" },
+        { "etude":"ffb-2027","page":1,"extrait":"rechute des mises en chantier de 10 %, à 275 000 unités" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": -0.021,
+    "perimetre": {
+      "fr": "négoce de produits du bâtiment en France (sanitaire-chauffage, électricité, décoration, quincaillerie), chiffre d'affaires",
+      "en": "building-products wholesale in France (plumbing and heating, electrical, decoration, hardware), sales"
+    },
+    "etude": "cgf-4t25",
+    "page": 1,
+    "extrait": "l’activité reste dégradée dans le bâtiment (-2,1%)"
+  },
+  "credit": {
+    "fr": "Le négoce du bâtiment immobilise peu d'actifs mais beaucoup de stocks et de créances : la génération de trésorerie se lit d'abord dans le besoin en fonds de roulement, et une hausse des coûts mal répercutée pèse vite sur un EBE déjà mince. L'analyse doit vérifier la part de la rénovation dans les ventes, la rotation des stocks et la qualité des créances sur une clientèle fragilisée par le recul de l'activité.",
+    "en": "Building-products distribution ties up few fixed assets but a great deal of inventory and receivables: cash generation is read first in working capital, and cost increases that are not passed on quickly erode an already thin EBITDA. The analysis should check the share of renovation in sales, inventory turnover and the quality of receivables from customers weakened by falling activity."
+  }
+}

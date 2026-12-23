@@ -1,0 +1,15 @@
+{
+  "cle": "thermador~lbo",
+  "societe": "thermador",
+  "titre": {"fr":"Thermador Groupe : LBO pour racheter un concurrent","en":"Thermador Groupe: LBO to buy a competitor"},
+  "resume": {"fr":"Holding d'acquisition, dette bancaire sur sept ans, crédit vendeur et apport du groupe","en":"Acquisition holding, seven-year bank debt, vendor loan and group contribution"},
+  "avertissement": {
+    "fr": "Projet fictif, inventé pour la démonstration. Il est sans lien avec un projet réel de Thermador Groupe. Les comptes du groupe, eux, sont réels.",
+    "en": "Fictitious project, invented for demonstration. It is unrelated to any actual project of Thermador Groupe. The group's accounts are real."
+  },
+  "projet": {
+    "type": "lbo",
+    "objet": "Rachat d'un concurrent (fictif)",
+    "valeurs": {"op_prix":130000000,"op_frais":4000000,"op_montant":70000000,"op_duree":7,"op_taux":0.05,"op_vendeur":10000000,"op_apport":54000000,"op_cible_ca":180000000,"op_cible_ebe":20000000,"op_cible_dette":10000000,"op_cible_impots":3500000,"op_cible_capex":2000000}
+  }
+}

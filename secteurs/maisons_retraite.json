@@ -1,0 +1,121 @@
+{
+  "id": "maisons_retraite",
+  "nom": { "fr":"Maisons de retraite et cliniques","en":"Care homes and clinics" },
+  "societes": ["clariane"],
+  "naf": ["87."],
+  "etudes": [
+    {
+      "id": "bdf-hebergement-social-2025",
+      "editeur": "Banque de France",
+      "titre": "Fascicule de résultats sectoriels, année 2025 : 87 - Hébergement médico-social et social",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/2026-12/fascicule-sectoriel-hebergement-social-87-2025.pdf",
+      "fichier": "maisons_retraite-1.pdf"
+    },
+    {
+      "id": "cnsa-prix-ehpad-2024",
+      "editeur": "CNSA",
+      "titre": "En 2024, un écart moyen de 1 000 euros par mois entre les chambres habilitées à l'aide sociale en EHPAD et les autres",
+      "date": "2026-03",
+      "langue": "fr",
+      "url": "https://www.cnsa.fr/sites/default/files/2026-04/PUB_RS-n27_Prix-EHPAD_2024_vf.pdf",
+      "fichier": "maisons_retraite-2.pdf"
+    },
+    {
+      "id": "senat-plfss-2027",
+      "editeur": "Sénat, commission des affaires sociales",
+      "titre": "Projet de loi de financement de la sécurité sociale pour 2027",
+      "date": "2026-11",
+      "langue": "fr",
+      "url": "https://www.senat.fr/lessentiel/plfss2027.pdf",
+      "fichier": "maisons_retraite-3.pdf"
+    },
+    {
+      "id": "destatis-pflege-2025",
+      "editeur": "Destatis",
+      "titre": "6,4 Millionen Pflegebedürftige zum Jahresende 2025",
+      "date": "2026-12",
+      "langue": "de",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/12/PD26_444_224.html",
+      "fichier": "maisons_retraite-4.html"
+    },
+    {
+      "id": "plfss2026-annexe6",
+      "editeur": "Sécurité sociale (PLFSS 2026)",
+      "titre": "Annexe 6 : Situation financière des établissements de santé et des établissements médico-sociaux financés par les régimes obligatoires de base de la sécurité sociale",
+      "date": "2025-10",
+      "langue": "fr",
+      "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1088685/file/PLFSS2026-Annexe6-2025-10-13_avec%20couverture.pdf",
+      "fichier": "maisons_retraite-5.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, le chiffre d'affaires médian des entreprises d'hébergement médico-social et social a progressé de 3,4 % en 2025, après 4,6 % en 2024. En Allemagne, 808 000 personnes vivaient en maison de retraite médicalisée fin 2025, soit 1,1 % de plus qu'en 2023, alors que le nombre de personnes dépendantes a augmenté de 13 % : la hausse des besoins profite surtout au domicile.",
+      "en": "In France, median revenue of residential care and social accommodation companies grew by 3.4% in 2025, after 4.6% in 2024. In Germany, 808,000 people lived in nursing homes at the end of 2025, 1.1% more than in 2023, while the number of people needing care rose by 13%: growing needs mostly benefit home care.",
+      "preuves": [
+        { "etude":"bdf-hebergement-social-2025","page":3,"extrait":"du CAHT - % 1 065 2.1 4.6 7.2 1 103 0.8 3.4 7.3" },
+        { "etude":"destatis-pflege-2025","page":null,"extrait":"(13 % beziehungsweise 808 000) wurde in Pflegeheimen vollstationär betreut" },
+        { "etude":"destatis-pflege-2025","page":null,"extrait":"in Heimen vollstationär versorgten Pflegebedürftigen leicht um 1,1 % (+8 600)" },
+        { "etude":"destatis-pflege-2025","page":null,"extrait":"740 000 Pflegebedürftige oder 13 % mehr als im Dezember 2023" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "En France, les groupes dominent : 7,0 % seulement des entreprises d'hébergement médico-social et social étudiées par la Banque de France en 2025 sont indépendantes, contre 35,6 % dans l'ensemble de l'économie. Près de 90 % des places d'Ehpad du privé commercial ont un prix libre à l'entrée du résident, mais la hausse annuelle est ensuite plafonnée, à 5,48 % en 2024.",
+      "en": "In France, groups dominate: only 7.0% of the residential care and social accommodation companies studied by the Banque de France in 2025 are independent, against 35.6% across the economy. Nearly 90% of places in commercial nursing homes are freely priced when a resident moves in, but yearly increases are then capped, at 5.48% in 2024.",
+      "preuves": [
+        { "etude":"bdf-hebergement-social-2025","page":2,"extrait":"en nombre d'entreprises 7.0 35.6" },
+        { "etude":"cnsa-prix-ehpad-2024","page":3,"extrait":"représentent près de 90 % des places du secteur privé commercial" },
+        { "etude":"cnsa-prix-ehpad-2024","page":3,"extrait":"encadrée par un plafond réglementaire, fixé à 5,48 % en 2024" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "En France, le personnel absorbe 80,5 % des revenus répartis par l'entreprise médiane d'hébergement médico-social et social en 2025, et l'EBE représente 13,8 % de la valeur ajoutée, contre 9,1 % en 2024. Dans les cliniques privées à but lucratif, la psychiatrie est plus rentable que les soins de réadaptation, avec un résultat net de 7,9 % des recettes contre 2,2 % en 2023.",
+      "en": "In France, staff absorb 80.5% of the income distributed by the median residential care and social accommodation company in 2025, and EBITDA stands at 13.8% of value added, against 9.1% in 2024. Among private for-profit clinics, psychiatry is more profitable than rehabilitation care, with net profit at 7.9% of revenue against 2.2% in 2023.",
+      "preuves": [
+        { "etude":"bdf-hebergement-social-2025","page":3,"extrait":"Personnel - % 1 103 74.3 81.6 89.3 1 103 72.5 80.5 88.3" },
+        { "etude":"bdf-hebergement-social-2025","page":3,"extrait":"de marge - % 1 103 -1.4 9.1 19.2 1 103 3.9 13.8 21.8" },
+        { "etude":"plfss2026-annexe6","page":64,"extrait":"progresse dans les établissements psychiatriques à 7,9% (+0,8 point par" },
+        { "etude":"plfss2026-annexe6","page":64,"extrait":"dans les structures SMR (taux de résultat à 2,2%" },
+        { "etude":"plfss2026-annexe6","page":64,"extrait":"établissements privés à but lucratif reste bénéficiaire en 2023" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "En France, malgré des fonds d'urgence versés depuis 2023, le Sénat constatait en novembre 2026 que 60 % des Ehpad publics et 50 % des Ehpad privés non lucratifs restaient en déficit. Les Ehpad commerciaux résistent mieux, mais 23 % d'entre eux sont aussi déficitaires.",
+      "en": "In France, despite emergency funds paid since 2023, the Senate noted in November 2026 that 60% of public nursing homes and 50% of private non-profit ones were still in deficit. Commercial nursing homes are holding up better, but 23% of them are also loss-making.",
+      "preuves": [
+        { "etude":"senat-plfss-2027","page":20,"extrait":"déployés depuis 2023, mais 60 % des établissements publics, 50 % des établissements privés" },
+        { "etude":"senat-plfss-2027","page":20,"extrait":"à but non lucratif et 23 % des établissements commerciaux demeurent en déficit" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "En France, le projet de budget de la sécurité sociale pour 2027, examiné par le Sénat en novembre 2026, porte les dépenses de la branche autonomie (âge et handicap) à 44,4 milliards d'euros. Leur hausse ralentit, à 2,5 % en 2027 après 3,5 % en 2026, alors que le vieillissement accroît les besoins.",
+      "en": "In France, the draft social security budget for 2027, under review by the Senate in November 2026, sets spending of the autonomy branch (old age and disability) at €44.4 billion. Growth is slowing, to 2.5% in 2027 after 3.5% in 2026, while ageing increases needs.",
+      "preuves": [
+        { "etude":"senat-plfss-2027","page":19,"extrait":"branche autonomie est fixé à 44,4 milliards d’euros pour 2027" },
+        { "etude":"senat-plfss-2027","page":19,"extrait":"demeure en augmentation (+ 2,5 %), mais ralentit (+ 3,5 % en 2026)" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": 0.034,
+    "perimetre": {
+      "fr": "entreprises françaises d'hébergement médico-social et social, évolution médiane du chiffre d'affaires (et non total du marché)",
+      "en": "French residential care and social accommodation companies, median revenue growth (not the market total)"
+    },
+    "etude": "bdf-hebergement-social-2025",
+    "page": 3,
+    "extrait": "du CAHT - % 1 065 2.1 4.6 7.2 1 103 0.8 3.4 7.3"
+  },
+  "credit": {
+    "fr": "Les recettes sont récurrentes et le BFR est peu consommateur de trésorerie, mais des tarifs encadrés face à des charges surtout salariales rendent l'EBE sensible au taux d'occupation et aux revalorisations de salaires. L'immobilier, détenu ou loué, est à examiner avec la dette, et la dépendance aux financements publics expose à un risque réglementaire durable.",
+    "en": "Revenue is recurring and working capital uses little cash, but regulated prices set against mostly wage-based costs make EBITDA sensitive to occupancy and pay increases. Property, whether owned or leased, should be reviewed alongside debt, and reliance on public funding creates a lasting regulatory risk."
+  }
+}

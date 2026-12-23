@@ -1,0 +1,109 @@
+{
+  "activite": {
+    "fr": "Distribution de décoration et de mobilier, en magasins et en ligne, exposée à la consommation discrétionnaire des ménages.",
+    "en": "Home decoration and furniture retailer, in stores and online, exposed to discretionary household spending."
+  },
+  "segments": {
+    "axe": { "fr":"Canal de distribution","en":"Sales channel" },
+    "liste": [{"id":"a","fr":"Magasins","en":"Stores"},{"id":"b","fr":"Ventes en ligne","en":"Online"}]
+  },
+  "echeancier": { "fr":"Emprunts hors intérêts, augmentés des dettes de location.","en":"Borrowings excluding interest, plus lease liabilities." },
+  "montants": [
+    {
+      "passage": "RÉSEAU DE MAGASINS [697,7] [723,0] (3,5 %) En % des ventes 73,7 % 72,2 % 1,5 ppt VENTES EN LIGNE [249,6] [278,8]",
+      "vers": ["seg_a","seg_a@-1","seg_b","seg_b@-1"],
+      "echelle": 6
+    },
+    { "passage":"Total Emprunts [228 144] [25 355] - 253 500","vers":["ech_ct","ech_mt"],"echelle":3 },
+    { "passage":"Dettes de location [106 451] [247 975] [119 468] 473 895","vers":["ech_ct","ech_mt","ech_lt"],"echelle":3 },
+    { "passage":"Taux variable [233 517] 155 476","vers":["dette_variable"],"echelle":3 }
+  ],
+  "absents": {
+    "lignes_dispo": {
+      "fr": "La ligne de crédit renouvelable est entièrement tirée à la clôture : aucune ligne disponible.",
+      "en": "The revolving facility was fully drawn at year-end: no line available."
+    },
+    "cov_max": { "fr":"Les tests de ratios ont été suspendus par les banques pour cette clôture.","en":"Banks waived covenant testing for this closing." },
+    "cov_constate": { "fr":"Les tests de ratios ont été suspendus par les banques pour cette clôture.","en":"Banks waived covenant testing for this closing." }
+  },
+  "continuite": "continuite",
+  "constats": [
+    {
+      "id": "continuite",
+      "theme": "continuite",
+      "sens": "-",
+      "fr": "Les commissaires aux comptes attirent l'attention sur une incertitude significative liée à la continuité d'exploitation.",
+      "en": "The statutory auditors draw attention to a material uncertainty related to going concern.",
+      "passages": [
+        "nous attirons votre attention sur l’incertitude significative liée à des événements ou à des circonstances susceptibles de mettre en cause la continuité d’exploitation décrite dans la note 3.3"
+      ]
+    },
+    {
+      "id": "ventes",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "Ventes en ligne en recul de 10,5 %, ventes en magasins de 3,5 %.",
+      "en": "Online sales down 10.5%, store sales down 3.5%.",
+      "passages": ["RÉSEAU DE MAGASINS 697,7 723,0 (3,5 %) En % des ventes 73,7 % 72,2 % 1,5 ppt VENTES EN LIGNE 249,6 278,8 (10,5 %)"]
+    },
+    {
+      "id": "depreciations",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "Dépréciations d'environ 300 millions d'euros, dont la totalité de l'écart d'acquisition (246 millions) et une partie de la marque (50 millions).",
+      "en": "Impairments of about €300 million, including all of the goodwill (€246 million) and part of the brand (€50 million).",
+      "passages": [
+        "tions d'actifs d'environ 300 millions d'euros (notamment la dépréciation intégrale du goodwill du Groupe pour 246 millions d’euros et une dépréciation partielle de la marque à hauteur de 50 millions d’euros)."
+      ]
+    },
+    {
+      "id": "tirage",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Ligne de crédit de 194 millions d'euros entièrement utilisée, contre 90 millions un an plus tôt.",
+      "en": "€194 million credit facility fully drawn, against €90 million a year earlier.",
+      "passages": [
+        "passant de 150 millions d’euros à 194 millions d’euros. Au 31 décembre 2025, cette ligne de crédit est utilisée à hauteur de 194 millions d’euros (90 millions d’euros au 31 décembre 2024)."
+      ]
+    },
+    {
+      "id": "covenant",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Les banques ont suspendu les tests de ratios financiers pour la clôture de décembre 2025.",
+      "en": "Banks waived financial covenant testing for the December 2025 closing.",
+      "passages": [
+        "Le Groupe a obtenu de la part de son pool bancaire une exemption des tests de ratios financiers ( covenant holiday ) pour l’échéance du 31 décembre 2025."
+      ]
+    },
+    {
+      "id": "besoin",
+      "theme": "liquidite",
+      "sens": "-",
+      "fr": "Besoin de liquidité maximal estimé à environ 70 millions d'euros sur 12 mois.",
+      "en": "Peak liquidity need estimated at about €70 million over 12 months.",
+      "passages": ["font apparaître un besoin de liquidité maximal d’environ 70 millions d'euros sur un horizon de 12 mois."]
+    },
+    {
+      "id": "protocole",
+      "theme": "evenement",
+      "sens": "=",
+      "fr": "Protocole de conciliation signé en juin 2026, soumis à l'homologation du tribunal. Faute de réalisation, la société devrait demander un redressement judiciaire.",
+      "en": "Conciliation agreement signed in June 2026, subject to court approval. Failing completion, the company would have to file for receivership.",
+      "passages": [
+        "Le protocole de conciliation signé le 18 juin 2026 reste soumis à l’homologation dudit protocole par le Tribunal de commerce spécialisé de Nantes",
+        "Dans l’hypothèse où les opérations de restructuration ne pourraient être réalisées, la Société serait dans l’obligation de solliciter l’ouverture d’une procédure de redressement judiciaire."
+      ]
+    },
+    {
+      "id": "decote",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Le protocole prévoit le rachat de 210,875 millions d'euros de dette bancaire à 7 centimes par euro : les créanciers actuels subiraient une perte presque totale sur cette part.",
+      "en": "The agreement provides for the buy-back of €210.875 million of bank debt at 7 cents per euro: existing lenders would lose almost all of that portion.",
+      "passages": [
+        "l’acquisition par le Consortium d’un montant en principal de 210,875 millions d’euros de la dette bancaire existante du Groupe auprès des Banques, majoré des intérêts échus, au prix de 7 centimes par euro de créance rachetée"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "_lisez_moi": "Schéma pivot du métier. Chaque poste est relié aux balises IFRS du document officiel. Une règle est une somme signée de balises ; '?' signale une balise facultative. La première règle complète est retenue. Une société peut remplacer une règle dans son dossier.",
+  "postes": [
+    {"id":"ca","libelle":"Revenus","libelle_en":"Revenues","etat":"resultat","regles":["Revenue"]},
+    {"id":"revenus_assurance","libelle":"dont revenus des contrats d'assurance","libelle_en":"of which insurance revenue","etat":"resultat","regles":["InsuranceRevenue"]},
+    {"id":"charges_assurance","libelle":"Charges des contrats d'assurance","libelle_en":"Insurance service expenses","etat":"resultat","regles":["InsuranceServiceExpensesFromInsuranceContractsIssued"]},
+    {"id":"reassurance","libelle":"Résultat de la réassurance cédée","libelle_en":"Net result of reinsurance held","etat":"resultat","regles":["IncomeExpensesFromReinsuranceContractsHeldOtherThanFinanceIncomeExpenses"]},
+    {"id":"res_financier","libelle":"Résultat financier, hors dette de financement","libelle_en":"Net financial result, excluding financing debt","etat":"resultat","regles":["FinancialResultExcludingFinancingDebtExpenses"]},
+    {"id":"res_op","libelle":"Résultat opérationnel","libelle_en":"Operating income","etat":"resultat","regles":["ProfitLossFromOperatingActivities"]},
+    {"id":"cout_dette","libelle":"Charge de la dette de financement","libelle_en":"Interest on financing debt","etat":"resultat","regles":["InterestExpenseOnDebtInstrumentsIssued"]},
+    {"id":"res_cede","libelle":"dont activités cédées","libelle_en":"of which discontinued operations","etat":"resultat","regles":["ProfitLossFromDiscontinuedOperations"]},
+    {"id":"res_net","libelle":"Résultat net de l'ensemble","libelle_en":"Net profit, group and minorities","etat":"resultat","regles":["ProfitLoss"]},
+    {"id":"placements","libelle":"Placements des activités d'assurance","libelle_en":"Insurance investments","etat":"bilan","regles":["InvestmentsFromInsuranceActivities"]},
+    {"id":"goodwill","libelle":"Écarts d'acquisition","libelle_en":"Goodwill","etat":"bilan","regles":["Goodwill"]},
+    {"id":"tresorerie","libelle":"Trésorerie et équivalents","libelle_en":"Cash and cash equivalents","etat":"bilan","regles":["CashAndCashEquivalents"]},
+    {"id":"total_actif","libelle":"Total actif","libelle_en":"Total assets","etat":"bilan","regles":["Assets"]},
+    {"id":"passifs_assurance","libelle":"Passifs des contrats d'assurance","libelle_en":"Insurance contract liabilities","etat":"bilan","regles":["InsuranceContractsIssuedThatAreLiabilities"]},
+    {"id":"csm","libelle":"dont marge sur services contractuels (CSM)","libelle_en":"of which contractual service margin (CSM)","etat":"bilan","regles":["ContractualServiceMarginInsuranceLiabilities"]},
+    {"id":"dettes_subordonnees","libelle":"Dettes subordonnées","libelle_en":"Subordinated debt","etat":"bilan","regles":["SubordinatedLiabilitiesAtAmortisedCost"]},
+    {"id":"dette_fin","libelle":"Dette de financement","libelle_en":"Financing debt","etat":"bilan","regles":["FinancingDebt"]},
+    {"id":"capitaux_propres","libelle":"Capitaux propres de l'ensemble","libelle_en":"Total equity","etat":"bilan","regles":["Equity"]},
+    {"id":"total_passif","libelle":"Total passif","libelle_en":"Total equity and liabilities","etat":"bilan","regles":["EquityAndLiabilities"]},
+    {"id":"flux_exploitation","libelle":"Flux net des activités opérationnelles","libelle_en":"Net cash from operating activities","etat":"flux","regles":["CashFlowsFromUsedInOperatingActivitiesContinuingOperations"]},
+    {"id":"dividendes","libelle":"Dividendes versés","libelle_en":"Dividends paid","etat":"flux","regles":["DividendsPaidClassifiedAsFinancingActivities"]}
+  ]
+}

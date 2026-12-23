@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from . import annexes, collecte
-from .extraction import POSTES, RACINE, SOCIETES, Depot, lire_document, regles_du_poste, relire_nombre, total
+from .extraction import METIERS, RACINE, SOCIETES, Depot, lire_document, regles_du_poste, relire_nombre, total
 from .localisation import localiser
 
 SORTIE = RACINE / "public/data"
@@ -59,7 +59,7 @@ def construire(societe: dict) -> dict:
     for cloture in clotures:
         presents = [(doc, d) for doc, d, _ in depots if cloture in d.clotures]
         doc, d = presents[0]
-        for poste in POSTES:
+        for poste in METIERS[societe["metier"]]:
             regles = regles_du_poste(poste, societe)
             ident = f"{poste['id']}_{cloture[:4]}"
             lignes = d.poste(regles, cloture)
@@ -104,8 +104,8 @@ def construire(societe: dict) -> dict:
 
     releves = annexes.montants(slug, clotures, documents[0]["id"], notes)
     fiche = {
-        "version": 2, "slug": slug, "nom": societe["nom"], "siren": societe["siren"], "lei": societe["lei"], "referentiel": "IFRS",
-        "perimetre": "consolidé", "collecte": collecte.aujourdhui(), "clotures": clotures, "note": societe.get("note_depots"),
+        "version": 3, "slug": slug, "metier": societe["metier"], "nom": societe["nom"], "siren": societe["siren"], "lei": societe["lei"], "referentiel": "IFRS",
+        "perimetre": "consolidé", "collecte": collecte.aujourdhui(), "clotures": clotures, "note": societe.get("note_depots"), "note_en": societe.get("note_depots_en"),
         "identite": collecte.identite(societe["siren"]), "procedures": collecte.procedures(societe["siren"]),
         "documents": documents, "montants": montants + releves, "annexes": annexes.fiche(slug, notes),
     }

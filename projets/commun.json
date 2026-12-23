@@ -1,0 +1,46 @@
+{
+  "_lisez_moi": "Calculs et pièces partagés par tous les types de projet. Un type peut redéfinir un calcul en reprenant son identifiant.",
+  "indicateurs": [
+    {"id":"op_amortissement","theme":"operation","libelle":"Remboursement annuel","libelle_en":"Annual repayment","unite":"montant","formule":"op_montant / op_duree","note":"Remboursement linéaire du capital.","note_en":"Straight-line repayment of principal."},
+    {"id":"op_interets","theme":"operation","libelle":"Intérêts de la première année","libelle_en":"First-year interest","unite":"montant","formule":"op_montant * op_taux"},
+    {
+      "id": "op_service",
+      "theme": "operation",
+      "libelle": "Service annuel de la dette du projet",
+      "libelle_en": "Annual debt service of the project",
+      "unite": "montant",
+      "formule": "op_amortissement + op_interets",
+      "note": "Première année, la plus chargée quand le remboursement est linéaire.",
+      "note_en": "First year, the heaviest with straight-line repayment."
+    },
+    {
+      "id": "op_dette_nette",
+      "theme": "operation",
+      "libelle": "Dette nette après projet",
+      "libelle_en": "Pro forma net debt",
+      "unite": "montant",
+      "formule": "dette_nette + op_montant + op_apport?",
+      "note": "Le crédit s'ajoute à la dette, et l'apport prélevé sur la trésorerie réduit celle-ci d'autant.",
+      "note_en": "The loan adds to debt, and the contribution taken from cash reduces cash by the same amount."
+    },
+    {"id":"op_ebe","theme":"operation","libelle":"EBE après projet","libelle_en":"Pro forma EBITDA","unite":"montant","formule":"ebe","note":"Aucun EBE supplémentaire n'est retenu.","note_en":"No additional EBITDA is assumed."},
+    {"id":"op_levier","theme":"operation","libelle":"Dette nette / EBE après projet","libelle_en":"Pro forma net debt / EBITDA","unite":"fois","formule":"op_dette_nette / op_ebe"},
+    {"id":"op_levier_b","theme":"operation","libelle":"Dette nette / EBE après projet, EBE en baisse marquée","libelle_en":"Pro forma net debt / EBITDA, marked fall in EBITDA","unite":"fois","formule":"op_dette_nette / (op_ebe * (1 - choc_b))"},
+    {"id":"op_couv_interets","theme":"operation","libelle":"EBE / intérêts après projet","libelle_en":"Pro forma interest cover","unite":"fois","formule":"op_ebe / (cout_dette + op_interets)"},
+    {"id":"op_couv_b","theme":"operation","libelle":"EBE / intérêts après projet, EBE en baisse marquée","libelle_en":"Pro forma interest cover, marked fall in EBITDA","unite":"fois","formule":"op_ebe * (1 - choc_b) / (cout_dette + op_interets)"},
+    {"id":"op_ltv","theme":"operation","libelle":"Dette nette / valeur du patrimoine après projet","libelle_en":"Pro forma net debt / portfolio value","unite":"pct","formule":"op_dette_nette / patrimoine"},
+    {"id":"op_couv_service","theme":"operation","libelle":"Couverture du service de la dette après projet","libelle_en":"Pro forma debt service cover","unite":"fois","formule":"(op_ebe - impots_payes) / (dette_ct + cout_dette + op_service)"},
+    {"id":"op_levier_brut_avant","theme":"operation","libelle":"Dette brute / EBE","libelle_en":"Gross debt / EBITDA","unite":"fois","formule":"dette_fin / ebe"},
+    {"id":"op_dette_brute","theme":"operation","libelle":"Dette brute après projet","libelle_en":"Pro forma gross debt","unite":"montant","formule":"dette_fin + op_montant","note":"Utilisée quand la trésorerie n'est pas connue. L'apport n'y figure pas.","note_en":"Used when cash is not known. The contribution is not included."},
+    {"id":"op_levier_brut","theme":"operation","libelle":"Dette brute / EBE après projet","libelle_en":"Pro forma gross debt / EBITDA","unite":"fois","formule":"op_dette_brute / op_ebe"},
+    {"id":"op_levier_brut_b","theme":"operation","libelle":"Dette brute / EBE après projet, EBE en baisse marquée","libelle_en":"Pro forma gross debt / EBITDA, marked fall in EBITDA","unite":"fois","formule":"op_dette_brute / (op_ebe * (1 - choc_b))"},
+    {"id":"op_treso_apres","theme":"operation","libelle":"Liquidité disponible après apport","libelle_en":"Available liquidity after contribution","unite":"montant","formule":"liquidite_dispo - op_apport?"},
+    {"id":"op_couv_echeances","theme":"operation","libelle":"Liquidité après apport / échéances de l'année","libelle_en":"Liquidity after contribution / maturities within the year","unite":"fois","formule":"op_treso_apres / (dette_ct + op_amortissement)"}
+  ],
+  "pieces": [
+    {"fr":"Trois dernières liasses fiscales et rapports du commissaire aux comptes de l'emprunteur","en":"Last three sets of tax accounts and auditor reports of the borrower"},
+    {"fr":"Situation intermédiaire de moins de trois mois","en":"Interim accounts less than three months old"},
+    {"fr":"Prévisionnel de trésorerie sur douze mois","en":"Twelve-month cash flow forecast"},
+    {"fr":"État des engagements bancaires, des garanties données et des lignes utilisées","en":"Statement of bank commitments, guarantees given and drawn lines"}
+  ]
+}

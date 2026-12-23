@@ -1,0 +1,176 @@
+{
+  "activite": {
+    "fr": "Aménageur et promoteur de logements et de bureaux en France, le groupe vend l'essentiel de sa production en état futur d'achèvement. Il exploite aussi des résidences étudiantes et des espaces de travail partagés, et distribue des logements neufs pour des tiers.",
+    "en": "Land developer and builder-seller of homes and offices in France, the group sells most of its output off-plan. It also operates student residences and shared workspaces, and distributes new homes for third parties."
+  },
+  "segments": {
+    "axe": {
+      "fr": "Activité (base IFRS, coentreprises mises en équivalence et non en proportionnel)",
+      "en": "Business (IFRS basis, joint ventures equity-accounted, not proportionate)"
+    },
+    "mesure": { "fr":"Résultat opérationnel courant","en":"Recurring operating profit" },
+    "liste": [
+      { "id":"residentiel","fr":"Promotion résidentielle","en":"Residential development" },
+      { "id":"tertiaire","fr":"Promotion tertiaire","en":"Commercial development" },
+      { "id":"services","fr":"Services (exploitation et distribution)","en":"Services (operation and distribution)" },
+      { "id":"autres","fr":"Autres activités et holding","en":"Other activities and holding" },
+      { "id":"international","fr":"International, en gestion extinctive","en":"International, in run-off" },
+      { "id":"cedees","fr":"Activités cédées","en":"Divested activities" }
+    ]
+  },
+  "echeancier": {
+    "fr": "Emprunts et dettes financières utilisés, hors obligations locatives. Les comptes courants passifs et les découverts bancaires, absents du tableau d'échéances mais à court terme selon le document, sont ajoutés à la part à moins d'un an.",
+    "en": "Drawn borrowings and financial debt, excluding lease liabilities. Current account liabilities and bank overdrafts, which the maturity table omits but the document describes as short term, are added to the portion due within one year."
+  },
+  "montants": [
+    { "passage":"Immobilier résidentiel [2.393] [2.277] -5%","vers":["seg_residentiel@-1","seg_residentiel"],"echelle":9 },
+    { "passage":"Immobilier tertiaire [374] [50] -87%","vers":["seg_tertiaire@-1","seg_tertiaire"],"echelle":6 },
+    { "passage":"Services [433] [412] -5%","vers":["seg_services@-1","seg_services"],"echelle":6 },
+    { "passage":"Autres activités [5] [5] +0%","vers":["seg_autres@-1","seg_autres"],"echelle":6 },
+    { "passage":"Chiffre d’affaires activités à l’international [3] [67]","vers":["seg_international@-1","seg_international"],"echelle":6 },
+    { "passage":"Chiffre d’affaires activités cédées [125] [10]","vers":["seg_cedees@-1","seg_cedees"],"echelle":6 },
+    { "passage":"Immobilier résidentiel (119) -5,0% [13] 0,6%","vers":["segr_residentiel"],"echelle":6 },
+    { "passage":"Immobilier tertiaire [19] 5,1% [7] 9%","vers":["segr_tertiaire@-1","segr_tertiaire"],"echelle":6 },
+    { "passage":"Services [24] 5,5% [38] 9,3%","vers":["segr_services@-1","segr_services"],"echelle":6 },
+    { "passage":"Résultat opérationnel courant activités cédées [10] [3]","vers":["segr_cedees@-1","segr_cedees"],"echelle":6 },
+    { "passage":"Backlog Aménagement et Promotion [3,9] Mds€ [3,9] Mds€","vers":["backlog@-1","backlog"],"echelle":9 },
+    { "passage":"Volume [13.387] lots [12.008] lots","vers":["lots_reserves@-1","lots_reserves"],"echelle":3,"unite":"nombre" },
+    { "passage":"Valeur [2.718] M€ [2.492] M€","vers":["reservations@-1","reservations"],"echelle":9 },
+    { "passage":"L’offre commerciale à fin décembre 2025 s’élève à [5.447] lots","vers":["offre_commerciale"],"echelle":3,"unite":"nombre" },
+    { "passage":"Le délai d’écoulement à [5] mois","vers":["delai_ecoulement"],"echelle":0,"unite":"nombre" },
+    { "passage":"Total endettement financier net avant obligations locatives [327.783] [329.559]","vers":["dette_nette_publiee","dette_nette_publiee@-1"],"echelle":6 },
+    { "passage":"Total BFR hors impôt [830] [603]","vers":["bfr_publie@-1","bfr_publie"],"echelle":6 },
+    { "passage":"EBITDA ajusté après loyers 45.792 39.357 (18.011) [67.138]","vers":["ebitda_publie"],"echelle":6 },
+    { "passage":"/EBITDA après loyers < [8,5] [4,88]","vers":["cov_max","cov_constate"],"echelle":0,"unite":"fois" },
+    { "passage":"soit [475] millions d’euros de lignes non tirées","vers":["lignes_dispo"],"echelle":6 },
+    { "passage":"Total emprunts et dettes financières 911,3 [322,2] [173,6] [415,5]","vers":["ech_ct","ech_mt","ech_mt"],"echelle":6 },
+    { "passage":"Comptes courants passifs et dettes assimilées - [108.929] - 109.611","vers":["ech_ct"],"echelle":6 },
+    { "passage":"Banque créditrice (découverts bancaires) - [19.908] - 131.290","vers":["ech_ct"],"echelle":6 }
+  ],
+  "absents": {
+    "segr_autres": {
+      "fr": "Le document publie une perte pour cette activité ; les montants négatifs, écrits entre parenthèses, ne sont pas relevés.",
+      "en": "The document reports a loss for this activity; negative amounts, printed in brackets, are not captured."
+    },
+    "segr_international": {
+      "fr": "Le document publie une perte pour cette activité ; les montants négatifs, écrits entre parenthèses, ne sont pas relevés.",
+      "en": "The document reports a loss for this activity; negative amounts, printed in brackets, are not captured."
+    },
+    "ech_lt": {
+      "fr": "Le tableau d'échéances ne montre aucune dette financière à plus de cinq ans.",
+      "en": "The maturity table shows no financial debt beyond five years."
+    },
+    "dette_variable": {
+      "fr": "Le document donne la part de la dette à taux fixe ou couverte, avec deux valeurs différentes, mais aucun montant de dette à taux variable après couverture.",
+      "en": "The document gives the share of fixed-rate or hedged debt, with two different values, but no amount of floating-rate debt after hedging."
+    }
+  },
+  "constats": [
+    {
+      "id": "rentabilite",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Hors international et activités cédées, le résultat opérationnel courant redevient positif, à 25 millions d'euros, après une perte de 118 millions.",
+      "en": "Excluding international and divested activities, recurring operating profit is positive again at €25 million, after a €118 million loss.",
+      "passages": ["s’élève à 25 millions d’euros, contre (118) millions d’euros en 2024, soit une progression de 144 millions d’euros"]
+    },
+    {
+      "id": "perte",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "La perte nette part du groupe se creuse à 188 millions d'euros, contre 62 millions, avec 128 millions de charges non courantes nettes.",
+      "en": "The net loss, group share, widens to €188 million from €62 million, with €128 million of net non-recurring charges.",
+      "passages": [
+        "Le résultat net part du Groupe de l’année 2025 s’élève donc à (188) millions d’euros contre (62) millions d’euros en 2024",
+        "Le résultat opérationnel non courant s’élève sur 2025 à (128) millions d’euros"
+      ]
+    },
+    {
+      "id": "reservations",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "Les réservations de logements reculent de 10 %, dans un marché en baisse de 11 % ; les ventes en bloc en font 62 %, d'où une dépendance aux bailleurs et aux institutionnels.",
+      "en": "Home reservations fall 10% in a market down 11%; bulk sales account for 62% of them, hence a reliance on social landlords and institutions.",
+      "passages": [
+        "C’est une baisse de 10% dans un marché en baisse de 11% sur l’année",
+        "réservations sur l’année 2025 (62% du mix)"
+      ]
+    },
+    {
+      "id": "ecoulement",
+      "theme": "risque",
+      "sens": "+",
+      "fr": "L'offre à la vente s'écoule en 5 mois au rythme de l'ensemble des réservations, et il reste environ 100 logements achevés invendus.",
+      "en": "Homes on offer would sell in 5 months at the pace of total reservations, and about 100 completed homes remain unsold.",
+      "passages": ["Le délai d’écoulement à 5 mois (identique à celui observé en 2019) sécurise la rotation de l’offre et permet un nombre de logements achevés invendus toujours non significatif (~100 lots)"]
+    },
+    {
+      "id": "dette_nette",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "La dette nette hors loyers est presque stable, à 328 millions d'euros contre 330, après 50 millions consacrés à la montée au capital d'Angelotti.",
+      "en": "Net debt excluding leases is almost flat at €328 million against €330 million, after €50 million spent on raising the stake in Angelotti.",
+      "passages": ["s’élève à 328 millions d’euros au 31 décembre 2025 contre 330 millions d’euros à fin 2024 et intègre la montée au capital d’Angelotti qui a eu lieu le 30 septembre 2025 pour un montant de 50 millions d’euros"]
+    },
+    {
+      "id": "covenant",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Le plafond de levier se resserre : 8,5 fin 2025, 7 fin 2026, puis 3,5 fin 2027. Le niveau constaté, 4,9, respecte le premier mais dépasse encore le dernier.",
+      "en": "The leverage ceiling tightens: 8.5 at end 2025, 7 at end 2026, then 3.5 at end 2027. The actual level, 4.9, meets the first but still exceeds the last.",
+      "passages": [
+        "<8,5x à fin 2025, <7x à fin 2026 et ≤3,5x à fin 2027",
+        "Au 31 décembre 2025, le ratio de levier du Groupe est de 4,9x"
+      ]
+    },
+    {
+      "id": "couverture",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Banques et porteurs obligataires ont dispensé le groupe, sur l'exercice, de respecter le ratio de couverture des frais financiers, depuis retiré des covenants.",
+      "en": "Banks and bondholders waived the interest cover covenant for the year; it has since been removed from the covenants.",
+      "passages": [
+        "Nexity a obtenu de ses porteurs obligataires Euro PP ainsi que du pool bancaire, l’exonération de l’engagement à respecter le ratio de couverture de frais financiers",
+        "le ratio de couverture de frais financiers (ICR) a été exclu des covenants"
+      ]
+    },
+    {
+      "id": "taux",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "La dette brute est en majorité à taux fixe ou couverte, mais le document donne deux valeurs : 76 % dans le commentaire financier, 87 % dans l'annexe aux comptes.",
+      "en": "Gross debt is mostly fixed-rate or hedged, but the document gives two values: 76% in the financial review and 87% in the notes.",
+      "passages": [
+        "La dette à taux fixe ou bénéficiant d’une couverture de taux est de 76% de la dette brute",
+        "représente environ 87% de l’endettement brut total"
+      ]
+    },
+    {
+      "id": "liquidite",
+      "theme": "liquidite",
+      "sens": "+",
+      "fr": "Liquidité de 588 millions d'euros, dont 475 millions de ligne de crédit non tirée.",
+      "en": "Liquidity of €588 million, including €475 million undrawn on the credit facility.",
+      "passages": ["Le Groupe dispose d’une liquidité solide au 31 décembre 2025 à 588 millions d’euros : la trésorerie mobilisable au 31 décembre 2025 intègre la part non tirée de la ligne de crédit pour 475 millions d’euros"]
+    },
+    {
+      "id": "echeances",
+      "theme": "liquidite",
+      "sens": "-",
+      "fr": "Les échéances se concentrent début 2028 : la ligne bancaire de 625 millions d'euros expire en février et l'obligation convertible de 240 millions en avril.",
+      "en": "Maturities cluster in early 2028: the €625 million bank facility expires in February and the €240 million convertible bond in April.",
+      "passages": [
+        "d’un montant maximum de 625 millions d’euros accordé par un pool bancaire à échéance février 2028",
+        "soit un montant de 240 millions d’euros au coupon annuel de 0,875% pour un remboursement in fine à 7 ans (avril 2028)"
+      ]
+    },
+    {
+      "id": "moyen_orient",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Le groupe n'est pas exposé directement au conflit au Moyen-Orient, mais signale un risque sur le coût des matériaux, les taux d'intérêt et l'approvisionnement.",
+      "en": "The group has no direct exposure to the Middle East conflict but flags a risk to material costs, interest rates and supply chains.",
+      "passages": ["n’a pas d’exposition directe au Moyen-Orient. Le Groupe reste attentif à l'évolution de la situation, dont les conséquences de ce conflit, si elles étaient durables, pourraient se traduire par une hausse de l'inflation, notamment du coût des matières premières, des taux d'intérêt ou des tensions dans les chaines d'approvisionnement"]
+    }
+  ]
+}

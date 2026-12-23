@@ -1,0 +1,66 @@
+{
+  "id": "institution",
+  "ordre": 8,
+  "_lisez_moi": "Voir PROJET.md. Seuils indicatifs de démonstration, à remplacer par la politique de crédit de l'établissement.",
+  "libelle": "Exposition sur une banque ou un assureur",
+  "libelle_en": "Exposure to a bank or an insurer",
+  "resume": "Prêt, ligne ou placement auprès d'une institution financière. On mesure l'exposition face aux fonds propres et au rang de la créance.",
+  "resume_en": "Loan, line or placement with a financial institution. Exposure is measured against equity and the ranking of the claim.",
+  "metiers": ["banque","assurance"],
+  "pieces_communes": false,
+  "champs": [
+    {"id":"op_montant","libelle":"Montant de l'exposition","libelle_en":"Exposure amount","unite":"montant","requis":true},
+    {"id":"op_duree","libelle":"Durée","libelle_en":"Term","unite":"annees","requis":true},
+    {"id":"op_taux","libelle":"Taux d'intérêt annuel","libelle_en":"Annual interest rate","unite":"pct","requis":true}
+  ],
+  "indicateurs": [
+    {"id":"op_poids_cp","theme":"operation","libelle":"Exposition / capitaux propres de l'institution","libelle_en":"Exposure / institution equity","unite":"pct","formule":"op_montant / capitaux_propres"},
+    {"id":"op_poids_bilan","theme":"operation","libelle":"Exposition / total du bilan","libelle_en":"Exposure / total assets","unite":"pct","formule":"op_montant / total_actif"},
+    {"id":"op_interets","theme":"operation","libelle":"Intérêts annuels","libelle_en":"Annual interest","unite":"montant","formule":"op_montant * op_taux"},
+    {"id":"op_interets_resultat","theme":"operation","libelle":"Intérêts / résultat net","libelle_en":"Interest / net profit","unite":"pct","formule":"op_interets / res_net"},
+    {"id":"op_dette_cp","theme":"operation","libelle":"Dette / (dette + capitaux propres) après projet","libelle_en":"Pro forma debt / (debt + equity)","unite":"pct","formule":"(dette_fin + op_montant) / (dette_fin + op_montant + capitaux_propres)"},
+    {"id":"op_couv_dette","theme":"operation","libelle":"Résultat opérationnel / charge de la dette après projet","libelle_en":"Pro forma operating income / debt interest","unite":"fois","formule":"res_op / (cout_dette + op_interets)"}
+  ],
+  "tableaux": [{"libelle":"L'exposition face à l'institution","libelle_en":"Exposure against the institution","ids":["op_montant","op_duree","op_taux","op_interets","op_poids_cp","op_poids_bilan","op_interets_resultat"],"forts":["op_montant"]}],
+  "avant_apres": [["dette_cp","op_dette_cp","","dette_cp"],["couv_dette","op_couv_dette","","couverture"]],
+  "regles": [
+    {
+      "id": "concentration",
+      "sujet": "Taille de l'exposition",
+      "sujet_en": "Size of the exposure",
+      "libelle": "Exposition / capitaux propres de l'institution",
+      "libelle_en": "Exposure / institution equity",
+      "mesure": "op_poids_cp",
+      "unite": "pct",
+      "niveaux": {"majeur":[">",0.1],"vigilance":[">",0.02]},
+      "preuve": {"fr":"L'exposition représente {{op_poids_cp}} des capitaux propres de l'institution.","en":"The exposure represents {{op_poids_cp}} of the institution's equity."},
+      "alerte": "Exposition importante pour cette institution",
+      "alerte_en": "Large exposure for this institution",
+      "question": "Quel est le plafond interne par contrepartie et par groupe ?",
+      "question_en": "What is the internal limit per counterparty and per group?"
+    },
+    {
+      "id": "duree",
+      "sujet": "Durée de l'exposition",
+      "sujet_en": "Term of the exposure",
+      "libelle": "Durée",
+      "libelle_en": "Term",
+      "mesure": "op_duree",
+      "unite": "annees",
+      "niveaux": {"majeur":[">",10],"vigilance":[">",5]},
+      "preuve": {"fr":"L'exposition court sur {{op_duree}}.","en":"The exposure runs for {{op_duree}}."},
+      "alerte": "Durée longue sur une contrepartie financière",
+      "alerte_en": "Long term on a financial counterparty",
+      "question": "Une clause permet-elle de sortir si la notation baisse ?",
+      "question_en": "Is there a clause allowing exit on a rating downgrade?"
+    }
+  ],
+  "documenter": [
+    {"fr":"Rang de la créance : senior préférée, non préférée ou subordonnée","en":"Ranking of the claim: senior preferred, non-preferred or subordinated","demander":{"fr":"Contrat, clause de renflouement interne (bail-in)","en":"Contract, bail-in clause"}},
+    {"fr":"Entité signataire : société de tête ou filiale","en":"Contracting entity: parent or subsidiary","demander":{"fr":"Comptes de l'entité et soutien du groupe","en":"Entity accounts and group support"}},
+    {"fr":"Notations en vigueur et perspective","en":"Current ratings and outlook","demander":{"fr":"Rapports des agences","en":"Rating agency reports"}}
+  ],
+  "pieces": [{"fr":"Rapport sur les risques (Pilier 3 ou rapport sur la solvabilité)","en":"Risk report (Pillar 3 or solvency report)"},{"fr":"Dernières publications trimestrielles","en":"Latest quarterly publications"}],
+  "garanties": [{"fr":"Collatéral en titres ou en espèces, avec appels de marge","en":"Securities or cash collateral, with margin calls"},{"fr":"Convention-cadre avec compensation des positions","en":"Master agreement with close-out netting"}],
+  "covenants": [{"fr":"Seuil de notation déclenchant une sortie ou une garantie","en":"Rating trigger for exit or collateral"},{"fr":"Information en cas de décision du superviseur","en":"Notification of any supervisory decision"}]
+}

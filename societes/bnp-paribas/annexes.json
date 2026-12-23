@@ -1,0 +1,155 @@
+{
+  "activite": {
+    "fr": "Groupe bancaire universel, organisé autour de la banque de financement et d'investissement, des banques commerciales et services spécialisés, et des métiers d'épargne et d'assurance. Ses réseaux de détail couvrent la France, la Belgique, l'Italie et le Luxembourg, ainsi que la Pologne, la Turquie et d'autres pays hors zone euro.",
+    "en": "Universal banking group built around corporate and investment banking, commercial banks and specialised services, and savings and insurance businesses. Its retail networks cover France, Belgium, Italy and Luxembourg, as well as Poland, Turkey and other countries outside the euro area."
+  },
+  "segments": {
+    "axe": { "fr":"Pôle opérationnel, hors Autres Activités","en":"Operating division, excluding Corporate Centre" },
+    "mesure": { "fr":"Résultat avant impôt","en":"Pre-tax income" },
+    "liste": [
+      { "id":"cib","fr":"Banque de financement et d'investissement (CIB)","en":"Corporate & Institutional Banking (CIB)" },
+      { "id":"cpbs","fr":"Banques commerciales et services spécialisés (CPBS)","en":"Commercial, Personal Banking & Services (CPBS)" },
+      { "id":"ips","fr":"Épargne, assurance et gestion d'actifs (IPS)","en":"Investment & Protection Services (IPS)" }
+    ]
+  },
+  "montants": [
+    { "passage":"Corporate & Institutional Banking [18 997] (11 061) (452) 7 484 20 3 [7 506]","vers":["seg_cib","segr_cib"],"echelle":6 },
+    { "passage":"Commercial, Personal Banking & Services [26 717] (16 053) (3 059) 7 604 423 (222) [7 805]","vers":["seg_cpbs","segr_cpbs"],"echelle":6 },
+    { "passage":"Investment & Protection Services [6 929] (4 158) (10) 2 761 186 142 [3 089]","vers":["seg_ips","segr_ips"],"echelle":6 },
+    { "passage":"Corporate & Institutional Banking [17 993] (10 731) 143 7 405 17 (4) [7 418]","vers":["seg_cib@-1","segr_cib@-1"],"echelle":6 },
+    { "passage":"Commercial, Personal Banking & Services [26 050] (15 912) (3 201) 6 937 409 (298) [7 047]","vers":["seg_cpbs@-1","segr_cpbs@-1"],"echelle":6 },
+    { "passage":"Investment & Protection Services [5 793] (3 570) (15) 2 208 120 (4) [2 324]","vers":["seg_ips@-1","segr_ips@-1"],"echelle":6 },
+    { "passage":"Ratio de fonds propres de base de catégorie 1 [12,61] % 12,50 % 12,46 % 12,54 % [12,87] %","vers":["cet","cet@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"très supérieur aux exigences SREP ([10,52] %)","vers":["cet_exigence"],"echelle":-2,"unite":"pct" },
+    { "passage":"Ratio de fonds propres totaux [16,97] % 16,73 % 16,73 % 16,93 % [17,13] %","vers":["solva_totale","solva_totale@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"Ratio de levier [4,48] % 4,34 % 4,41 % 4,37 % [4,62] %","vers":["ratio_levier","ratio_levier@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"Le LCR fin de période du Groupe au 31 décembre 2025 s’élève à [134] %, contre [137] % au 31 décembre 2024","vers":["lcr","lcr@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"Ratio de financement stable net (NSFR) [108,29] % 109,46 % 109,46 % 110,07 % [111,75] %","vers":["nsfr","nsfr@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"Montant total des actifs pondérés (\"floored\") [779 490] 779 177 788 850 783 440 [762 247]","vers":["rwa","rwa@-1"],"echelle":6 },
+    { "passage":"Strate 3 [26 253] (12 603) 13 650 [25 824] (13 242) 12 582","vers":["creances_douteuses","creances_douteuses@-1"],"echelle":6 },
+    { "passage":"le taux de créances douteuses rapportées aux encours bruts s’élevait à [1,6] % et le taux de couverture de ces engagements douteux (nets des garanties reçues) par les provisions s’élevait à [66,9] %, contre [1,6] % et [69,7] %","vers":["taux_douteux","taux_couverture","taux_douteux@-1","taux_couverture@-1"],"echelle":-2,"unite":"pct" },
+    { "passage":"RÉSERVE DE LIQUIDITÉ GLOBALE 490 808 [475 072] [479 944]","vers":["liquidite_reserve","liquidite_reserve@-1"],"echelle":6 }
+  ],
+  "constats": [
+    {
+      "id": "resultat",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Revenus en hausse de 4,9 % et résultat net part du Groupe en hausse de 4,6 %, à 12 225 millions d'euros.",
+      "en": "Revenues up 4.9% and net income attributable to the Group up 4.6%, to €12,225 million.",
+      "passages": [
+        "le PNB s’élève à 51 223 millions d’euros, en hausse de 4,9 % par rapport à 2024",
+        "le résultat net part du Groupe à 12 225 millions d’euros (+ 4.6 %/2024)"
+      ]
+    },
+    {
+      "id": "ciseaux",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Les revenus ont progressé plus vite que les charges : le coefficient d'exploitation passe de 61,8 % à 61,2 %.",
+      "en": "Revenues grew faster than costs: the cost/income ratio moved from 61.8% to 61.2%.",
+      "passages": ["L’effet de ciseaux au niveau du Groupe s’établit à 1,0 point et le coefficient d’exploitation à 61,2 %, en amélioration par rapport à 2024 (61,8 %)"]
+    },
+    {
+      "id": "cout_risque",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Coût du risque en hausse de 11,7 % : la charge sur prêts douteux recule, mais l'effet des encours sains se dégrade de 577 millions d'euros, avec 188 millions de reprises en 2025.",
+      "en": "Cost of risk up 11.7%: the charge on impaired loans fell, but the contribution of performing loans worsened by €577 million, with €188 million of releases in 2025.",
+      "passages": [
+        "Le coût du risque du Groupe s’élève à 3 350 millions d’euros, en hausse de + 11,7 % par rapport à 2024",
+        "la baisse du coût du risque sur encours dépréciés (strate 3) de + 226 millions d’euros qui est compensée par une hausse de - 577 millions d’euros du coût du risque sur encours sains",
+        "Ce montant reflète des reprises de provisions sur encours sains effectuées à hauteur de 188 millions d’euros en 2025"
+      ]
+    },
+    {
+      "id": "couverture",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Encours douteux nets de garanties stables, à 19,9 milliards d'euros, mais moins provisionnés : la couverture passe de 69,7 % à 66,9 %.",
+      "en": "Doubtful exposures net of guarantees are stable at €19.9 billion but less provisioned: coverage moved from 69.7% to 66.9%.",
+      "passages": [
+        "le montant total des prêts, titres et engagements douteux nets de garanties, s’élève à 19,9 milliards d’euros (stable par rapport au 31 décembre 2024)",
+        "Le ratio de couverture est de 66,9 % au 31 décembre 2025 contre 69,7 % au 31 décembre 2024"
+      ]
+    },
+    {
+      "id": "cet",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Ratio CET1 de 12,6 %, au-dessus de l'exigence de 10,52 %, mais en baisse de 30 points de base ; les effets de périmètre, surtout l'acquisition d'AXA IM, en ont coûté 40.",
+      "en": "CET1 ratio of 12.6%, above the 10.52% requirement but down 30 basis points; scope effects, mainly the acquisition of AXA IM, cost 40.",
+      "passages": [
+        "au 31 décembre 2025, en baisse de 30 points de base par rapport au 31 décembre 2024, avec notamment",
+        "un effet périmètre, principalement lié à l’acquisition des entités d’AXA Investment Managers, consolidées à compter du 1er juillet 2025 (- 40 pb)",
+        "s’élève à 12,6 % au 31 décembre 2025, très supérieur aux exigences SREP (10,52 %)"
+      ]
+    },
+    {
+      "id": "reserve",
+      "theme": "liquidite",
+      "sens": "+",
+      "fr": "Réserve de liquidité de 475,1 milliards d'euros, dont 85,4 milliards sont la contrepartie de financements de marché à très court terme.",
+      "en": "Liquidity reserve of €475.1 billion, of which €85.4 billion is the counterpart of very short-term wholesale funding.",
+      "passages": ["La réserve de liquidité du Groupe s’établit en fin d’année 2025 à 475,1 milliards d’euros, dont 85,4 milliards d’euros stérilisant les financements wholesale très court terme"]
+    },
+    {
+      "id": "nsfr",
+      "theme": "liquidite",
+      "sens": "-",
+      "fr": "Le ratio de financement stable recule de 111,75 % à 108,29 % en un an, pour un minimum de 100 %.",
+      "en": "The net stable funding ratio fell from 111.75% to 108.29% in a year, against a minimum of 100%.",
+      "passages": [
+        "Ratio de financement stable net (NSFR) 108,29 % 109,46 % 109,46 % 110,07 % 111,75 %",
+        "Le niveau d’exigence minimal des ratios LCR et NSFR s’élève à 100 %"
+      ]
+    },
+    {
+      "id": "notation",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Notes à long terme inchangées sur un an, avec une perspective stable : A+ chez S&P, AA- chez Fitch et A1 chez Moody's en mars 2026.",
+      "en": "Long-term ratings unchanged over a year, with a stable outlook: A+ at S&P, AA- at Fitch and A1 at Moody's in March 2026.",
+      "passages": [
+        "Notation long terme/court terme au 19 mars 2026 Notation long terme/court terme au 20 mars 2025",
+        "Standard & Poor’s A+/A-1 A+/A-1 Stable",
+        "Fitch AA-/F1+ AA-/F1+ Stable",
+        "Moody’s A1/Prime-1 A1/Prime-1 Stable"
+      ]
+    },
+    {
+      "id": "soudan",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Litige américain lié au Soudan : un jury a accordé 20,75 millions de dollars à trois plaignants, et l'action de groupe couvre une population bien plus large. La banque a obtenu de pouvoir faire appel sans délai.",
+      "en": "US litigation linked to Sudan: a jury awarded $20.75 million to three plaintiffs, and the class action covers a much wider population. The bank has been allowed to appeal immediately.",
+      "passages": [
+        "exercer une action de groupe pour l’ensemble des réfugiés ou demandeurs d'asile admis par les États-Unis",
+        "le jury a rendu un verdict à l’encontre de BNP Paribas S.A. accordant un montant total de 20,75 millions de dollars aux trois plaignants",
+        "la District Court a fait droit à la requête de la Banque de certifier sans délai un appel du verdict du jury"
+      ]
+    },
+    {
+      "id": "contentieux_credit",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Les contentieux de clientèle coûtent encore : 118 millions d'euros pour les prêts en francs suisses en Pologne et 100 millions pour le crédit renouvelable en Espagne.",
+      "en": "Customer litigation still carries a cost: €118 million on Swiss franc mortgages in Poland and €100 million on revolving credit in Spain.",
+      "passages": [
+        "octroyés en Pologne, pour un montant de 118 millions d’euros (contre 186 millions d’euros en 2024)",
+        "les crédits renouvelables accordés en Espagne, en raison des décisions rendues par la Cour Suprême relatives aux exigences de transparence en matière d’information, pour un montant de 100 millions d’euros"
+      ]
+    },
+    {
+      "id": "exigence",
+      "theme": "evenement",
+      "sens": "+",
+      "fr": "Depuis janvier 2026, l'exigence de la BCE propre à la banque (pilier 2) est de 1,05 % en CET1, soit 9 points de base de moins.",
+      "en": "Since January 2026, the ECB's bank-specific requirement (Pillar 2) has been 1.05% in CET1, 9 basis points lower.",
+      "passages": [
+        "les exigences que le Groupe doit respecter au titre du Pillar 2 Requirement depuis le 1er janvier 2026 sont les suivantes",
+        "1,05 % pour les fonds propres de base de catégorie 1, en baisse de - 9 pb par rapport au SREP 2024"
+      ]
+    }
+  ]
+}

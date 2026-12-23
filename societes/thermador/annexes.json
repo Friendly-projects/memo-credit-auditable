@@ -1,0 +1,67 @@
+{
+  "activite": {
+    "fr": "Distribution de matériels pour la circulation des fluides dans le bâtiment, l'industrie et les travaux publics, et de gros outillage.",
+    "en": "Distribution of fluid-handling equipment for buildings, industry and public works, and of heavy tools."
+  },
+  "segments": {
+    "axe": { "fr":"Famille de produits","en":"Product family" },
+    "liste": [
+      { "id":"a","fr":"Circuits de fluide, bâtiment","en":"Fluid circuits, buildings" },
+      { "id":"b","fr":"Circuits de fluide, industrie","en":"Fluid circuits, industry" },
+      { "id":"c","fr":"Pompes domestiques","en":"Domestic pumps" },
+      { "id":"d","fr":"Gros outillage","en":"Heavy tools" },
+      { "id":"e","fr":"Canalisations, travaux publics","en":"Pipes, public works" }
+    ]
+  },
+  "montants": [
+    {
+      "passage": "Circuits de fluide dans le bâtiment ([41,1] %) : chauffage, eau chaude sanitaire et ventilation. • Circuits de fluide dans l'industrie ([29,0] %) : robinetterie manuelle et motorisée, raccords. • Pompes domestiques ([16,6] %) : arrosage, piscines, relevage. • Gros outillages pour les particuliers, les professionnels et l'industrie ([7,7] %) : compresseurs d'air, groupes électrogènes et postes de soudage, • Canalisations pour les travaux publics ([5,6] %)",
+      "vers": ["seg_a","seg_b","seg_c","seg_d","seg_e"],
+      "echelle": -2,
+      "unite": "pct"
+    }
+  ],
+  "absents": {
+    "ech_ct": { "fr":"Aucun échéancier par tranche n'a été trouvé dans les annexes.","en":"No maturity schedule was found in the notes." },
+    "ech_mt": { "fr":"Aucun échéancier par tranche n'a été trouvé dans les annexes.","en":"No maturity schedule was found in the notes." },
+    "ech_lt": { "fr":"Aucun échéancier par tranche n'a été trouvé dans les annexes.","en":"No maturity schedule was found in the notes." },
+    "lignes_dispo": {
+      "fr": "Le document mentionne des lignes court terme non utilisées, sans en donner le montant.",
+      "en": "The document mentions undrawn short-term lines without giving the amount."
+    },
+    "dette_variable": {
+      "fr": "Le document indique que le groupe n'est pas exposé à la révision des taux.",
+      "en": "The document states that the group is not exposed to interest rate resets."
+    },
+    "cov_max": { "fr":"Le document indique qu'aucun emprunt ne comporte de covenant.","en":"The document states that no loan carries a covenant." },
+    "cov_constate": { "fr":"Aucun covenant.","en":"No covenant." }
+  },
+  "constats": [
+    {
+      "id": "croissance",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "Chiffre d'affaires en baisse de 2,9 % à périmètre constant, dont un effet prix estimé à -1,4 %. Le bâtiment reste mal orienté.",
+      "en": "Revenue down 2.9% at constant scope, including an estimated price effect of -1.4%. The building market remains weak.",
+      "passages": ["enregistré une baisse de 2,9 % à périmètre constant.","prix négatif estimé à -1,4 %."]
+    },
+    {
+      "id": "clauses",
+      "theme": "dette",
+      "sens": "+",
+      "fr": "Emprunts sans covenant ni garantie, sans risque de révision des taux. Des lignes court terme restent non utilisées.",
+      "en": "Loans carry neither covenants nor security, with no interest reset risk. Short-term lines remain undrawn.",
+      "passages": [
+        "Le groupe bénéficie de lignes de facilités de trésorerie court terme non utilisées. Concernant les emprunts bancaires en cours, aucun ne comprend de clauses de covenants ou de garanties."
+      ]
+    },
+    {
+      "id": "dollar",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Environ 32 % des achats de marchandises sont réglés en dollars, alors que les ventes se font en euros.",
+      "en": "About 32% of goods are purchased in US dollars, while sales are made in euros.",
+      "passages": ["environ 32 % de nos achats de marchandises sont réglés en dollar US."]
+    }
+  ]
+}

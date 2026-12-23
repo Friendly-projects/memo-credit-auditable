@@ -1,0 +1,101 @@
+{
+  "activite": {
+    "fr": "Groupe mondial de cosmétiques, présent dans tous les circuits de la beauté, organisé en quatre divisions.",
+    "en": "Global cosmetics group active across all beauty channels, organised in four divisions."
+  },
+  "segments": {
+    "axe": { "fr":"Division","en":"Division" },
+    "mesure": { "fr":"Résultat d'exploitation","en":"Operating profit" },
+    "liste": [
+      { "id":"a","fr":"Produits Professionnels","en":"Professional Products" },
+      { "id":"b","fr":"Produits Grand Public","en":"Consumer Products" },
+      { "id":"c","fr":"Luxe","en":"Luxe" },
+      { "id":"d","fr":"Beauté Dermatologique","en":"Dermatological Beauty" }
+    ]
+  },
+  "echeancier": { "fr":"Dette financière au bilan, dettes de location comprises.","en":"Balance sheet financial debt, lease liabilities included." },
+  "montants": [
+    {
+      "passage": "En millions d’euros 2025 Chiffre d'affaires Résultat d'exploitation Actif opérationnel (1) Investissements corporels et incorporels Dotations aux amortissements et provisions Produits Professionnels [5 163,0] [1 180,3] 5 059,0 137,2 224,9 Produits Grand Public [16 089,7] [3 443,3] 11 343,3 496,9 590,9 Luxe [15 595,1] [3 488,1] 12 884,1 391,9 638,9 Beauté Dermatologique [7 204,1] [1 882,1]",
+      "vers": ["seg_a","segr_a","seg_b","segr_b","seg_c","segr_c","seg_d","segr_d"],
+      "echelle": 6
+    },
+    {
+      "passage": "En millions d’euros 2024 Chiffre d'affaires Résultat d'exploitation Actif opérationnel (1) Investissements corporels et incorporels Dotations aux amortissements et provisions Produits Professionnels [4 886,2] 1 086,2 3 960,6 134,9 225,3 Produits Grand Public [15 982,4] 3 376,4 11 073,1 561,7 540,2 Luxe [15 591,1] 3 469,7 12 865,4 430,4 566,5 Beauté Dermatologique [7 027,1]",
+      "vers": ["seg_a@-1","seg_b@-1","seg_c@-1","seg_d@-1"],
+      "echelle": 6
+    },
+    {
+      "passage": "Inférieure à 1 an (1) [2 483,4] 1 849,9 2 551,3 De 1 à 5 ans [6 544,0] 5 627,4 5 022,1 Supérieure à 5 ans [2 888,5]",
+      "vers": ["ech_ct","ech_mt","ech_lt"],
+      "echelle": 6
+    },
+    { "passage":"lignes de crédit confirmées non utilisées à hauteur de [11 000,0] millions d'euros","vers":["lignes_dispo"],"echelle":6 },
+    { "passage":"Cet accord s’élève à [4] milliards d'euros, payables en numéraire","vers":["evenements"],"echelle":9 },
+    {
+      "passage": "Cette prise de participation complémentaire a été finalisée le 10 février 2026 pour [4,2] milliards d'euros.",
+      "vers": ["evenements"],
+      "echelle": 9
+    },
+    { "passage":"Taux variable [1 089,4] 82,3 821,5","vers":["dette_variable"],"echelle":6 }
+  ],
+  "absents": {
+    "cov_max": {
+      "fr": "Le document indique que les lignes de crédit ne comportent aucune clause financière.",
+      "en": "The document states that credit lines carry no financial covenant."
+    },
+    "cov_constate": { "fr":"Aucune clause financière sur les lignes de crédit.","en":"No financial covenant on credit lines." }
+  },
+  "constats": [
+    {
+      "id": "croissance",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Croissance de 4,0 % à données comparables, contre 1,3 % en données publiées : les changes ont pesé sur le chiffre d'affaires.",
+      "en": "Like-for-like growth of 4.0%, against 1.3% as reported: currencies weighed on revenue.",
+      "passages": ["Chiffre d'affaires : 44,05 milliards d’euros , + 4,0 % à données comparables (28) et + 1,3 % à données publiées."]
+    },
+    {
+      "id": "clauses",
+      "theme": "dette",
+      "sens": "+",
+      "fr": "Lignes de crédit confirmées sans clause financière de conditionnalité.",
+      "en": "Committed credit lines carry no financial covenant.",
+      "passages": ["Ces lignes de crédit ne sont assorties d’aucune clause financière de conditionnalité."]
+    },
+    {
+      "id": "notation",
+      "theme": "dette",
+      "sens": "+",
+      "fr": "Obligations émises en 2025 notées AA par S&P et Aa1 par Moody's, perspective stable.",
+      "en": "Bonds issued in 2025 rated AA by S&P and Aa1 by Moody's, stable outlook.",
+      "passages": [
+        "13 mai 2025 avec succès à sa première émission obligataire sur le marché américain, d’un montant nominal total de 1 milliard de dollars à 10 ans, assortie d’un coupon de 5,00 % par an (note 9.1.2). Les obligations sont notées AA (Stable) par S&P et Aa1 (Stable) par Moody's."
+      ]
+    },
+    {
+      "id": "kering",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Acquisition de Kering Beauté pour 4 milliards d'euros, payables en numéraire au premier semestre 2026.",
+      "en": "Acquisition of Kering Beauté for €4 billion, payable in cash in the first half of 2026.",
+      "passages": ["Cet accord s’élève à 4 milliards d'euros, payables en numéraire à la réalisation de l’opération, prévue pour le premier semestre 2026."]
+    },
+    {
+      "id": "galderma",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Participation complémentaire dans Galderma finalisée le 10 février 2026 pour 4,2 milliards d'euros. Avec Kering Beauté, la dette de clôture ne reflète plus l'endettement actuel.",
+      "en": "Additional stake in Galderma completed on 10 February 2026 for €4.2 billion. Together with Kering Beauté, year-end debt no longer reflects current indebtedness.",
+      "passages": ["Cette prise de participation complémentaire a été finalisée le 10 février 2026 pour 4,2 milliards d'euros."]
+    },
+    {
+      "id": "emission",
+      "theme": "evenement",
+      "sens": "=",
+      "fr": "Émission obligataire de 1,750 milliard d'euros placée en janvier 2026.",
+      "en": "€1.750 billion bond issue placed in January 2026.",
+      "passages": ["Le 7 janvier 2026, L’Oréal a procédé avec succès au placement d’une émission obligataire d’un montant nominal total de 1,750 milliard d’euros."]
+    }
+  ]
+}

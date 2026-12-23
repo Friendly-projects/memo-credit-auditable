@@ -1,0 +1,11 @@
+{
+  "ordre": 8,
+  "metier": "promotion",
+  "slug": "nexity",
+  "secteur": {"fr":"Logement et services","en":"Housing and services"},
+  "siren": "444346795",
+  "lei": "969500JJ71T2DIPDVV84",
+  "nom": "Nexity",
+  "depots": ["https://fr.ftp.opendatasoft.com/datadila/INFOFI/349/8888/01/FC349623835_20260413.zip","https://fr.ftp.opendatasoft.com/datadila/INFOFI/349/8888/01/FC349578705_20250415.zip"],
+  "regles": {}
+}

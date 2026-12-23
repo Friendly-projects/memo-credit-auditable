@@ -1,0 +1,21 @@
+{
+  "ordre": 70,
+  "metier": "entreprise",
+  "slug": "atos",
+  "secteur": { "fr":"Services informatiques","en":"IT services" },
+  "siren": "323623603",
+  "lei": "5493001EZOOA66PTBR68",
+  "nom": "Atos",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/259/8888/01/FC259618159_20260310.zip",
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/259/8888/01/FC259578036_20250410.zip"
+  ],
+  "regles": {
+    "acquisitions": "AmountsPaidForAcquisitionsAndLongtermInvestments",
+    "rop_courant": "OperatingMargin",
+    "dot_amort": "AdjustmentsForDepreciationAndAmortisationExpenseExcludingDepreciationOfRightOfUseAndAmortisationOfAquisitionRelatedIntangibleAssets +AdjustementsForDepreciationOfRightOfUse",
+    "clients": "TradeReceivablesContractAssetsAndContractCosts",
+    "cout_dette": "NetCostOfFinancialDebt",
+    "capex": "PaymentForTangibleAndIntangibleAssets"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "ordre": 50,
+  "metier": "entreprise",
+  "slug": "clariane",
+  "secteur": { "fr":"Maisons de retraite et santé","en":"Care homes and healthcare" },
+  "siren": "447800475",
+  "lei": "969500WEPS61H6TJM037",
+  "nom": "Clariane",
+  "depots": [
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/361/8888/01/FC361616264_20260227.zip",
+    "https://fr.ftp.opendatasoft.com/datadila/INFOFI/361/8888/01/FC361576354_20250331.zip"
+  ],
+  "regles": {
+    "rop_courant": "ProfitLossFromOperatingActivitiesBeforeInterestTaxesDepreciationAndAmortisationExpense -DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+    "dot_amort": "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+    "cout_dette": "CostOfNetDebt",
+    "capex": "PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfIntangibleAssetsClassifiedAsInvestingActivities"
+  }
+}

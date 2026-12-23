@@ -1,0 +1,6 @@
+{
+  "_lisez_moi": "Activités qui demandent une grille que l'outil n'a pas : le code NAF les reconnaît, la fiche n'est pas faite.",
+  "hors_perimetre": [
+    { "naf": ["50.1", "50.2"], "secteur": { "fr": "Transport maritime", "en": "Shipping" }, "grille": { "fr": "ABE, annexe 3", "en": "EBA, annex 3" } }
+  ]
+}

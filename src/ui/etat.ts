@@ -1,38 +1,45 @@
 import { useSyncExternalStore } from 'react';
 import type { JSONContent } from '@tiptap/core';
-import societes from '../../config/societes.json';
 import { Analyse, type Corrections } from '../engine/analyse';
 import { Erreur, fixerLangue, langue, type Langue, type Texte } from '../engine/langue';
+import { EXEMPLES_PROJET } from '../engine/projets';
 import { rediger, type Partie } from '../engine/redaction';
-import type { Dossier, Operation } from '../engine/types';
+import type { Dossier, Projet } from '../engine/types';
 import { verifier } from '../engine/verificateur';
 import { analyserSiren } from '../live/direct';
 
-export const EXEMPLE = societes.societes.map(s => ({ slug: s.slug, siren: s.siren, nom: s.nom, secteur: s.secteur }));
+interface Societe { ordre: number; metier: string; slug: string; siren: string; nom: string; secteur: { fr: string; en: string } }
+/** Une société d'exemple est un dossier de `societes/`. */
+export const EXEMPLE: Societe[] = Object.values(import.meta.glob<Societe>('../../societes/*/societe.json', { eager: true, import: 'default' })).sort((a, b) => a.ordre - b.ordre);
+/** Clé d'une fiche : la société, suivie de « ~nom » pour un projet d'exemple. Corrections, textes et projet sont rangés par clé. */
+export const societeDe = (cle: string) => cle.split('~')[0];
+export const exempleProjet = (cle: string) => EXEMPLES_PROJET.find(x => x.cle === cle);
 
 export interface LigneLot { siren: string; nom: string; slug: string; etape: number; statut: 'attente' | 'en_cours' | 'pret' | 'arret'; message?: Texte; duree?: number }
 export interface Lot { debut: number; fin: number | null; lignes: LigneLot[] }
 export type Memo = Record<string, JSONContent>;
-interface Etat { lot: Lot | null; dossiers: Record<string, Dossier>; corrections: Record<string, Corrections>; memos: Record<string, Memo>; operations: Record<string, Operation>; langue: Langue; stockage: boolean }
+interface Etat { lot: Lot | null; dossiers: Record<string, Dossier>; corrections: Record<string, Corrections>; memos: Record<string, Memo>; projets: Record<string, Projet>; avis: Record<string, string>; ajouts: Record<string, number>; langue: Langue; stockage: boolean }
 
 /** Texte d'une erreur, dans la langue de lecture au moment de l'affichage. */
 export const messageDe = (e: unknown): Texte => (e instanceof Erreur ? e.texte : e instanceof Error ? e.message : String(e));
 
 const PREFIXE = 'memo-credit:';
 const lire = <T,>(cle: string, defaut: T): T => { try { return JSON.parse(localStorage.getItem(PREFIXE + cle) ?? '') as T; } catch { return defaut; } };
-let etat: Etat = { lot: lire<Lot | null>('lot', null), dossiers: lire('directs', {}), corrections: lire('corrections', {}), memos: lire('memos', {}), operations: lire('operations', {}), langue: 'fr', stockage: true };
+let etat: Etat = { lot: lire<Lot | null>('lot', null), dossiers: lire('directs', {}), corrections: lire('corrections', {}), memos: lire('memos', {}), projets: lire('projets', {}), avis: lire('avis', {}), ajouts: lire('ajouts', {}), langue: 'fr', stockage: true };
 
 // Un lien peut imposer la langue (?lang=en) ; sinon, le dernier choix, sinon le français.
 const demandee = /[?&]lang=(fr|en)\b/.exec(location.hash)?.[1] ?? lire<string>('langue', 'fr');
 etat.langue = demandee === 'en' ? 'en' : 'fr'; fixerLangue(etat.langue); document.documentElement.lang = etat.langue;
 // Les textes modifiés étaient rangés par numéro de partie. Ils le sont par nom : une partie ajoutée ne les déplace plus.
 if (lire('version', 1) < 3) {
-  const noms: Partie[] = ['synthese', 'contrepartie', 'ratios', 'rentabilite', 'structure', 'flux', 'liquidite', ...(lire('version', 1) < 2 ? [] : ['sensibilite' as const]), 'risques', 'limites'];
+  const noms: string[] = ['synthese', 'contrepartie', 'ratios', 'rentabilite', 'structure', 'flux', 'liquidite', ...(lire('version', 1) < 2 ? [] : ['sensibilite']), 'risques', 'limites'];
   for (const [slug, m] of Object.entries(etat.memos)) etat.memos[slug] = Object.fromEntries(Object.entries(m).map(([n, x]) => [n.replace(/\d+$/, d => noms[Number(d) - 1] ?? d), x]));
   try { localStorage.setItem(PREFIXE + 'memos', JSON.stringify(etat.memos)); localStorage.setItem(PREFIXE + 'version', '3'); } catch { /* stockage refusé : signalé à la première écriture */ }
 }
-// Les dossiers en direct d'une version précédente sont relancés à l'ouverture : leurs textes n'existaient qu'en français.
-etat.dossiers = Object.fromEntries(Object.entries(etat.dossiers).filter(([, d]) => d.version >= 2));
+// L'ancienne « opération » laisse la place au projet, dont les champs diffèrent.
+if (lire('version', 1) < 4) try { localStorage.removeItem(PREFIXE + 'operations'); localStorage.setItem(PREFIXE + 'version', '4'); } catch { /* stockage refusé */ }
+// Les dossiers en direct d'une version précédente sont relancés à l'ouverture : ils ne disaient pas le métier.
+etat.dossiers = Object.fromEntries(Object.entries(etat.dossiers).filter(([, d]) => d.version >= 3));
 // Un lot interrompu par une fermeture de page ne reprend pas tout seul.
 if (etat.lot && etat.lot.fin === null) etat.lot = null;
 
@@ -43,7 +50,9 @@ function ecrire(cle: string, valeur: unknown) {
 }
 export const useEtat = () => useSyncExternalStore(f => { abonnes.add(f); return () => abonnes.delete(f); }, () => etat);
 
-export async function charger(slug: string, etape: (i: number) => void = () => {}): Promise<Dossier> {
+export async function charger(cle: string, etape: (i: number) => void = () => {}): Promise<Dossier> {
+  const slug = societeDe(cle);
+  if (cle !== slug && !exempleProjet(cle)) throw new Erreur({ fr: "Cette fiche n'existe pas.", en: 'This memo does not exist.' });
   const connu = etat.dossiers[slug];
   if (connu) return connu;
   let d: Dossier;
@@ -60,13 +69,23 @@ export async function charger(slug: string, etape: (i: number) => void = () => {
   return d;
 }
 
+/** Projet d'une fiche : celui que l'utilisateur a saisi, sinon celui de l'exemple. */
+export const projetDe = (e: Etat, cle: string): Projet | null => e.projets[cle] ?? exempleProjet(cle)?.projet ?? null;
+/** Analyse d'une fiche, avec ses corrections, son projet et les exercices ajoutés à la main. */
+export function analyseDe(e: Etat, cle: string): Analyse | null {
+  const d = e.dossiers[societeDe(cle)];
+  if (!d) return null;
+  const plus = Array.from({ length: e.ajouts[cle] ?? 0 }, (_, i) => `${Number(d.clotures.at(-1)!.slice(0, 4)) + i + 1}${d.clotures.at(-1)!.slice(4)}`);
+  return new Analyse(plus.length ? { ...d, clotures: [...d.clotures, ...plus].slice(-3) } : d, e.corrections[cle], projetDe(e, cle));
+}
+
 /** Contrôles, calculs et rédaction. Une fiche dont un chiffre n'a pas de provenance n'est jamais livrée. */
-function valider(d: Dossier, etape: (i: number) => void) {
+function valider(cle: string, etape: (i: number) => void) {
   const lue = langue();
   try {
     for (const l of ['fr', 'en'] as const) {
       fixerLangue(l);
-      const a = new Analyse(d);
+      const a = analyseDe(etat, cle)!;
       etape(2); a.controles();
       etape(3); a.regles();
       etape(4);
@@ -76,7 +95,7 @@ function valider(d: Dossier, etape: (i: number) => void) {
   } finally { fixerLangue(lue); }
 }
 
-export async function lancer(demandes: { siren: string; nom?: string }[]) {
+export async function lancer(demandes: { siren: string; nom?: string }[], projet: Projet | null = null) {
   const debut = Date.now();
   const lignes: LigneLot[] = demandes.map(d => {
     const e = EXEMPLE.find(x => x.siren === d.siren);
@@ -87,13 +106,14 @@ export async function lancer(demandes: { siren: string; nom?: string }[]) {
   const dossiers = { ...etat.dossiers };
   for (const l of lignes) if (dossiers[l.slug]?.direct) delete dossiers[l.slug];
   changer({ lot, dossiers });
+  if (projet && lignes.length === 1) saisirProjet(lignes[0].slug, projet);
   const maj = (slug: string, p: Partial<LigneLot>) => { if (etat.lot?.debut === debut) changer({ lot: { ...etat.lot, lignes: etat.lot.lignes.map(l => (l.slug === slug ? { ...l, ...p } : l)) } }); };
   await Promise.all(lignes.map(async l => {
     const etape = (i: number) => maj(l.slug, { etape: i });
     try {
       const d = await charger(l.slug, etape);
       maj(l.slug, { nom: d.nom });
-      valider(d, etape);
+      valider(l.slug, etape);
       maj(l.slug, { statut: 'pret', etape: 5, duree: Date.now() - debut });
     } catch (e) {
       const identite = (e as { identite?: { denomination: string } }).identite;
@@ -101,11 +121,13 @@ export async function lancer(demandes: { siren: string; nom?: string }[]) {
     }
   }));
   if (etat.lot?.debut === debut) { changer({ lot: { ...etat.lot, fin: Date.now() } }); ecrire('lot', etat.lot); }
+  // Une seule société : la fiche s'ouvre dès qu'elle est prête.
+  if (etat.lot?.debut === debut && lignes.length === 1 && etat.lot.lignes[0].statut === 'pret' && location.hash.startsWith('#/suivi')) location.replace(`#/fiche/${lignes[0].slug}`);
 }
 
-export function corriger(slug: string, ref: string, valeur: number | null) {
+export function corriger(slug: string, valeurs: Record<string, number | null>) {
   const c = { ...etat.corrections[slug] };
-  if (valeur === null) delete c[ref]; else c[ref] = valeur;
+  for (const [ref, v] of Object.entries(valeurs)) if (v === null) delete c[ref]; else c[ref] = v;
   changer({ corrections: { ...etat.corrections, [slug]: c } }); ecrire('corrections', etat.corrections);
 }
 
@@ -120,10 +142,21 @@ export function choisirLangue(l: Langue) {
   changer({ langue: l }); ecrire('langue', l);
 }
 
-export function saisirOperation(slug: string, op: Operation | null) {
-  const o = { ...etat.operations };
-  if (op) o[slug] = op; else delete o[slug];
-  changer({ operations: o }); ecrire('operations', o);
+export function saisirProjet(cle: string, p: Projet | null) {
+  const o = { ...etat.projets };
+  if (p) o[cle] = p; else delete o[cle];
+  changer({ projets: o }); ecrire('projets', o);
+}
+export function saisirAvis(cle: string, texte: string) {
+  const o = { ...etat.avis };
+  if (texte.trim()) o[cle] = texte; else delete o[cle];
+  changer({ avis: o }); ecrire('avis', o);
+}
+/** Ouvre à la saisie l'exercice qui suit le dernier exercice public. */
+export function ajouterExercice(cle: string, n: number) {
+  const o = { ...etat.ajouts, [cle]: n };
+  if (!n) delete o[cle];
+  changer({ ajouts: o }); ecrire('ajouts', o);
 }
 /** Chaque langue a son texte : « flux » en français, « en:flux » en anglais. */
 export const cleMemo = (section: Partie, l: Langue = langue()) => (l === 'en' ? `en:${section}` : section);

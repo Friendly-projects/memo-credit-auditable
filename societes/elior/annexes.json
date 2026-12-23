@@ -1,0 +1,113 @@
+{
+  "activite": {
+    "fr": "Restauration collective et services aux entreprises (propreté, intérim, énergie, aéronautique), sous contrats pluriannuels.",
+    "en": "Contract catering and business services (cleaning, temporary staffing, energy, aeronautics) under multi-year contracts."
+  },
+  "segments": {
+    "axe": { "fr":"Activité","en":"Business" },
+    "mesure": { "fr":"EBITA ajusté","en":"Adjusted EBITA" },
+    "liste": [
+      { "id":"a","fr":"Restauration collective","en":"Contract catering" },
+      { "id":"b","fr":"Multiservices","en":"Multiservices" },
+      { "id":"c","fr":"Siège et autres","en":"Corporate and other" }
+    ]
+  },
+  "echeancier": {
+    "fr": "Dettes financières par échéance, titrisation, billets de trésorerie et loyers compris.",
+    "en": "Financial debt by maturity, including securitisation, commercial paper and leases."
+  },
+  "montants": [
+    {
+      "passage": "Restauration collective [4 410] [4 455] Multiservices [1 717] [1 683] Corporate et autres [7] [12]",
+      "vers": ["seg_a","seg_a@-1","seg_b","seg_b@-1","seg_c","seg_c@-1"],
+      "echelle": 6
+    },
+    { "passage":"En Restauration Collective , l'EBITA ajusté atteint [134] millions d’euros","vers":["segr_a"],"echelle":6 },
+    { "passage":"Dans les Multiservices, l’EBITA ajusté ressort à [53] millions d’euros","vers":["segr_b"],"echelle":6 },
+    {
+      "passage": "Dettes de loyers 57 41 33 25 12 17 186 Dettes financières [454] [42] [93] [675] [12] [18] 1 294",
+      "vers": ["ech_ct","ech_mt","ech_mt","ech_mt","ech_mt","ech_lt"],
+      "echelle": 6
+    },
+    { "passage":"Les lignes bancaires confirmées non utilisées s'élèvent à [370] millions d'euros.","vers":["lignes_dispo"],"echelle":6 },
+    { "passage":"Au 30 septembre 2026, les créances déconsolidées s’élèvent à [407] millions d’euros.","vers":["deconsolide"],"echelle":6 },
+    {
+      "passage": "puis inférieur ou égal à [4,5]x à partir du 30 septembre 2024 et jusqu’à la fin du contrat. Au 30 septembre 2026, le ratio de levier était respecté à [3,8]x.",
+      "vers": ["cov_max","cov_constate"],
+      "echelle": 0,
+      "unite": "fois"
+    }
+  ],
+  "absents": {
+    "dette_variable": {
+      "fr": "La part à taux variable n'est pas chiffrée de façon exploitable dans les annexes lues.",
+      "en": "The floating-rate share is not disclosed in a usable form in the notes read."
+    }
+  },
+  "constats": [
+    {
+      "id": "marge",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "EBITA ajusté de 163 millions d'euros, contre 202 un an plus tôt. Hors un élément exceptionnel lié à un contrat italien, la marge serait de 3,2 %, contre 3,3 %.",
+      "en": "Adjusted EBITA of €163 million, against 202 a year earlier. Excluding an exceptional item on an Italian contract, the margin would be 3.2%, against 3.3%.",
+      "passages": [
+        "atteint 163 millions d’euros pour l’exercice 2025-2026, en diminution par rapport aux 202 millions d’euros de l’an dernier. Le taux de marge d’EBITA ajusté diminue ainsi sensiblement de 60 points de base, pour atteindre 2,7 %. Hors l'élément exceptionnel lié au contrat italien, la marge d’EBITA ajusté ressort à 3,2 % contre 3,3% l'an dernier."
+      ]
+    },
+    {
+      "id": "retention",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "Taux de rétention des contrats de 91,5 %.",
+      "en": "Contract retention rate of 91.5%.",
+      "passages": ["Au 30 septembre 2026, le taux de rétention du Groupe s'élève à 91,5%."]
+    },
+    {
+      "id": "objectifs",
+      "theme": "performance",
+      "sens": "=",
+      "fr": "Objectif de la société pour septembre 2027 : levier entre 3,4x et 3,6x, avec une croissance organique de 3 % à 5 %.",
+      "en": "Company target for September 2027: leverage between 3.4x and 3.6x, with organic growth of 3% to 5%.",
+      "passages": [
+        "Croissance organique du chiffre d’affaires comprise entre +3 % et +5 % • Marge d’EBITA ajusté hors élément exceptionnel d'environ 3,2%, comparable à celle de l'exercice 2025-2026 • Un ratio de levier d’endettement entre 3,4x et 3,6x au 30 septembre 2027."
+      ]
+    },
+    {
+      "id": "covenant",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Covenant de levier à 4,5x, respecté à 3,8x en septembre 2026. Au-delà, le contrat restreint acquisitions et dividendes.",
+      "en": "Leverage covenant of 4.5x, met at 3.8x in September 2026. Above it, the agreement restricts acquisitions and dividends.",
+      "passages": [
+        "puis inférieur ou égal à 4,5x à partir du 30 septembre 2024 et jusqu’à la fin du contrat. Au 30 septembre 2026, le ratio de levier était respecté à 3,8x."
+      ]
+    },
+    {
+      "id": "notation",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Notation B+ stable chez S&P et BB- chez Fitch, dont la perspective est passée à négative en juin 2026.",
+      "en": "Rated B+ stable by S&P and BB- by Fitch, whose outlook was revised to negative in June 2026.",
+      "passages": [
+        "Standard & Poor’s : B+ perspective stable depuis le 21 janvier 2026 (la note précédente était B+ perspective positive depuis le 20 janvier 2025). • Fitch Ratings : BB- perspective négative depuis le 11 juin 2026"
+      ]
+    },
+    {
+      "id": "titrisation",
+      "theme": "liquidite",
+      "sens": "-",
+      "fr": "Créances cédées et sorties du bilan : 407 millions d'euros. La dette économique est supérieure à la dette comptable.",
+      "en": "Receivables sold and derecognised: €407 million. Economic debt exceeds balance sheet debt.",
+      "passages": ["Au 30 septembre 2026, les créances déconsolidées s’élèvent à 407 millions d’euros."]
+    },
+    {
+      "id": "prolongation",
+      "theme": "evenement",
+      "sens": "+",
+      "fr": "Programme de titrisation prolongé d'un an, jusqu'en septembre 2029.",
+      "en": "Securitisation programme extended by one year, to September 2029.",
+      "passages": ["Le 19 novembre 2026, le Groupe a étendu d'un an son contrat de titrisation de septembre 2028 à septembre 2029."]
+    }
+  ]
+}

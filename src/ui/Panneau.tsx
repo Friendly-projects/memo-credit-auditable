@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { afficher, formater, symbole, lisible } from '../engine/format';
+import { afficher, formater, symbole, lisible, type Echelle } from '../engine/format';
 import { langue, lire, t } from '../engine/langue';
 import type { Document, Unite, Valeur } from '../engine/types';
 import { secteurDe } from '../engine/secteurs';
@@ -35,7 +35,9 @@ export function Extrait({ doc, page, rects, decrit, dossier }: { doc: Document; 
   </figure>;
 }
 
-const saisie = (u: Unite) => ({ montant: { suffixe: '', facteur: 1 }, pct: { suffixe: '%', facteur: 0.01 }, fois: { suffixe: 'x', facteur: 1 }, annees: { suffixe: t('ans', 'years'), facteur: 1 }, jours: { suffixe: t('jours', 'days'), facteur: 1 } })[u];
+const saisie = (u: Unite) => ({ montant: { suffixe: '', facteur: 1 }, pct: { suffixe: '%', facteur: 0.01 }, fois: { suffixe: 'x', facteur: 1 }, annees: { suffixe: t('ans', 'years'), facteur: 1 }, jours: { suffixe: t('jours', 'days'), facteur: 1 }, nombre: { suffixe: '', facteur: 1 }, pb: { suffixe: t('pb', 'bps'), facteur: 1e-4 } })[u];
+/** Unité de saisie d'une valeur, et facteur vers l'unité de calcul. */
+export const uniteSaisie = (u: Unite, e: Echelle) => (u === 'montant' ? { suffixe: symbole(e), facteur: e.diviseur } : saisie(u));
 /** Lit un nombre saisi à la française ou à l'anglaise ; null s'il n'est pas clair. */
 export function lireSaisi(texte: string): number | null {
   const s = texte.replace(/[\s\u00a0\u202f]/g, '').replace('−', '-');
@@ -43,19 +45,19 @@ export function lireSaisi(texte: string): number | null {
   return s && Number.isFinite(n) ? n : null;
 }
 
-function Correction({ v, slug }: { v: Valeur; slug: string }) {
-  const { a } = useFil(), [ouvert, setOuvert] = useState(false), [texte, setTexte] = useState(''), [erreur, setErreur] = useState(false);
-  const s = v.unite === 'montant' ? { suffixe: symbole(a.echelle), facteur: a.echelle.diviseur } : saisie(v.unite);
-  if (v.modifie) return <div className="correction"><p><strong>{t("Modifié par l'analyste.", 'Changed by the analyst.')}</strong> {t("Valeur d'origine :", 'Original value:')} {v.origine == null ? t('non disponible', 'not available') : formater(v.origine, v.unite, a.echelle, true)}.</p><button type="button" className="bouton" onClick={() => corriger(slug, v.ref, null)}>{t("Rétablir la valeur d'origine", 'Restore original value')}</button></div>;
-  if (!ouvert) return <button type="button" className="lien" onClick={() => { setOuvert(true); setTexte(''); }}>{t('Corriger cette valeur', 'Correct this value')}</button>;
+function Correction({ v }: { v: Valeur }) {
+  const { a, cle } = useFil(), [ouvert, setOuvert] = useState(false), [texte, setTexte] = useState(''), [erreur, setErreur] = useState(false);
+  const s = uniteSaisie(v.unite, a.echelle);
+  if (v.modifie) return <div className="correction"><p>{v.origine == null ? <strong>{t("Saisi par l'analyste. La source ne donnait pas cette valeur.", 'Entered by the analyst. The source did not provide this value.')}</strong> : <><strong>{t("Modifié par l'analyste.", 'Changed by the analyst.')}</strong> {t("Valeur d'origine :", 'Original value:')} {formater(v.origine, v.unite, a.echelle, true)}.</>}</p><button type="button" className="bouton" onClick={() => corriger(cle, { [v.ref]: null })}>{v.origine == null ? t('Effacer la saisie', 'Clear the entry') : t("Rétablir la valeur d'origine", 'Restore original value')}</button></div>;
+  if (!ouvert) return <button type="button" className="lien" onClick={() => { setOuvert(true); setTexte(''); }}>{v.valeur === null ? t('Saisir cette valeur', 'Enter this value') : t('Corriger cette valeur', 'Correct this value')}</button>;
   const valider = (e: React.FormEvent) => {
     e.preventDefault();
     const n = lireSaisi(texte);
     if (n === null) return setErreur(true);
-    corriger(slug, v.ref, n * s.facteur); setOuvert(false); setErreur(false);
+    corriger(cle, { [v.ref]: n * s.facteur }); setOuvert(false); setErreur(false);
   };
   return <form className="correction" onSubmit={valider}>
-    <label htmlFor="correction">{t('Nouvelle valeur, en', 'New value, in')} {s.suffixe}</label>
+    <label htmlFor="correction">{t('Nouvelle valeur', 'New value')}{s.suffixe && `${t(', en', ', in')} ${s.suffixe}`}</label>
     <div className="rang"><input id="correction" autoFocus inputMode="decimal" value={texte} onChange={e => setTexte(e.target.value)} aria-describedby="aide-correction" aria-invalid={erreur} /><button className="bouton" type="submit">{t('Appliquer', 'Apply')}</button><button className="lien" type="button" onClick={() => setOuvert(false)}>{t('Annuler', 'Cancel')}</button></div>
     <p id="aide-correction" className={erreur ? 'erreur' : 'note'}>{erreur ? t('Saisissez un nombre, par exemple 1 234,5.', 'Enter a number, for example 1,234.5.') : t("Les ratios et le profil seront recalculés. La valeur d'origine reste conservée.", 'Ratios and the profile will be recalculated. The original value is kept.')}</p>
   </form>;
@@ -105,7 +107,7 @@ export function Panneau({ pile, clavier, fermer, retour }: { pile: string[]; cla
 
     {v && <>
       <h2 ref={titre} tabIndex={-1}>{v.libelle}, {v.exercice}</h2>
-      <p className={`grand ${v.statut}`}>{afficher(v, a.echelle, true)}{marque(v) && <span className="marque">{marque(v)}</span>}</p>
+      <p className={`grand ${v.statut}`}>{afficher(v, a.echelle, true)}{marque(v, a) && <span className="marque">{marque(v, a)}</span>}</p>
       {v.raison && <p className="encart">{v.raison}</p>}
 
       {!mt && v.formule && <>
@@ -130,16 +132,17 @@ export function Panneau({ pile, clavier, fermer, retour }: { pile: string[]; cla
 
       {mt && doc && type === 'structure' && <>
         <Document_ doc={doc} />
-        <dl className="technique"><dt>{t('Champ de la source', 'Source field')}</dt><dd>{mt.source.champ}</dd>{mt.source.brut !== undefined && <><dt>{t('Valeur dans la source', 'Value in the source')}</dt><dd>{mt.source.brut}</dd></>}{mt.source.formule_liasse && <><dt>{t('Codes de la liasse fiscale', 'French tax return codes')}</dt><dd>{mt.source.formule_liasse}</dd></>}</dl>
-        <p className="note">{t("Donnée ouverte diffusée par le ministère de l'Économie à partir des comptes déposés. Aucune page de document n'est disponible.", 'Open data released by the French Ministry of the Economy from filed accounts. No document page is available.')}</p>
+        <dl className="technique"><dt>{t('Champ de la source', 'Source field')}</dt><dd>{mt.source.champ}</dd>{mt.source.brut !== undefined && <><dt>{t('Valeur dans la source', 'Value in the source')}</dt><dd>{mt.source.brut}</dd></>}{mt.source.reconstitue && <><dt>{t('Reconstitution', 'Reconstruction')}</dt><dd>{lire(mt.source.reconstitue)}</dd></>}{mt.source.formule_liasse && <><dt>{t('Codes de la liasse fiscale', 'French tax return codes')}</dt><dd>{mt.source.formule_liasse}</dd></>}</dl>
+        {mt.source.reconstitue && <p className="encart">{t("La source publie ce ratio, pas ce montant. Le montant est déduit de la formule qu'elle documente, à l'arrondi près. À rapprocher de la liasse fiscale.", 'The source publishes this ratio, not this amount. The amount is derived from the formula it documents, subject to rounding. To be checked against the tax accounts.')}</p>}
+        <p className="note">{mt.source.document === 'registre' ? t("Montant diffusé par le registre des entreprises. Aucune page de document n'est disponible.", 'Amount released by the business registry. No document page is available.') : t("Donnée ouverte diffusée par le ministère de l'Économie à partir des comptes déposés. Aucune page de document n'est disponible.", 'Open data released by the French Ministry of the Economy from filed accounts. No document page is available.')}</p>
         <p><a href={doc.url} target="_blank" rel="noreferrer">{t('Ouvrir la réponse de la source', 'Open the source response')}</a></p>
       </>}
 
       {type === 'hypothese' && <p className="encart">{t("Valeur fixée par la grille d'analyse, pas par la société. Vous pouvez la remplacer pour ce dossier.", 'Value set by the analysis grid, not by the company. You can replace it for this memo.')}</p>}
-      {type === 'saisie' && <p className="encart">{t("Valeur saisie par l'analyste dans la partie Sensibilité et effet d'une opération.", 'Value entered by the analyst in the Sensitivity and effect of a transaction section.')}</p>}
+      {type === 'saisie' && <p className="encart">{v.id.startsWith('op_') ? t("Valeur du projet, saisie par le chargé d'affaires. Le bouton « Modifier le projet », en haut de la fiche, permet de la changer.", 'Project value, entered by the relationship manager. Use "Edit project" at the top of the memo to change it.') : t("Valeur saisie par l'analyste, sans document à l'appui.", 'Value entered by the analyst, with no supporting document.')}</p>}
 
       {v.note && <p className="encart">{v.note}</p>}
-      {mt && type !== 'saisie' && <Correction key={v.ref} v={v} slug={d.slug} />}
+      {(mt ? !v.id.startsWith('op_') : v.statut === 'indisponible' && !v.id.startsWith('evol_') && !v.id.startsWith('regle_')) && <Correction key={v.ref} v={v} />}
     </>}
   </aside>;
 }

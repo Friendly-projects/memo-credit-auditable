@@ -1,0 +1,19 @@
+{
+  "_lisez_moi": "Signaux communs à tous les métiers.",
+  "anciennete_max_mois": 30,
+  "continuite": {
+    "niveau": "redhibitoire",
+    "alerte": "Incertitude significative sur la continuité d'exploitation, signalée par les commissaires aux comptes",
+    "alerte_en": "Material uncertainty over going concern, reported by the statutory auditors",
+    "question": "La restructuration est-elle signée, homologuée et financée ?",
+    "question_en": "Is the restructuring signed, court-approved and funded?"
+  },
+  "procedure_collective": {
+    "niveau": "majeur",
+    "mois": 36,
+    "alerte": "Procédure collective publiée au BODACC",
+    "alerte_en": "Insolvency proceedings published in the BODACC",
+    "question": "Où en est l'exécution du plan arrêté par le tribunal ?",
+    "question_en": "What is the status of the plan approved by the court?"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "id": "cosmetique",
+  "nom": { "fr":"Cosmétiques et parfums","en":"Cosmetics and fragrances" },
+  "societes": ["loreal"],
+  "naf": ["20.42"],
+  "etudes": [
+    {
+      "id": "cosmetics-europe-2026",
+      "editeur": "Cosmetics Europe",
+      "titre": "Socio-economic contribution of the European cosmetics industry",
+      "date": "2026-10",
+      "langue": "en",
+      "url": "https://cosmeticseurope.eu/wp-content/uploads/2026/10/CE-Socio-Ec-Infographic-2026-4.pdf",
+      "fichier": "cosmetique-1.pdf"
+    },
+    {
+      "id": "circana-bbook-2026",
+      "editeur": "Circana",
+      "titre": "B Book 2026: The Global State of Beauty and Outlook from Circana",
+      "date": "2026-03",
+      "langue": "en",
+      "url": "https://www.circana.com/b-book-2026",
+      "fichier": "cosmetique-2.html"
+    },
+    {
+      "id": "febea-export-2025",
+      "editeur": "FEBEA",
+      "titre": "Coup de frein sur les exportations de cosmétiques français en 2025",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://www.febea.fr/sites/default/files/2026-02/CP%20FEBEA%20Export%202025.pdf",
+      "fichier": "cosmetique-3.pdf"
+    },
+    {
+      "id": "febea-droits-2026",
+      "editeur": "FEBEA",
+      "titre": "Accord de Turnberry : la FEBEA demande le retour à 0 % de droits de douane pour les cosmétiques français exportés vers les États-Unis",
+      "date": "2026-06",
+      "langue": "fr",
+      "url": "https://www.febea.fr/sites/default/files/2026-06/Statement%20FEBEA%20accord%2016%20juin.pdf",
+      "fichier": "cosmetique-4.pdf"
+    },
+    {
+      "id": "ey-beaute-2026",
+      "editeur": "EY",
+      "titre": "Beauty in 2026: what investors will value and what leaders must know",
+      "date": "2026-01",
+      "langue": "en",
+      "url": "https://www.ey.com/en_us/industries/consumer-products/2026-beauty-and-health-investment-and-strategy-insights",
+      "fichier": "cosmetique-5.html"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En 2025, les ventes au détail de cosmétiques atteignent 110 milliards d'euros en Europe, contre 108 milliards aux États-Unis et 65 milliards en Chine. Dans le circuit de prestige, les ventes progressent de 4 % en Amérique du Nord comme dans les cinq grands pays européens, mais le parfum n'y gagne que 2 % en Europe, contre 5 % en Amérique du Nord.",
+      "en": "In 2025, retail sales of cosmetics reached €110 billion in Europe, against €108 billion in the United States and €65 billion in China. Prestige beauty sales grew 4% both in North America and in Europe's five large countries, but prestige fragrance gained only 2% in Europe, against 5% in North America.",
+      "preuves": [
+        { "etude":"cosmetics-europe-2026","page":1,"extrait":"Retail sales valued at €110 billion in 2025" },
+        { "etude":"cosmetics-europe-2026","page":1,"extrait":"USA €108bn" },
+        { "etude":"cosmetics-europe-2026","page":1,"extrait":"China €65bn" },
+        { "etude":"circana-bbook-2026","page":null,"extrait":"North America +5%* +4%" },
+        { "etude":"circana-bbook-2026","page":null,"extrait":"Europe +1% +4%" },
+        { "etude":"circana-bbook-2026","page":null,"extrait":"Europe: UK, France, Germany, Spain, Italy | Annual 2025" },
+        { "etude":"circana-bbook-2026","page":null,"extrait":"Skincare Makeup Fragrance Hair North America +3% +4% +5% +8%" },
+        { "etude":"circana-bbook-2026","page":null,"extrait":"Europe +4% +5% +2% +22%" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "La concurrence asiatique se renforce : les exportations coréennes de cosmétiques ont augmenté de 12 % en 2025, alors que celles de la France reculaient de 0,1 %. Les importations françaises ont progressé de 6 % la même année, tirées notamment par la Corée du Sud et la Chine.",
+      "en": "Asian competition is intensifying: South Korean cosmetics exports rose 12% in 2025, while French exports slipped 0.1%. French imports grew 6% in the same year, driven notably by South Korea and China.",
+      "preuves": [
+        { "etude":"febea-export-2025","page":2,"extrait":"enregistrer une hausse de 12 % sur l’année 2025 à l’échelle mondiale" },
+        { "etude":"febea-export-2025","page":1,"extrait":"ont reculé de 0,1 %, atteignant 22,4 milliards d’euros" },
+        { "etude":"febea-export-2025","page":1,"extrait":"les importations en France progressent de + 6%" },
+        { "etude":"febea-export-2025","page":1,"extrait":"progressions enregistrées en provenance d’Asie (Corée du sud, Chine…)" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "Exemptés de droits de douane aux États-Unis jusqu'en 2024, les cosmétiques français y ont été taxés à 15 % à l'été 2025, puis à 10 % depuis février 2026. Selon la fédération française du secteur, l'accord commercial validé en juin 2026 par le Parlement européen devrait ramener ce taux à 15 %.",
+      "en": "French cosmetics entered the United States duty-free until 2024, then faced a 15% tariff from summer 2025 and 10% from February 2026. According to the French industry federation, the trade deal approved by the European Parliament in June 2026 should bring the rate back to 15%.",
+      "preuves": [
+        { "etude":"febea-droits-2026","page":1,"extrait":"Jusqu’en 2024, les cosmétiques français bénéficiaient d’un droit de douane historique de 0 %" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"Ces droits sont passés à 15 % durant l’été 2025" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"redescendre à 10% depuis février 2026" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"par le Parlement européen le 16 juin 2026" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"devraient remonter à 15 %" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "Les exportations françaises de cosmétiques vers les États-Unis, leur premier débouché, ont chuté de 19 % en 2025 sous l'effet des droits de douane et de la baisse du dollar. Le repli s'est poursuivi au premier trimestre 2026, de près de 20 % sur un an, alors que les exportations françaises de parfums vers l'ensemble du monde avaient encore gagné 1,9 % en 2025.",
+      "en": "French cosmetics exports to the United States, their largest foreign market, fell 19% in 2025 under the combined effect of tariffs and a weaker dollar. The decline continued in the first quarter of 2026, at nearly 20% year on year, whereas French perfume exports to all destinations had still grown 1.9% in 2025.",
+      "preuves": [
+        { "etude":"febea-droits-2026","page":1,"extrait":"ont reculé de 19 % sur un an" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"2,35 milliards d’euros d’exportations en 2025" },
+        { "etude":"febea-export-2025","page":2,"extrait":"tarifaires imposées par les États-Unis combinées à la dépréciation du dollar" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"s’est poursuivie au premier trimestre 2026" },
+        { "etude":"febea-droits-2026","page":1,"extrait":"baisse de près de 20 % par rapport au premier trimestre 2025" },
+        { "etude":"febea-export-2025","page":2,"extrait":"affiche une évolution d’+1,9%" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "Pour 2026, le cabinet EY attend dans la beauté une croissance modérée, de quelques pour cent, proche de celle de 2025. Elle reposerait à la fois sur les prix et sur les volumes, dans la grande diffusion comme dans le prestige.",
+      "en": "For 2026, EY expects moderate, mid-single-digit growth in beauty, close to the 2025 pace. It should rest on both prices and volumes, in mass-market as well as prestige products.",
+      "preuves": [
+        { "etude":"ey-beaute-2026","page":null,"extrait":"Looking ahead to 2026, the beauty industry is" },
+        { "etude":"ey-beaute-2026","page":null,"extrait":"expected to deliver mid-single-digit growth, broadly consistent with 2025" },
+        { "etude":"ey-beaute-2026","page":null,"extrait":"a healthier mix of price and unit expansion across both Mass and Prestige" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": 0.04,
+    "perimetre": {
+      "fr": "ventes au détail de beauté de prestige dans cinq pays d'Europe (Royaume-Uni, France, Allemagne, Espagne, Italie)",
+      "en": "retail sales of prestige beauty in five European countries (UK, France, Germany, Spain, Italy)"
+    },
+    "etude": "circana-bbook-2026",
+    "page": null,
+    "extrait": "Europe +1% +4%"
+  },
+  "credit": {
+    "fr": "La demande est régulière, ce qui limite la volatilité de l'EBE, mais les droits de douane et le dollar peuvent peser vite sur la marge des sociétés très exposées aux États-Unis. L'analyse doit donc porter sur la répartition géographique des ventes, sur la capacité à relever les prix et sur les stocks constitués avant une hausse de droits.",
+    "en": "Demand is steady, which limits EBITDA volatility, but tariffs and the dollar can quickly weigh on margins at companies heavily exposed to the United States. The analysis should therefore focus on the geographic split of sales, the ability to raise prices and any inventory built up ahead of a tariff increase."
+  }
+}

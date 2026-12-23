@@ -1,0 +1,122 @@
+{
+  "id": "foncieres",
+  "nom": { "fr":"Foncières de bureaux et de logements","en":"Office and residential property companies" },
+  "societes": ["gecina"],
+  "naf": ["68.20","68.32"],
+  "etudes": [
+    {
+      "id": "hcsf-2025",
+      "editeur": "Haut Conseil de stabilité financière",
+      "titre": "Rapport annuel 2025",
+      "date": "2026-03",
+      "langue": "fr",
+      "url": "https://www.vie-publique.fr/files/rapport/pdf/302348.pdf",
+      "fichier": "foncieres-1.pdf"
+    },
+    {
+      "id": "bnppre-t2-2026",
+      "editeur": "BNP Paribas Real Estate, données ImmoStat",
+      "titre": "Review Bureaux Île-de-France, T2 2026",
+      "date": "2026-08",
+      "langue": "fr",
+      "url": "https://www.realestate.bnpparibas.fr/media/france/2026-08/REVIEW%20BUREAUX%20IDF%20-%20T2%202026.pdf",
+      "fichier": "foncieres-2.pdf"
+    },
+    {
+      "id": "bnppre-t4-2025",
+      "editeur": "BNP Paribas Real Estate, données ImmoStat",
+      "titre": "Review Bureaux Île-de-France, T4 2025",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://www.realestate.bnpparibas.fr/media/france/2026-02/REVIEW%20BUREAUX%20IDF%20-%20T4%202025_0.pdf",
+      "fichier": "foncieres-3.pdf"
+    },
+    {
+      "id": "jll-t3-2026",
+      "editeur": "JLL",
+      "titre": "Marché locatif des bureaux Paris et Île-de-France au 3ème trimestre 2026",
+      "date": "2026-10",
+      "langue": "fr",
+      "url": "https://www.jll.com/fr-fr/newsroom/cp-marche-locatif-bureaux-paris-t3-2026",
+      "fichier": "foncieres-4.html"
+    },
+    {
+      "id": "esrb-2025",
+      "editeur": "Comité européen du risque systémique (ESRB)",
+      "titre": "Annual Report 2025",
+      "date": "2026-07",
+      "langue": "en",
+      "url": "https://www.esrb.europa.eu/pub/pdf/ar/2026/esrb.ar2025~162631feac.en.pdf",
+      "fichier": "foncieres-5.pdf"
+    },
+    {
+      "id": "insee-ilat-t2-2026",
+      "editeur": "Insee",
+      "titre": "Indice des loyers des activités tertiaires (ILAT), deuxième trimestre 2026",
+      "date": "2026-09",
+      "langue": "fr",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/version-html/9053539/IR228_ILAT-2T26.pdf",
+      "fichier": "foncieres-6.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En Île-de-France, les entreprises ont loué 1,64 million de m² de bureaux en 2025, le plus faible volume depuis 2002 hors crise sanitaire. Le recul se poursuit : 1,05 million de m² sur les neuf premiers mois de 2026, soit 14 % de moins en un an selon JLL.",
+      "en": "In the Paris region, companies leased 1.64 million sq m of offices in 2025, the lowest volume since 2002 outside the health crisis. The decline continues: 1.05 million sq m in the first nine months of 2026, down 14% year on year according to JLL.",
+      "preuves": [
+        { "etude":"hcsf-2025","page":15,"extrait":"la demande placée des bureaux franciliens atteint 1,64 million de m²" },
+        { "etude":"hcsf-2025","page":15,"extrait":"son niveau le plus faible depuis 2002, hors crise sanitaire" },
+        { "etude":"jll-t3-2026","page":null,"extrait":"La demande placée en Ile-de-France atteint 1,05 million de m²" },
+        { "etude":"jll-t3-2026","page":null,"extrait":"premiers mois de 2026, en recul de 14 % sur un an" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "Les bailleurs franciliens se disputent les locataires : l'offre de bureaux disponible à un an atteint 8,2 millions de m² à la mi-2026, en hausse de 12 % en un an. Les avantages accordés aux locataires, comme les franchises de loyer, représentent de 18 à 24 % du loyer dans Paris et environ 40 % à La Défense.",
+      "en": "Landlords in the Paris region compete for tenants: office space available within a year reached 8.2 million sq m in mid-2026, up 12% in one year. Incentives granted to tenants, such as rent-free periods, amount to 18 to 24% of rent in Paris and about 40% in La Défense.",
+      "preuves": [
+        { "etude":"bnppre-t2-2026","page":3,"extrait":"elle s’élève désormais 8,2 millions de m², soit une augmentation de 12 %" },
+        { "etude":"bnppre-t2-2026","page":3,"extrait":"compris entre 18 et 24% dans Paris Intramuros" },
+        { "etude":"bnppre-t2-2026","page":3,"extrait":"environ 40% pour La Défense" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "L'indexation protège moins les revenus : en France, l'indice Insee des loyers tertiaires n'augmente que de 0,63 % sur un an au deuxième trimestre 2026. Dans le même temps, les investisseurs exigent davantage : le rendement des meilleurs bureaux du quartier central des affaires de Paris est passé de 4,10 % fin 2025 à environ 4,40 % mi-2026, ce qui pèse sur les valeurs.",
+      "en": "Indexation protects revenue less: in France, the Insee index of service-sector rents rose only 0.63% year on year in the second quarter of 2026. Meanwhile investors demand more: the yield on the best offices in the Paris central business district moved from 4.10% at the end of 2025 to about 4.40% in mid-2026, which weighs on values.",
+      "preuves": [
+        { "etude":"insee-ilat-t2-2026","page":1,"extrait":"Sur un an, il augmente de 0,63 %" },
+        { "etude":"bnppre-t4-2025","page":4,"extrait":"Le rendement prime de référence dans le QCA termine l’année à 4,10%" },
+        { "etude":"bnppre-t2-2026","page":4,"extrait":"prime attendu à Paris QCA se situe aujourd’hui autour de 4,40%" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "La vacance des bureaux atteint 11,8 % en Île-de-France fin septembre 2026 et 9 % dans Paris. Même le quartier central des affaires n'y échappe pas : l'offre immédiate y a augmenté de 36 % en un an. Dans l'Union européenne, environ 4,3 % des prêts bancaires à l'immobilier commercial sont non performants, plus du double de la moyenne de tous les prêts.",
+      "en": "Office vacancy reached 11.8% in the Paris region at the end of September 2026 and 9% in Paris itself. Even the central business district is affected: immediate supply there rose 36% in one year. In the European Union, about 4.3% of bank loans to commercial real estate are non-performing, more than twice the average for all loans.",
+      "preuves": [
+        { "etude":"jll-t3-2026","page":null,"extrait":"Le taux de vacance francilien s'établit à 11,8 % à fin T3 2026" },
+        { "etude":"jll-t3-2026","page":null,"extrait":"disparités marquées entre Paris (9 %) et la périphérie" },
+        { "etude":"jll-t3-2026","page":null,"extrait":"+36 % dans le QCA" },
+        { "etude":"esrb-2025","page":21,"extrait":"EU NPL ratio on CRE loans has stabilised at around 4.3%" },
+        { "etude":"esrb-2025","page":21,"extrait":"more than twice the average for the overall loan book" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "JLL n'attend pas plus de 1,5 million de m² loués en Île-de-France en 2026 et juge que l'attentisme des entreprises peut durer jusqu'à l'été 2027. À l'échelle de l'Union européenne, le Comité du risque systémique estime la reprise de l'immobilier commercial lente et fragile, exposée à une remontée des taux longs.",
+      "en": "JLL expects no more than 1.5 million sq m to be leased in the Paris region in 2026 and believes companies may keep delaying decisions until summer 2027. Across the European Union, the Systemic Risk Board considers the recovery in commercial real estate slow and fragile, and exposed to a rise in long-term rates.",
+      "preuves": [
+        { "etude":"jll-t3-2026","page":null,"extrait":"ne devrait pas dépasser 1,5 million de m² cette année" },
+        { "etude":"jll-t3-2026","page":null,"extrait":"susceptible de perdurer jusqu’à l’été 2027" },
+        { "etude":"esrb-2025","page":20,"extrait":"the recovery remains slow, fragile and vulnerable to downside risks" },
+        { "etude":"esrb-2025","page":21,"extrait":"the prospect of higher long-term rates" }
+      ]
+    }
+  ],
+  "credit": {
+    "fr": "Une foncière rembourse sa dette surtout en la refinançant ou en vendant des immeubles : la valeur du patrimoine et l'accès au marché obligataire comptent autant que les loyers. L'analyse doit séparer les immeubles centraux des autres, car la vacance, les avantages consentis et les valeurs y évoluent différemment. Elle doit aussi tester une hausse des taux, qui agit à la fois sur les intérêts et sur les valeurs d'expertise.",
+    "en": "A property company repays its debt mainly by refinancing it or selling buildings: asset values and access to the bond market matter as much as rents. The analysis should separate central buildings from the rest, because vacancy, incentives and values follow different paths. It should also test a rise in interest rates, which affects both interest costs and appraisal values."
+  }
+}

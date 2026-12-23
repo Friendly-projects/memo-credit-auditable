@@ -5,7 +5,7 @@ const INSECABLE = '\u00a0';
 export type Echelle = { diviseur: number; prefixe: 'k' | 'M'; decimales: number };
 
 export function echellePour(ca: number | null): Echelle {
-  return ca !== null && Math.abs(ca) < 50e6 ? { diviseur: 1e3, prefixe: 'k', decimales: 0 } : { diviseur: 1e6, prefixe: 'M', decimales: 1 };
+  return ca !== null && Math.abs(ca) < 50e6 ? { diviseur: 1e3, prefixe: 'k', decimales: 0 } : { diviseur: 1e6, prefixe: 'M', decimales: ca !== null && Math.abs(ca) >= 1e10 ? 0 : 1 };
 }
 /** « M€ » en français, « €m » en anglais. */
 export const symbole = (e: Echelle) => t(`${e.prefixe}€`, `€${e.prefixe.toLowerCase()}`);
@@ -30,6 +30,8 @@ export function formater(v: number, unite: Unite, e: Echelle, complet = false): 
     case 'fois': return nombre(v, 1) + 'x';
     case 'annees': return nombre(v, 1) + INSECABLE + t('ans', 'years');
     case 'jours': return nombre(v, 0) + INSECABLE + t('j', 'days');
+    case 'pb': return nombre(v * 1e4, 0) + INSECABLE + t('pb', 'bps');
+    case 'nombre': return nombre(v, Number.isInteger(v) ? 0 : 1);
   }
 }
 

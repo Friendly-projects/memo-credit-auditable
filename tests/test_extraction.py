@@ -6,7 +6,8 @@ import pytest
 
 from pipeline.annexes import decouper, lire_nombre, nombres
 from pipeline.construire import nettoyer_libelles
-from pipeline.extraction import POSTES, SOCIETES, Depot, analyser_regle, lire_document, regles_du_poste, relire_nombre, total
+from pipeline.collecte import _citee
+from pipeline.extraction import METIERS, SOCIETES, Depot, analyser_regle, lire_document, regles_du_poste, relire_nombre, total
 from pipeline.localisation import choisir_pages
 from pipeline.secteurs import SECTEURS, absents, serrer
 
@@ -69,10 +70,11 @@ def test_moins_de_pages_possible():
 
 
 def test_configuration_lisible():
-    connus = {p["id"] for p in POSTES}
     for s in SOCIETES:
+        postes = METIERS[s["metier"]]
+        connus = {p["id"] for p in postes}
         assert set(s["regles"]) <= connus and len(s["depots"]) == 2
-        for p in POSTES:
+        for p in postes:
             for r in regles_du_poste(p, s):
                 analyser_regle(r)
 
@@ -106,10 +108,22 @@ def test_un_nombre_sectoriel_doit_figurer_dans_ses_preuves():
 
 
 def test_points_sectoriels_de_la_configuration():
-    for s in json.loads(SECTEURS.read_text("utf8"))["secteurs"]:
+    fichiers = sorted(SECTEURS.glob("*.json"))
+    assert fichiers
+    for s in (json.loads(f.read_text("utf8")) for f in fichiers):
         for p in s["points"]:
             assert absents(p) == [], (s["id"], p["theme"])
 
 
 def test_serrer_ignore_espaces_et_apostrophes():
     assert serrer("l’excédent\u00a0brut\n5,1 %") == serrer("l'excédent brut 5,1%")
+
+
+def test_une_annonce_vise_la_premiere_personne_nommee():
+    """Cas synthétique : le SIREN d'un créancier figure aussi dans l'annonce, sans que la procédure le concerne."""
+    def annonce(*sirens):
+        p = [{"numeroImmatriculation": {"numeroIdentification": s}} for s in sirens]
+        return {"listepersonnes": json.dumps({"personne": p if len(p) > 1 else p[0]})}
+    assert _citee(annonce("111 111 111", "222 222 222"), "222222222")
+    assert not _citee(annonce("222 222 222", "111 111 111"), "222222222")
+    assert not _citee(annonce("222 222 222"), "222222222")

@@ -1,0 +1,104 @@
+{
+  "activite": {
+    "fr": "Ciment, béton prêt à l'emploi et granulats, avec une diversification géographique vers les Amériques, l'Asie, la Méditerranée et l'Afrique.",
+    "en": "Cement, ready-mixed concrete and aggregates, geographically diversified across the Americas, Asia, the Mediterranean and Africa."
+  },
+  "segments": {
+    "axe": { "fr":"Zone géographique","en":"Region" },
+    "mesure": { "fr":"EBITDA publié","en":"Reported EBITDA" },
+    "liste": [
+      { "id":"a","fr":"France","en":"France" },
+      { "id":"b","fr":"Europe hors France","en":"Europe excluding France" },
+      { "id":"c","fr":"Amériques","en":"Americas" },
+      { "id":"d","fr":"Asie","en":"Asia" },
+      { "id":"e","fr":"Méditerranée","en":"Mediterranean" },
+      { "id":"f","fr":"Afrique","en":"Africa" }
+    ]
+  },
+  "echeancier": {
+    "fr": "Dettes financières nominales, obligations locatives comprises. Les billets de trésorerie (NEU CP) y figurent à l'échéance des lignes qui les garantissent.",
+    "en": "Nominal financial debt, lease obligations included. Commercial paper (NEU CP) is shown at the maturity of the back-up lines."
+  },
+  "montants": [
+    {
+      "passage": "Chiffre d’affaires consolidé [1 198 047] [443 227] [943 496] [393 004] [514 156] [362 507] 3 854 437",
+      "vers": ["seg_a","seg_b","seg_c","seg_d","seg_e","seg_f"],
+      "echelle": 3
+    },
+    {
+      "passage": "Chiffre d’affaires consolidé [1 157 680] [410 667] [1 004 077] [439 248] [497 645] [374 823] 3 884 141",
+      "vers": ["seg_a@-1","seg_b@-1","seg_c@-1","seg_d@-1","seg_e@-1","seg_f@-1"],
+      "echelle": 3
+    },
+    {
+      "passage": "EBITDA (cf. Définition des indicateurs de gestion) [197 546] [118 345] [197 502] [67 471] [118 558] [71 172] 770 594",
+      "vers": ["segr_a","segr_b","segr_c","segr_d","segr_e","segr_f"],
+      "echelle": 3
+    },
+    {
+      "passage": "Dettes financières NOMINALES (1) 1 672 102 [327 899] [186 768] [78 453] [153 244] [382 780] [542 959]",
+      "vers": ["ech_ct","ech_mt","ech_mt","ech_mt","ech_mt","ech_lt"],
+      "echelle": 3
+    },
+    { "passage":"non utilisées à hauteur de [877] millions d’euros","vers":["lignes_dispo"],"echelle":6 },
+    { "passage":"Taux variable [771 067] 831 132","vers":["dette_variable"],"echelle":3 },
+    { "passage":"du faible niveau de gearing (35,85%) et de leverage ([1,49])","vers":["cov_constate"],"echelle":0,"unite":"fois" }
+  ],
+  "absents": {
+    "cov_max": {
+      "fr": "Le document indique que les covenants sont respectés, sans en donner le plafond.",
+      "en": "The document states that covenants are met, without disclosing their ceiling."
+    }
+  },
+  "constats": [
+    {
+      "id": "ebitda",
+      "theme": "performance",
+      "sens": "+",
+      "fr": "EBITDA publié en hausse de 3,7 % à périmètre et change constants, mais en recul de 1,6 % en données publiées, du fait des changes.",
+      "en": "Reported EBITDA up 3.7% at constant scope and exchange rates, but down 1.6% as reported because of currencies.",
+      "passages": [
+        "L’ EBITDA du Groupe s’élève à 771 millions d’euros en 2025, en progression de +3,7% à périmètre et change constants",
+        "En données publiées, l’EBITDA affiche une légère contraction de -1,6%, incluant un effet de change défavorable de -46 millions d’euros"
+      ]
+    },
+    {
+      "id": "turquie",
+      "theme": "risque",
+      "sens": "-",
+      "fr": "Exposition à des pays instables : en Turquie, l'inflation reste à 31 % et la devise a perdu 27 % en moyenne sur l'exercice.",
+      "en": "Exposure to unstable economies: in Turkey, inflation remains at 31% and the currency lost 27% on average over the year.",
+      "passages": [
+        "Cela a permis de freiner le niveau d’inflation, qui reste à un niveau élevé à 31%, entraînant une dévaluation moyenne de la devise de 27% en 2025."
+      ]
+    },
+    {
+      "id": "covenants",
+      "theme": "dette",
+      "sens": "+",
+      "fr": "Covenants respectés, avec un levier de 1,49 et un gearing de 35,85 % selon la définition des contrats.",
+      "en": "Covenants met, with leverage of 1.49 and gearing of 35.85% under the contractual definition.",
+      "passages": [
+        "du faible niveau de gearing (35,85%) et de leverage (1,49), et de la liquidité du bilan du Groupe, l’existence de ces covenants ne constitue pas un risque sur la situation financière du Groupe. Au 31 décembre 2025, le Groupe respecte l’ensemble des ratios"
+      ]
+    },
+    {
+      "id": "taux",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Taux d'intérêt moyen de 3,86 %, contre 4,74 % un an plus tôt.",
+      "en": "Average interest rate of 3.86%, against 4.74% a year earlier.",
+      "passages": ["Le taux d’intérêt moyen de l’endettement brut au 31 décembre 2025 est de 3,86%, en baisse par rapport au 31 décembre 2024 (4,74%)."]
+    },
+    {
+      "id": "vaia",
+      "theme": "evenement",
+      "sens": "-",
+      "fr": "Projet de captage de carbone VAIA : investissement estimé à 700 millions d'euros hors 340 millions de subventions, non encore contractualisées. Son financement pèserait sur le levier.",
+      "en": "VAIA carbon capture project: investment estimated at €700 million, excluding €340 million of subsidies not yet contracted. Its funding would weigh on leverage.",
+      "passages": [
+        "Au total, le Groupe a été sélectionné pour 340 millions d’euros de subventions, qui seront contractualisées dans les prochains mois. L’investissement hors subventions est estimé à 700 millions d’euros."
+      ]
+    }
+  ]
+}

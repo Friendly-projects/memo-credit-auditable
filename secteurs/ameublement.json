@@ -1,0 +1,115 @@
+{
+  "id": "ameublement",
+  "nom": { "fr":"Ameublement et décoration","en":"Furniture and home decor" },
+  "societes": ["maisons-du-monde"],
+  "naf": ["47.59"],
+  "etudes": [
+    {
+      "id": "filiere-meuble-2026",
+      "editeur": "L’Ameublement français et CNEF, données IPEA",
+      "titre": "Dossier de presse Filière Meuble",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://www.ameublement.com/uploads/attachments/confrence-ameublement-26---dossier-de-presse-v30012026.pdf",
+      "fichier": "ameublement-1.pdf"
+    },
+    {
+      "id": "ipea-sept26",
+      "editeur": "IPEA, Institut de la Maison",
+      "titre": "Septembre 2026 (note de conjoncture du marché du meuble)",
+      "date": "2026-10",
+      "langue": "fr",
+      "url": "https://www.institutdelamaison.com/septembre-2026",
+      "fichier": "ameublement-2.html"
+    },
+    {
+      "id": "ipea-t4-26",
+      "editeur": "IPEA, Institut de la Maison",
+      "titre": "Perspectives du marché de l'ameublement au 4ème trimestre 2026",
+      "date": "2026-10",
+      "langue": "fr",
+      "url": "https://www.institutdelamaison.com/post/perspectives-du-march%C3%A9-de-l-ameublement-au-4%C3%A8me-trimestre-2026",
+      "fichier": "ameublement-3.html"
+    },
+    {
+      "id": "ipea-deco",
+      "editeur": "IPEA, Institut de la Maison",
+      "titre": "Marché de la décoration : chiffres clés, circuits, profils d’acheteurs et arbitrages prix",
+      "date": "2026-02",
+      "langue": "fr",
+      "url": "https://www.institutdelamaison.com/post/le-march%C3%A9-de-la-d%C3%A9coration-est-massif",
+      "fichier": "ameublement-4.html"
+    },
+    {
+      "id": "bdf-detail47",
+      "editeur": "Banque de France",
+      "titre": "Fascicule de résultats sectoriels, année 2025, secteur 47 : commerce de détail",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/2026-12/fascicule-sectoriel-commerce-detail-47-2025.pdf",
+      "fichier": "ameublement-5.pdf"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "Le marché français du meuble a représenté 13,6 milliards d'euros TTC en 2025, en baisse de 1,8 % en valeur après un recul de 5,1 % en 2024. La décoration y ajoute plus de 8 milliards d'euros TTC, selon l'institut professionnel du secteur.",
+      "en": "The French furniture market was worth €13.6 billion including VAT in 2025, down 1.8% in value after a 5.1% fall in 2024. Home decoration adds more than €8 billion including VAT, according to the sector's professional institute.",
+      "preuves": [
+        { "etude":"filiere-meuble-2026","page":4,"extrait":"Total 13,6 -1,8 %" },
+        { "etude":"filiere-meuble-2026","page":3,"extrait":"en 2024 (-5,1% en valeur)" },
+        { "etude":"ipea-deco","page":null,"extrait":"atteint plus de 8 milliards d’euros TTC" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "En France, les grandes enseignes d'ameublement détiennent 38,4 % des ventes de meubles, mais leur chiffre d'affaires a reculé de 2,7 % en 2025. Les vendeurs uniquement en ligne pèsent 8,7 % du marché et subissent, comme les magasins, l'arrivée de discounters asiatiques qui tirent les prix vers le bas.",
+      "en": "In France, large furniture chains hold 38.4% of furniture sales, but their turnover fell 2.7% in 2025. Online-only sellers account for 8.7% of the market and, like stores, face the arrival of Asian discounters that are driving prices down.",
+      "preuves": [
+        { "etude":"filiere-meuble-2026","page":5,"extrait":"Grande distribution ameublement 38,4 % 5,2 -2,7 %" },
+        { "etude":"filiere-meuble-2026","page":5,"extrait":"E-commerce 8,7% 1,2 -3,4%" },
+        { "etude":"filiere-meuble-2026","page":5,"extrait":"L’arrivée en ligne de nouveaux discounters asiatiques" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "Dans l'ensemble du commerce de détail français, au-delà du seul meuble, la marge commerciale médiane a légèrement baissé, de 27,2 % des ventes en 2024 à 26,9 % en 2025. L'excédent brut global médian s'est maintenu à 5,2 % du chiffre d'affaires, ce qui laisse peu de place à une baisse des ventes ou à des promotions plus fortes.",
+      "en": "Across French retail as a whole, not just furniture, the median trading margin edged down from 27.2% of sales in 2024 to 26.9% in 2025. The median gross surplus held at 5.2% of sales, which leaves little room for lower volumes or deeper promotions.",
+      "preuves": [
+        { "etude":"bdf-detail47","page":3,"extrait":"40 274 20.5 27.2 37.3 40 271 20.4 26.9" },
+        { "etude":"bdf-detail47","page":3,"extrait":"global - % 40 853 2.6 5.2 8.5 40 853 2.5 5.2" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "En France, la baisse des ventes de meubles s'est accentuée au fil de 2026 : 2,1 % au premier trimestre, 3,2 % au deuxième et 5,3 % au troisième, en valeur. Le meuble est un achat que les ménages reportent facilement : parmi ceux qui se restreignent sur leur logement, 65 % renoncent à remplacer du mobilier vétuste ou abîmé.",
+      "en": "In France, the fall in furniture sales deepened through 2026: 2.1% in the first quarter, 3.2% in the second and 5.3% in the third, in value. Furniture is a purchase households easily postpone: among those cutting back on their home, 65% are giving up replacing worn or damaged furniture.",
+      "preuves": [
+        { "etude":"ipea-sept26","page":null,"extrait":"un recul de 2,1% au premier trimestre puis de 3,2% au deuxième" },
+        { "etude":"ipea-sept26","page":null,"extrait":"un repli de ses ventes de 5,3% sur le troisième trimestre" },
+        { "etude":"ipea-t4-26","page":null,"extrait":"65% renoncent à remplacer du mobilier vétuste ou abîmé" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "En octobre 2026, l'institut du meuble IPEA prévoyait que le marché français terminerait 2026 en baisse d'environ 4 % en valeur. Un léger mieux se dessine dans les intentions d'achat à trois mois, qui concernent 10 % de la population contre 9 % un an plus tôt.",
+      "en": "In October 2026, the furniture institute IPEA expected the French market to end 2026 down by about 4% in value. Purchase intentions for the next three months show a slight improvement, at 10% of the population against 9% a year earlier.",
+      "preuves": [
+        { "etude":"ipea-t4-26","page":null,"extrait":"table sur un atterrissage du marché 2026 autour de – 4 % en valeur" },
+        { "etude":"ipea-t4-26","page":null,"extrait":"les trois mois à venir atteignent 10% de la population, contre 9%" }
+      ]
+    }
+  ],
+  "croissance": {
+    "annee": 2025,
+    "valeur": -0.018,
+    "perimetre": { "fr":"marché français du meuble, en valeur TTC","en":"French furniture market, in value including VAT" },
+    "etude": "filiere-meuble-2026",
+    "page": 4,
+    "extrait": "Total 13,6 -1,8 %"
+  },
+  "credit": {
+    "fr": "La distribution d'ameublement vend des biens dont l'achat se reporte : l'EBE réagit fortement aux ventes, car les loyers, le personnel et la logistique restent largement fixes. L'analyse doit suivre les ventes à magasins comparables, le niveau et l'âge des stocks, les engagements de loyers et la trésorerie en période creuse.",
+    "en": "Furniture retailing sells goods whose purchase can be postponed: EBITDA reacts strongly to sales because rents, staff and logistics remain largely fixed. The analysis should track like-for-like sales, the level and age of inventory, lease commitments and cash in slack periods."
+  }
+}

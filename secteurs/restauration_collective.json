@@ -1,0 +1,103 @@
+{
+  "id": "restauration_collective",
+  "nom": { "fr":"Restauration collective","en":"Contract catering" },
+  "societes": ["elior"],
+  "naf": ["56.29"],
+  "etudes": [
+    {
+      "id": "insee-services-2025",
+      "editeur": "Insee",
+      "titre": "Les services marchands en 2025",
+      "date": "2026-06",
+      "langue": "fr",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/version-html/9011710/DT2026-09.pdf",
+      "fichier": "restauration_collective-1.pdf"
+    },
+    {
+      "id": "masa-egalim-2025",
+      "editeur": "Ministère de l'Agriculture",
+      "titre": "Bilan statistique annuel 2025 de l'application des objectifs d'approvisionnement fixés à la restauration collective (Données d'achats 2024)",
+      "date": "2025-12",
+      "langue": "fr",
+      "url": "https://ma-cantine.agriculture.gouv.fr/static/documents/rapport-bilan-statistique-EGALIM_2025.pdf",
+      "fichier": "restauration_collective-2.pdf"
+    },
+    {
+      "id": "bdf-defaillances-2026-10",
+      "editeur": "Banque de France",
+      "titre": "Les défaillances d'entreprises – France • Octobre 2026",
+      "date": "2026-12",
+      "langue": "fr",
+      "url": "https://www.banque-france.fr/system/files/webstats/Defaillances_dentreprises_en_France_202610_20261203/FR_Stat_Info_Defaillances_d%27Entreprises_202610.pdf",
+      "fichier": "restauration_collective-3.pdf"
+    },
+    {
+      "id": "masa-upsa-2026",
+      "editeur": "Ministère de l'Agriculture",
+      "titre": "Loi UPSA : premier arrêté pour renforcer la contribution de la restauration collective à la souveraineté alimentaire",
+      "date": "2026-10",
+      "langue": "fr",
+      "url": "https://agriculture.gouv.fr/loi-upsa-premier-arrete-pour-renforcer-la-contribution-de-la-restauration-collective-a-la",
+      "fichier": "restauration_collective-4.html"
+    }
+  ],
+  "points": [
+    {
+      "theme": "marche",
+      "fr": "En France, la branche des traiteurs et autres services de restauration, dominée par la restauration collective sous contrat, a produit 17 177 millions d'euros en 2025. Son volume d'activité n'a augmenté que de 0,3 % en 2025, après 5,8 % en 2024.",
+      "en": "In France, the caterers and other food services branch, which is dominated by contract catering, produced €17,177 million in 2025. Its volume of activity grew by only 0.3% in 2025, after 5.8% in 2024.",
+      "preuves": [
+        { "etude":"insee-services-2025","page":20,"extrait":"branche est dominée par les services de restauration collective sous contrats" },
+        { "etude":"insee-services-2025","page":20,"extrait":"services de restauration croît de 0,3 % en 2025" },
+        { "etude":"insee-services-2025","page":21,"extrait":"Traiteurs et autres services de restauration 17 177 5,7 5,8 0,3" }
+      ]
+    },
+    {
+      "theme": "concurrence",
+      "fr": "En France, les repas confiés à un prestataire sont estimés à 40 % de la restauration collective (estimation de 2018 reprise par le ministère), le reste étant géré en direct par les établissements. Liés par des contrats, les prix de la branche ont augmenté de 8,7 % entre 2019 et 2025, contre 17,8 % pour l'ensemble de la restauration.",
+      "en": "In France, outsourced meals are estimated at 40% of institutional catering (a 2018 estimate quoted by the ministry), the rest being run in-house by the institutions. Tied to contracts, prices in the branch rose by 8.7% between 2019 and 2025, against 17.8% for food services as a whole.",
+      "preuves": [
+        { "etude":"masa-egalim-2025","page":12,"extrait":"60 % / 40%, en nombre de repas / an (GIRA FOOD Services, 2018)" },
+        { "etude":"insee-services-2025","page":20,"extrait":"Depuis 2019, la hausse des prix se porte à +8,7 %" },
+        { "etude":"insee-services-2025","page":20,"extrait":"contre +17,8 % pour l’ensemble de la restauration" }
+      ]
+    },
+    {
+      "theme": "couts",
+      "fr": "En France, la hausse des prix alimentaires est passée de 12 % entre 2022 et 2023 à moins de 2 % en 2024. La loi exige 50 % de produits durables et de qualité, dont 20 % de bio, y compris dans les restaurants d'entreprise depuis 2024, pour un surcoût estimé en 2023 entre 0,14 et 0,42 euro par repas hors inflation.",
+      "en": "In France, food price inflation fell from 12% between 2022 and 2023 to less than 2% in 2024. The law requires 50% sustainable and quality products, including 20% organic, and has applied to workplace restaurants since 2024, at an extra cost estimated in 2023 at €0.14 to €0.42 per meal before inflation.",
+      "preuves": [
+        { "etude":"masa-egalim-2025","page":16,"extrait":"+ 12 % entre 2022 et 2023" },
+        { "etude":"masa-egalim-2025","page":16,"extrait":"En 2024, l’inflation alimentaire a fortement ralenti (moins de 2 %)" },
+        { "etude":"masa-egalim-2025","page":6,"extrait":"égale, en valeur, à 50 % de produits durables et de qualité" },
+        { "etude":"masa-egalim-2025","page":6,"extrait":"dont au moins 20 % de produits biologiques" },
+        { "etude":"masa-egalim-2025","page":6,"extrait":"depuis le 1er janvier 2024, toute la restauration collective, y compris celle" },
+        { "etude":"masa-egalim-2025","page":17,"extrait":"remis au Parlement le 25 mai 2023" },
+        { "etude":"masa-egalim-2025","page":17,"extrait":"Surcoût moyen EGalim (hors tendance inflationniste) = 0,14 à 0,42 € par repas" }
+      ]
+    },
+    {
+      "theme": "risque",
+      "fr": "En France, l'hébergement et la restauration pris ensemble, un périmètre bien plus large que la restauration collective, comptent 9 995 défaillances sur les douze mois à fin octobre 2026, soit 9,8 % de plus en un an. Côté clients, le ministère de l'Agriculture jugeait le contexte économique et budgétaire encore difficile en 2025 pour les restaurants collectifs, publics comme privés.",
+      "en": "In France, accommodation and food services taken together, a much wider scope than contract catering, recorded 9,995 business failures in the twelve months to the end of October 2026, up 9.8% year on year. On the client side, the Ministry of Agriculture described the economic and budgetary context as still difficult in 2025 for institutional restaurants, public and private alike.",
+      "preuves": [
+        { "etude":"bdf-defaillances-2026-10","page":1,"extrait":"7 374 9 929 9,0 % 34,6 % 9 106 9 995 9,8 %" },
+        { "etude":"masa-egalim-2025","page":69,"extrait":"Le contexte économique et budgétaire reste difficile en 2025 pour les établissements de" }
+      ]
+    },
+    {
+      "theme": "perspectives",
+      "fr": "En France, la loi du 18 août 2026 introduit une préférence européenne dans les achats des cantines publiques. Dès 2027, la déclaration en ligne simplifiée des achats devient la règle pour la restauration collective, ce qui rendra le respect des obligations plus visible.",
+      "en": "In France, the law of 18 August 2026 introduces a European preference in purchasing by public canteens. From 2027, simplified online reporting of purchases becomes the standard for institutional catering, which will make compliance more visible.",
+      "preuves": [
+        { "etude":"masa-upsa-2026","page":null,"extrait":"souveraineté agricoles (UPSA) du 18 août 2026 a renforcé les dispositions" },
+        { "etude":"masa-upsa-2026","page":null,"extrait":"mise en œuvre du mécanisme de préférence européenne introduit par l’article 8" },
+        { "etude":"masa-upsa-2026","page":null,"extrait":"expérimenté depuis 2022, devient la modalité de droit commun, dès 2027" }
+      ]
+    }
+  ],
+  "credit": {
+    "fr": "La demande est récurrente mais les prix suivent les contrats avec retard : une hausse des matières ou des salaires pèse vite sur l'EBE, et l'analyse doit porter sur les clauses de révision et la qualité du portefeuille de contrats. Le poids des clients publics et des obligations d'approvisionnement ajoute un risque réglementaire et budgétaire à suivre.",
+    "en": "Demand is recurring but prices follow contracts with a lag: higher food or wage costs quickly weigh on EBITDA, so the analysis should focus on price revision clauses and the quality of the contract portfolio. The weight of public clients and sourcing obligations adds a regulatory and budgetary risk to monitor."
+  }
+}

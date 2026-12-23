@@ -1,13 +1,13 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
-import naf from '../../config/naf.json';
-import nafEn from '../../config/naf-en.json';
+import naf from '../../commun/naf.json';
+import nafEn from '../../commun/naf-en.json';
 import { axeLibelle, niveauLibelle, type Analyse, type Niveau, type NiveauAxe } from '../engine/analyse';
 import { afficher, formater, nombre, symbole } from '../engine/format';
 import { langue, lire, t } from '../engine/langue';
 import type { Constat, Unite, Valeur } from '../engine/types';
 
 /** ouvrir : la source s'affiche dans le panneau. L'événement dit d'où vient le clic, pour ne pas déplacer la lecture. */
-export interface Fil { a: Analyse; ouvrir: (ref: string, e?: { currentTarget: EventTarget | null; detail: number }) => void; actif: string | null; renvoi: (id: string) => number }
+export interface Fil { a: Analyse; /** Clé de la fiche : société, ou société et projet d'exemple. */ cle: string; ouvrir: (ref: string, e?: { currentTarget: EventTarget | null; detail: number }) => void; actif: string | null; renvoi: (id: string) => number }
 export const FilContexte = createContext<Fil>(null!);
 export const useFil = () => useContext(FilContexte);
 
@@ -23,8 +23,8 @@ export const ICONE_NIVEAU: Record<NiveauAxe, string> = { solide: 'ok', correct: 
 export const BadgeAxe = ({ niveau }: { niveau: NiveauAxe }) => <span className={`badge n-${niveau}`}><Icone nom={ICONE_NIVEAU[niveau]} />{axeLibelle(niveau)}</span>;
 export const BadgeNiveau = ({ niveau }: { niveau: Niveau }) => <span className={`badge n-${niveau}`}><Icone nom={ICONE_NIVEAU[niveau]} />{niveauLibelle(niveau)}</span>;
 
-/** « modifié » : corrigé à la main. « recalculé » : dépend d'une valeur corrigée. */
-export const marque = (v: Valeur) => (!v.modifie ? null : v.montant ? t('modifié', 'changed') : t('recalculé', 'recalculated'));
+/** « modifié » : corrigé à la main. « saisi » : la source ne donnait rien. « recalculé » : dépend d'une de ces valeurs ; inutile à dire quand toute la fiche est saisie. */
+export const marque = (v: Valeur, a: Analyse) => (!v.modifie ? null : v.montant ? (v.origine == null ? t('saisi', 'entered') : t('modifié', 'changed')) : a.dossier.vide ? null : t('recalculé', 'recalculated'));
 
 /** Un chiffre du mémo : toujours un bouton qui ouvre sa provenance. Aucun autre composant n'affiche de valeur. */
 export function Chiffre({ refe, complet = false, renvoi = false, enfants }: { refe: string; complet?: boolean; renvoi?: boolean; enfants?: ReactNode }) {
@@ -32,7 +32,7 @@ export function Chiffre({ refe, complet = false, renvoi = false, enfants }: { re
   if (refe.startsWith('exercice_')) return <>{refe.slice(9)}</>;
   const v = a.resoudre(refe);
   if (!v) return <span className="erreur">{t('référence inconnue', 'unknown reference')}</span>;
-  const m = marque(v), aide = v.montant ? t('Voir la source : ', 'View source: ') : t('Voir le calcul : ', 'View calculation: ');
+  const m = marque(v, a), aide = v.montant ? t('Voir la source : ', 'View source: ') : t('Voir le calcul : ', 'View calculation: ');
   return <>
     <button type="button" className={`chiffre ${v.statut}${actif === refe ? ' actif' : ''}`} data-ref={refe} onClick={e => ouvrir(refe, e)} title={`${aide}${v.libelle}, ${v.exercice}${v.raison ? `. ${v.raison}` : ''}`}>{enfants ?? afficher(v, a.echelle, complet)}</button>
     {m && <span className="marque">{m}</span>}
@@ -68,13 +68,15 @@ export function Tableau({ ids, titre, groupes, forts = [], seul = false }: { ids
       {exercices.map(ex => <td key={ex}><Chiffre refe={`${x}_${ex}`} /></td>)}
       {evolution && <td><Variation id={x} unite={a.valeur(x, a.dernier).unite} /></td>}</tr>;
   };
+  const manque = absents.length > 0 && <p className="note">{t('Non disponible dans la source :', 'Not available in the source:')} {absents.map(id => a.libelle(nu(id))).join(', ')}.</p>;
+  if (blocs.every(b => b.ids.every(id => absents.includes(id)))) return manque;
   return <>
     <div className="defile" tabIndex={0} role="region" aria-label={titre}><table className="montants">
       <caption className="cache">{titre}</caption>
       <thead><tr><th scope="col">{t('Montants en', 'Amounts in')} {symbole(a.echelle)}</th>{exercices.map(c => <th key={c} scope="col">{c}</th>)}{evolution && <th scope="col">{t('Variation', 'Change')}</th>}</tr></thead>
       {blocs.filter(b => b.ids.some(id => !absents.includes(id))).map(b => <tbody key={b.libelle}>{b.libelle && <tr className="groupe"><th scope="colgroup" colSpan={exercices.length + 2}>{b.libelle}</th></tr>}{b.ids.filter(id => !absents.includes(id)).map(ligne)}</tbody>)}
     </table></div>
-    {absents.length > 0 && <p className="note">{t('Non disponible dans la source :', 'Not available in the source:')} {absents.map(id => a.libelle(nu(id))).join(', ')}.</p>}
+    {manque}
   </>;
 }
 

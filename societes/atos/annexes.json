@@ -1,0 +1,139 @@
+{
+  "activite": {
+    "fr": "Services informatiques : infogérance, cloud, cybersécurité et calcul avancé. Le groupe sort d'une restructuration financière et applique le plan Genesis.",
+    "en": "IT services: outsourcing, cloud, cybersecurity and advanced computing. The group has recently completed a financial restructuring and is implementing the Genesis plan."
+  },
+  "segments": {
+    "axe": { "fr":"Segment","en":"Segment" },
+    "mesure": { "fr":"Marge opérationnelle","en":"Operating margin" },
+    "liste": [
+      { "id":"a","fr":"Eviden","en":"Eviden" },
+      { "id":"b","fr":"États-Unis et Canada","en":"United States and Canada" },
+      { "id":"c","fr":"Benelux et pays nordiques","en":"Benelux and Nordics" },
+      { "id":"d","fr":"Royaume-Uni et Irlande","en":"United Kingdom and Ireland" },
+      { "id":"e","fr":"France","en":"France" },
+      { "id":"f","fr":"Allemagne, Autriche, Europe centrale","en":"Germany, Austria, Central Europe" },
+      { "id":"g","fr":"Marchés internationaux","en":"International markets" },
+      { "id":"h","fr":"Centres mondiaux de services","en":"Global delivery centres" }
+    ]
+  },
+  "echeancier": {
+    "fr": "Flux contractuels des emprunts, intérêts compris, hors dettes de location.",
+    "en": "Contractual cash flows on borrowings, interest included, lease liabilities excluded."
+  },
+  "montants": [
+    {
+      "passage": "Chiffre d'affaires par segment (*) 8 001 [1 039] 6 963 [1 266] [801] [1 128] [1 140] [1 504] [1 112] [11]",
+      "vers": ["seg_a","seg_b","seg_c","seg_d","seg_e","seg_f","seg_g","seg_h"],
+      "echelle": 6
+    },
+    {
+      "passage": "Chiffre d'affaires par segment 9 577 [974] 8 602 [1 830] [828] [1 481] [1 375] [1 684] [1 393] [11]",
+      "vers": ["seg_a@-1","seg_b@-1","seg_c@-1","seg_d@-1","seg_e@-1","seg_f@-1","seg_g@-1","seg_h@-1"],
+      "echelle": 6
+    },
+    {
+      "passage": "Marge opérationnelle 351 [48] 403 [135] [55] [82] [28] [26] [90] [-14] -100",
+      "vers": ["segr_a","segr_b","segr_c","segr_d","segr_e","segr_f","segr_g","segr_h"],
+      "echelle": 6
+    },
+    { "passage":"TOTAL [187] [194] [201] [1 833] [1 095] [160] 3 671","vers":["ech_ct","ech_mt","ech_mt","ech_mt","ech_mt","ech_lt"],"echelle":6 },
+    { "passage":"La facilité de crédit renouvelable de [440] millions d’euros, non tiré au 31 décembre 2025","vers":["lignes_dispo"],"echelle":6 },
+    { "passage":"L’exposition au taux variable après gestion du risque est d’environ [554] millions d’euros","vers":["dette_variable"],"echelle":6 }
+  ],
+  "absents": {
+    "cov_max": {
+      "fr": "Le covenant de levier ne s'applique qu'à partir de juin 2027 ; son plafond n'est pas encore fixé dans ce document.",
+      "en": "The leverage covenant only applies from June 2027; its ceiling is not yet set in this document."
+    },
+    "cov_constate": { "fr":"Le covenant de levier n'est pas encore testé.","en":"The leverage covenant is not tested yet." }
+  },
+  "constats": [
+    {
+      "id": "recul",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "Recul organique de 16,2 % du périmètre Atos, alors qu'Eviden progresse de 6,7 %. L'Amérique du Nord perd 27,9 %.",
+      "en": "Organic decline of 16.2% in the Atos perimeter, while Eviden grew 6.7%. North America fell 27.9%.",
+      "passages": [
+        "en baisse organique de -16,2 % par rapport à l’exercice 2024. Le chiffre d’affaires de la SBU Eviden s’est inscrit en hausse de +6,7 %",
+        "Amérique du Nord 1 266 1 759 1 756 -27,9%"
+      ]
+    },
+    {
+      "id": "commandes",
+      "theme": "performance",
+      "sens": "-",
+      "fr": "Prises de commandes à 89 % du chiffre d'affaires, contre 82 % en 2024 : le carnet continue de se réduire, mais moins vite.",
+      "en": "Order entry at 89% of revenue, against 82% in 2024: the backlog is still shrinking, though more slowly.",
+      "passages": ["portant le ratio book-to-bill à 89% sur l’ensemble de l’exercice 2025, contre 82 % à la même période en 2024"]
+    },
+    {
+      "id": "continuite",
+      "theme": "liquidite",
+      "sens": "=",
+      "fr": "Comptes établis en continuité d'exploitation. Les prévisions de trésorerie à douze mois sont jugées compatibles avec les besoins.",
+      "en": "Accounts prepared on a going concern basis. Twelve-month cash forecasts are considered consistent with liquidity needs.",
+      "passages": [
+        "Les prévisions de trésorerie du Groupe pour les douze mois suivant l’arrêté des comptes consolidés 2025 par le conseil d’administration font apparaître une situation de trésorerie compatible avec les besoins de liquidité sur cette période."
+      ]
+    },
+    {
+      "id": "covenants",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Liquidité minimale de 650 millions d'euros testée chaque trimestre. Un plafond de levier, compris entre 3,5x et 4,0x, s'appliquera à partir de juin 2027.",
+      "en": "Minimum liquidity of €650 million tested quarterly. A leverage cap, between 3.5x and 4.0x, will apply from June 2027.",
+      "passages": [
+        "à partir du 31 mars 2025, un niveau minimum de liquidités de 650 millions d’euros, à vérifier à chaque fin de trimestre financier ; à partir du 30 juin 2027, à compter de chaque fin de semestre, un niveau maximum de levier financier",
+        "ces plafonds resteront compris en tout état de cause entre 3,5x et 4,0x."
+      ]
+    },
+    {
+      "id": "rang",
+      "theme": "dette",
+      "sens": "-",
+      "fr": "Dettes garanties et hiérarchisées par rang. Une nouvelle créance non garantie serait remboursée après elles.",
+      "en": "Existing debt is secured and ranked by lien. Any new unsecured claim would rank behind it.",
+      "passages": ["1L (garantie de premier rang sur les actifs collatéraux)"]
+    },
+    {
+      "id": "ligne",
+      "theme": "liquidite",
+      "sens": "=",
+      "fr": "Sur les 440 millions d'euros de ligne renouvelable, 190 millions sont réservés à des garanties bancaires.",
+      "en": "Of the €440 million revolving facility, €190 million is earmarked for bank guarantees.",
+      "passages": [
+        "Jusqu’à 440 millions d’euros de facilité de crédit renouvelable (FCR), avec 190 millions d’euros destinés à répondre aux besoins de garanties bancaires"
+      ]
+    },
+    {
+      "id": "notation",
+      "theme": "dette",
+      "sens": "=",
+      "fr": "Notation B- confirmée par Fitch en décembre 2025, avec une perspective relevée à positive.",
+      "en": "B- rating affirmed by Fitch in December 2025, with the outlook raised to positive.",
+      "passages": [
+        "En décembre 2025 : Le 17 décembre, Fitch Ratings a révisé les perspectives sur la note de défaut à long terme de l'émetteur (IDR) d'Atos SE, en passant de Stable à Positive et a confirmé la note à 'B-'."
+      ]
+    },
+    {
+      "id": "clients",
+      "theme": "risque",
+      "sens": "=",
+      "fr": "Les cinq premiers clients représentent environ 15 % du chiffre d'affaires.",
+      "en": "The five largest customers account for about 15% of revenue.",
+      "passages": ["les 5 clients les plus importants d’Atos Group représentent environ 15% du chiffre d’affaires du Groupe"]
+    },
+    {
+      "id": "cessions",
+      "theme": "evenement",
+      "sens": "=",
+      "fr": "Cessions d'Ideal GRP et de la participation dans Athea réalisées début 2026.",
+      "en": "Disposals of Ideal GRP and of the stake in Athea completed in early 2026.",
+      "passages": [
+        "La transaction a été conclue le 31 janvier 2026. Le 24 février 2026, Atos Group a réalisé la cession de sa participation de 50% dans la coentreprise Athea"
+      ]
+    }
+  ]
+}

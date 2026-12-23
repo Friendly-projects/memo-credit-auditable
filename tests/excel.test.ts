@@ -4,11 +4,13 @@ import { HyperFormula } from 'hyperformula';
 import { expect, test } from 'vitest';
 import { Analyse } from '../src/engine/analyse';
 import { remplirClasseur } from '../src/engine/excel';
+import { EXEMPLES_PROJET } from '../src/engine/projets';
 import { fixerLangue } from '../src/engine/langue';
+import type { Projet } from '../src/engine/types';
 
 /** Rejoue le classeur dans un moteur de tableur indépendant : les résultats en cache d'ExcelJS ne sont pas utilisés. */
-async function recalculer(slug: string, corrections = {}) {
-  const a = new Analyse(JSON.parse(readFileSync(`public/data/${slug}.json`, 'utf8')), corrections);
+async function recalculer(slug: string, corrections = {}, projet: Projet | null = null) {
+  const a = new Analyse(JSON.parse(readFileSync(`public/data/${slug}.json`, 'utf8')), corrections, projet);
   const ecrit = new ExcelJS.Workbook(); remplirClasseur(ecrit, a, 'https://exemple.test/');
   const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await ecrit.xlsx.writeBuffer());
   const feuilles: Record<string, any[][]> = {};
@@ -51,4 +53,24 @@ test('le classeur anglais est entièrement en anglais', () => {
   fixerLangue('fr');
   expect(wb.worksheets.map(w => w.name)).toEqual(['Summary', 'Memo', 'Data', 'Balance sheet', 'Income statement', 'Cash flow', 'Segments and debt', 'Signals', 'Formulas']);
   expect(wb.getWorksheet('Summary')!.getColumn(1).values).toContain('Net debt / EBITDA (leverage)');
+});
+
+test.each([['bnp-paribas', null], ['axa', null], ['gecina', null], ['nexity', null], ['thermador', EXEMPLES_PROJET[0].projet]] as [string, Projet | null][])('%s : chaque formule du classeur redonne la valeur du moteur', async (slug, projet) => {
+  const { a, hf, feuilles } = await recalculer(slug, {}, projet), parLibelle = new Map([...a.metier.grille.indicateurs, ...(a.typeProjet?.indicateurs ?? [])].map(i => [a.libelle(i.id), i.id]));
+  let vues = 0;
+  for (const nom of ['Synthèse', ...(projet ? ['Projet'] : [])]) for (const [r, l] of feuilles[nom].entries()) {
+    if (typeof l[3] !== 'string' || !l[3].startsWith('=')) continue;
+    const id = parLibelle.get(l[0]), lu = hf.getCellValue({ sheet: hf.getSheetId(nom)!, row: r, col: 3 });
+    expect([l[0], typeof lu]).not.toEqual([l[0], 'object']);
+    if (!id) continue;
+    const x = a.valeur(id, a.dernier), v = x.valeur === null ? null : x.valeur / (x.unite === 'montant' ? a.echelle.diviseur : 1); vues++;
+    if (v !== null) expect([l[0], lu]).toEqual([l[0], expect.closeTo(v, 4)]);
+  }
+  expect(vues).toBeGreaterThan(10);
+});
+
+test("un projet d'exemple est dit fictif dans le mémo et la feuille du projet, un projet saisi ne l'est pas", async () => {
+  const x = EXEMPLES_PROJET[0], dit = (f: Record<string, any[][]>, n: string) => f[n].some(l => String(l[0]).includes('fictif, inventé'));
+  const { feuilles } = await recalculer(x.societe, {}, x.projet); expect([dit(feuilles, 'Mémo'), dit(feuilles, 'Projet')]).toEqual([true, true]);
+  const saisi = await recalculer(x.societe, {}, { ...x.projet, objet: 'Test' }); expect(dit(saisi.feuilles, 'Projet')).toBe(false);
 });
